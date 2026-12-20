@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "presence": {
+      ".read": "auth != null",
+      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+    },
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        "$uid": { ".write": "auth != null && auth.uid === $uid" }
+      }
+    },
+    "conns": { ".read": false, ".write": false }
+  }
+}
