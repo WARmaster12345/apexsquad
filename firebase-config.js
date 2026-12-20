@@ -9,4 +9,4 @@ export const firebaseConfig = {
   appId: "1:252669447159:web:36c5ba2694c10de3d1fcf2"
 };
 // The owner's Google email: this account sees reports and can delete any message.
-export const OWNER_EMAIL = "you@example.com";
+export const OWNER_EMAIL = "aryanjain2040@gmail.com";
