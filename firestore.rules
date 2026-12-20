@@ -2,8 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    // CHANGE this email to your own Google email (the same one as OWNER_EMAIL in firebase-config.js)
-    function isOwner() { return signedIn() && request.auth.token.email == 'you@example.com'; }
+    function isOwner() { return signedIn() && request.auth.token.email == 'aryanjain2040@gmail.com'; }
     function isMember(cid) { return request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members; }
 
     match /profiles/{uid} {
