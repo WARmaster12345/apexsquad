@@ -2,7 +2,7 @@
 export const firebaseConfig = {
   apiKey: "AIzaSyA0cKP0s46CD6j6EByTf7HEqxRQD5U2hwY",
   authDomain: "apexsquad-3784d.firebaseapp.com",
-  // databaseURL: added once we know your Realtime Database address
+  databaseURL: "https://apexsquad-3784d-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "apexsquad-3784d",
   storageBucket: "apexsquad-3784d.firebasestorage.app",
   messagingSenderId: "252669447159",
