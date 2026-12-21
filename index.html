@@ -725,6 +725,9 @@ html{-webkit-tap-highlight-color:transparent}
 .fsheet{position:relative}.fwish{position:absolute;top:10px;right:10px;border:0;background:#0006;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer}.fwish.on{background:#fff}
 .tryon{margin-top:10px;background:var(--panel2);border-radius:16px;padding:8px 12px}.tryon summary{cursor:pointer;font-weight:800}.tryCard{text-align:center;padding:8px 4px}
 .wlist{display:grid;gap:6px;margin:6px 0 10px}.wli{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:14px;padding:10px 12px;text-align:left;font-weight:800;cursor:pointer}.wli small{font-weight:700;color:var(--mut,#a9a2c7)}
+
+.rqCard{display:flex;gap:12px;align-items:flex-start;min-width:230px}.rqCard .gIc{font-size:40px;line-height:1}.rqCard b{display:block;font-family:var(--hd);font-size:17px}.rqCard .st{display:block;opacity:.9;margin:2px 0}.rqCard .btn{margin-top:8px}
+.rqSc{display:flex;flex-direction:column;gap:2px;margin:6px 0;font-size:14px}.rqQ{background:var(--panel2);border-radius:14px;padding:10px 12px;margin:8px 0}.rqQ p{margin:6px 0 0}.rqO{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;cursor:pointer}.rqO input{margin-top:3px;accent-color:var(--acc)}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -1086,19 +1089,20 @@ function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){l
 function paintHead(){const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=!!(c.data.ann&&!OWNER);$('#compose').classList.toggle('hide',annRO);$('#gameBtn').classList.toggle('hide',!!c.data.ann);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
  const mem=c.data.members||[];$('#convSub').textContent=c.data.dm?(ONLINE.has(other(c))?(statusText(other(c))||'Online'):(uname(other(c))?'@'+uname(other(c)):'Direct message')):(mem.length+' members'+(mem.filter(m=>ONLINE.has(m)).length?' · '+mem.filter(m=>ONLINE.has(m)).length+' online':''));
  $('#addPeople').classList.toggle('hide',!!c.data.dm||!!c.data.ann||!!c.data.self);if(c.data.self)$('#convSub').textContent='Only you can see this: jot down anything';if(c.data.ann)$('#convSub').textContent=OWNER?'Your announcement channel · everyone sees it, only you can post':'Announcements from the admin · only the admin can post';$('#chatMenu').classList.remove('hide');}
-function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='gift'?'🎁 Sent a gift':m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
+function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='gift'?'🎁 Sent a gift':m.k==='rquiz'?'📚 Revision quiz: '+String(m.topic||''):m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
 async function renderMsgs(){const all=[];for(const b of Object.values(BUCKETS)){const m=b&&b.m||{};for(const [id,v] of Object.entries(m))if(v&&v.at&&v.by)all.push({id,...v});}
  all.sort((a,b)=>a.at-b.at);MSG={};for(const m of all)MSG[m.id]=m;await resolveNames(all.map(m=>m.by));
  const box=$('#msgs'),stick=firstRender||box.scrollHeight-box.scrollTop-box.clientHeight<90;
  if(!all.length){box.innerHTML='<div class="empty"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--panel2)"/><path d="M38 70c4 10 12 14 22 14s18-4 22-14" stroke="var(--acc)" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="45" cy="50" r="7" fill="var(--acc)"/><circle cx="75" cy="50" r="7" fill="var(--acc)"/></svg><h3>Say hello</h3><p>Send the first message, or tap the green controller to start a game everyone here can join.</p></div>';return;}
  let html='',lastDay='',lastBy='',lastAt=0;
  for(const m0 of all){const m=isBlocked(m0.by)&&!m0.k?{...m0,t:'🚫 Message from someone you blocked',blkd:1}:isBlocked(m0.by)&&m0.k?{...m0,k:'t',t:'🚫 Message from someone you blocked',blkd:1}:m0;const dl=dayLabel(m.at);if(dl!==lastDay){html+=`<div class="day">${esc(dl)}</div>`;lastDay=dl;lastBy='';}
-  const me=m.by===ME,cont=m.by===lastBy&&m.at-lastAt<180000&&!m.re&&m.k!=='game'&&m.k!=='gift';lastBy=m.by;lastAt=m.at;
+  const me=m.by===ME,cont=m.by===lastBy&&m.at-lastAt<180000&&!m.re&&m.k!=='game'&&m.k!=='gift'&&m.k!=='rquiz';lastBy=m.by;lastAt=m.at;
   html+=`<div class="m ${me?'me':''} ${cont?'cont':''}" data-id="${esc(m.id)}">${avatar(m.by,'s',{dot:false})}<div class="bwrap">${bubble(m,me)}${reacts(m)}</div>${actsBar(m,me)}</div>`;}
  box.innerHTML=html;if(stick)box.scrollTop=box.scrollHeight;firstRender=false;}
 function bubble(m,me){let body='';
  if(m.k==='game')body=gameCard(m);
  else if(m.k==='gift')body=giftCard(m,me);
+ else if(m.k==='rquiz')body=rqCard(m);
  else if(m.k==='result')body=`<span class="t">🏆 ${esc(m.t)}</span>`;
  else if(m.k==='img'&&m.a)body=`<img src="/_blob/${esc(m.a)}" alt="Photo from ${esc(realName(m.by))}" loading="lazy" data-zoom>`;
  else body=`<span class="t">${esc(cleanTxt(m.t))}</span>`;
@@ -1113,6 +1117,7 @@ $('#msgs').addEventListener('click',async e=>{const row=e.target.closest('.m[dat
  const og=e.target.closest('[data-open]');if(og){const G=GAMES[og.dataset.open];if(G&&G.status==='lobby'&&!isPl(G)&&plOf(G).length<GT[G.type].max)joinGame(G);openGame(og.dataset.open);return;}
  if(e.target.closest('[data-prof]'))return;
  const gop=e.target.closest('[data-gopen]');if(gop){openGift(m);return;}
+ const rqb=e.target.closest('[data-rquiz]');if(rqb){takeRQuiz(m);return;}
  const z=e.target.closest('[data-zoom]');if(z){lightbox(z.src);return;}
  const go=e.target.closest('[data-goto]');if(go){gotoMsg(go.dataset.goto);return;}
  if(!m)return;
@@ -1454,6 +1459,18 @@ async function renderGiftHist(){const el=$('#ghBox');if(!el)return;let L=await l
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-ghtab]');if(t){GH.tab=t.dataset.ghtab;renderGiftHist();return;}
  const b=e.target.closest('[data-thank]');if(!b)return;const to=b.dataset.to,cid=dmId(to);if(!CHATS.find(c=>c.id===cid)){toast('Say thanks in a chat with them');return;}
  b.disabled=true;const ok=await send({k:'t',t:'🙏 Thank you so much for the '+b.dataset.what+'!'},cid);if(ok){const th=LS.get('thanked',{});th[b.dataset.thank]=1;LS.set('thanked',th);toast('Thank you sent to '+realName(to).split(' ')[0]+' 💜');renderGiftHist();}else b.disabled=false;});
+
+// ---------- group revision quizzes in chats ----------
+function rqCard(m){const sc=m.sc||{},ids=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]),n=(m.qs||[]).length,mine=sc[ME];
+ return `<div class="rqCard"><span class="gIc">📚</span><div><b>Revision quiz</b><span class="st">${esc(m.subj||'')} · ${esc(m.topic||'')}${m.year?' · Year '+esc(m.year):''}</span>
+  ${ids.length?`<div class="rqSc">${ids.slice(0,6).map((id,i)=>`<span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'•'} ${esc(realName(id).split(' ')[0])} <b>${sc[id]}/${n}</b></span>`).join('')}</div>`:'<span class="st">Nobody has taken it yet. Be first!</span>'}
+  ${mine==null?`<button class="btn mint" type="button" data-rquiz="${esc(m.id)}">Take the quiz</button>`:`<span class="chip">Your score: ${mine}/${n}</span> <button class="btn sm ghost" type="button" data-rquiz="${esc(m.id)}">See answers</button>`}</div></div>`;}
+async function takeRQuiz(m){if(!m||!Array.isArray(m.qs))return;const qs=m.qs.slice(0,8),done=(m.sc||{})[ME]!=null;
+ if(done){modal(`<h3>Answers: ${esc(m.topic||'')}</h3>${qs.map((q,i)=>`<div class="rqQ"><b>${i+1}. ${esc(q.q)}</b><p>✅ ${esc(q.options[q.answer]||'')}</p>${q.why?`<p class="note">${esc(q.why)}</p>`:''}</div>`).join('')}`,{ok:'Done',cancel:''});return;}
+ const r=await modal(`<h3>📚 ${esc(m.topic||'Revision quiz')}</h3><p class="note">${qs.length} questions. You get one try, so take your time!</p>${qs.map((q,i)=>`<div class="rqQ"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="rqO"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('')}</div>`).join('')}`,{ok:'Submit answers'});
+ if(!r)return;let right=0;qs.forEach((q,i)=>{if(+r['q'+i]===q.answer&&r['q'+i]!=null)right++;});
+ const ok=await patchMsg(m,{sc:{[ME]:right}});if(!ok)return;misBump('q');if(right===qs.length)confetti(80);
+ modal(`<div style="text-align:center"><div style="font-size:56px">${right===qs.length?'🏆':right>=qs.length/2?'💪':'🌱'}</div><h3>You got ${right}/${qs.length}</h3></div>${qs.map((q,i)=>{const pick=r['q'+i]!=null?+r['q'+i]:-1,good=pick===q.answer;return `<div class="rqQ"><b>${good?'✅':'❌'} ${esc(q.q)}</b>${good?'':`<p>Answer: <b>${esc(q.options[q.answer]||'')}</b></p>`}${q.why?`<p class="note">${esc(q.why)}</p>`:''}</div>`;}).join('')}`,{ok:'Nice',cancel:''});}
 
 // =============== GAMES ===============
 const GI={
@@ -2633,6 +2650,71 @@ const RSUBT={
  'Amount of substance':['Moles and molar mass','Ideal gas equation','Empirical and molecular formulae','Balanced equations','Titrations','Percentage yield and atom economy']
 };
 const rvSubOf=t=>RSUBT[t]||null;
+Object.assign(RSUBT,{
+ // Year 4
+ 'Place value to 10,000':['Thousands, hundreds, tens and ones','Partitioning 4-digit numbers','Comparing and ordering to 10,000','1,000 more or less','Number lines to 10,000'],
+ 'Rounding to 10, 100 and 1,000':['Rounding to the nearest 10','Rounding to the nearest 100','Rounding to the nearest 1,000','Estimating answers by rounding'],
+ 'Short multiplication':['2-digit × 1-digit','3-digit × 1-digit','Multiplying with exchanges','Word problems'],
+ 'Equivalent fractions':['Using fraction walls','Finding equivalent fractions','Simplifying fractions','Fractions of amounts'],
+ 'Decimals: tenths and hundredths':['Tenths as decimals','Hundredths as decimals','Dividing by 10 and 100','Comparing decimals','Rounding decimals to whole numbers'],
+ 'Fronted adverbials':['What is an adverbial?','Adverbials of time','Adverbials of place','Adverbials of manner','Using a comma after a fronted adverbial'],
+ 'Apostrophes for plural possession':['Singular possession: the girl’s','Plural possession: the girls’','Irregular plurals: the children’s','Its vs it’s'],
+ 'Speech punctuation':['Inverted commas','Reporting clauses','Commas before closing speech marks','New speaker, new line'],
+ 'Digestive system':['Mouth, teeth and saliva','Oesophagus and stomach','Small and large intestine','Keeping your digestive system healthy'],
+ 'Electrical circuits and switches':['Parts of a circuit','Complete and broken circuits','How switches work','Making a bulb brighter'],
+ 'States of matter: solid, liquid, gas':['Properties of solids','Properties of liquids','Properties of gases','Particles in each state'],
+ // Year 5
+ 'Long multiplication':['2-digit × 2-digit','3-digit × 2-digit','4-digit × 2-digit','Checking with estimation'],
+ 'Short division with remainders':['Dividing 3-digit numbers','Dividing 4-digit numbers','What remainders mean','Word problems with remainders'],
+ 'Mixed numbers and improper fractions':['Mixed numbers to improper fractions','Improper fractions to mixed numbers','Adding mixed numbers','Subtracting mixed numbers'],
+ 'Percentages':['What “per cent” means','Percentages as fractions and decimals','Finding 10%, 25% and 50%','Percentage problems'],
+ 'Area and perimeter of compound shapes':['Perimeter of rectilinear shapes','Area by splitting shapes','Missing side lengths','Comparing area and perimeter'],
+ 'Measuring and drawing angles':['Using a protractor','Angles on a straight line','Angles around a point','Reflex angles'],
+ 'Relative clauses (who, which, that, whose)':['What is a relative clause?','Using who and whose','Using which and that','Commas around relative clauses','Omitted relative pronouns'],
+ 'Brackets, dashes and commas for parenthesis':['What parenthesis is','Using brackets','Using dashes','Using commas'],
+ 'Figurative language: similes and metaphors':['Similes','Metaphors','Personification','Onomatopoeia and alliteration'],
+ 'The solar system':['The Sun and the planets','Order of the planets','Day and night','Phases of the Moon','Why we have seasons'],
+ 'Dissolving and separating mixtures':['Soluble and insoluble','Sieving','Filtering','Evaporating'],
+ 'Air resistance, water resistance and friction':['What friction is','Air resistance and parachutes','Water resistance and streamlining','Fair-test investigations'],
+ // Year 8
+ 'Expanding and factorising':['Expanding single brackets','Expanding and simplifying','Factorising with a common factor','Expanding double brackets'],
+ 'Solving two-step equations':['Inverse operations','Equations with brackets','Unknowns on both sides','Forming equations from words'],
+ 'Linear graphs (y = mx + c)':['Plotting straight-line graphs','Gradient','The y-intercept','Finding the equation of a line','Parallel lines'],
+ 'Percentage change':['Percentage increase','Percentage decrease','Using multipliers','Finding the original amount'],
+ 'Standard form':['Large numbers in standard form','Small numbers in standard form','Multiplying in standard form','Dividing in standard form'],
+ 'Area of circles and trapeziums':['Radius, diameter and circumference','Area of a circle','Area of a trapezium','Compound shapes with circles'],
+ 'Transformations':['Translation with vectors','Reflection in a line','Rotation about a point','Enlargement and scale factor'],
+ 'Respiration':['Aerobic respiration','Anaerobic respiration','Respiration vs breathing','Fermentation and yeast'],
+ 'Photosynthesis':['The word equation','Leaf structure','Testing a leaf for starch','Factors affecting photosynthesis'],
+ 'The periodic table':['Groups and periods','Metals and non-metals','Group 1 metals','Group 7 halogens','Group 0 noble gases'],
+ 'Chemical reactions':['Signs of a chemical reaction','Combustion','Thermal decomposition','Conservation of mass','Exothermic and endothermic'],
+ 'Electricity and magnetism':['Current and voltage','Series and parallel circuits','Resistance','Magnetic fields','Electromagnets'],
+ 'The Tudors':['Henry VII and the Wars of the Roses','Henry VIII’s six wives','Edward VI and Mary I','Elizabeth I','Tudor daily life'],
+ 'Tectonic hazards':['Structure of the Earth','Plate boundaries','Earthquakes: causes and effects','Volcanoes: types and effects','Reducing the risk'],
+ 'Gothic fiction':['Features of gothic fiction','Setting and atmosphere','Gothic villains and heroines','Analysing a gothic extract','Writing gothic description'],
+ // Year 13
+ 'Further functions and modulus':['Modulus graphs','Solving modulus equations','Composite functions','Inverse functions','Graph transformations'],
+ 'Sequences and series':['Arithmetic sequences','Geometric sequences','Sum to infinity','Sigma notation','Recurrence relations'],
+ 'Radians and further trigonometry':['Radians, arc length and sector area','Small angle approximations','Sec, cosec and cot','Compound angle formulae','Double angle formulae','R sin(x ± α) form'],
+ 'Parametric equations':['Converting to Cartesian form','Sketching parametric curves','Differentiating parametrically','Parametric modelling'],
+ 'Differential equations':['Separating variables','Forming differential equations','Exponential growth and decay','Interpreting solutions'],
+ 'Numerical methods':['Locating roots by change of sign','Fixed-point iteration','Newton–Raphson','Trapezium rule'],
+ 'Normal distribution':['Properties of the normal curve','Finding probabilities','Inverse normal','Standardising with Z','Hypothesis testing the mean'],
+ 'Energy transfers in and between organisms':['Light-dependent reaction','Light-independent reaction (Calvin cycle)','Glycolysis and link reaction','Krebs cycle and oxidative phosphorylation','Energy in ecosystems','Nutrient cycles'],
+ 'Responses to the environment':['Tropisms and taxes','Reflexes and receptors','Control of heart rate','Nerve impulses and synapses','Muscle contraction','Blood glucose and water control'],
+ 'Genetics, populations, evolution and ecosystems':['Inheritance and dihybrid crosses','Chi-squared test','Hardy–Weinberg principle','Speciation','Populations and succession'],
+ 'Thermodynamics':['Born–Haber cycles','Enthalpy of solution and hydration','Entropy','Gibbs free energy'],
+ 'Rate equations':['Orders of reaction','The rate equation and k','Determining orders from data','Rate-determining step','Arrhenius equation'],
+ 'Acids, bases and pH':['Brønsted–Lowry acids','pH of strong acids','Ka and weak acids','Kw and pH of bases','Buffers','Titration curves'],
+ 'Electrode potentials and cells':['Electrochemical cells','Standard electrode potentials','Predicting reactions','Commercial cells'],
+ 'Organic synthesis':['Synthetic routes','Functional group interconversions','Reaction mechanisms review','Practical organic techniques'],
+ 'Fields and their consequences':['Gravitational fields','Orbits and escape velocity','Electric fields','Capacitors','Magnetic fields','Electromagnetic induction'],
+ 'Thermal physics':['Internal energy and specific heat','Specific latent heat','Ideal gas laws','Kinetic theory'],
+ 'Nuclear physics':['Rutherford scattering','Radioactive decay','Half-life calculations','Nuclear radius','Mass defect and binding energy','Fission and fusion'],
+ 'Issues and debates':['Gender and culture bias','Free will vs determinism','Nature vs nurture','Holism vs reductionism','Idiographic vs nomothetic','Ethical implications'],
+ 'Schizophrenia':['Classification and diagnosis','Biological explanations','Psychological explanations','Drug therapy','Cognitive behaviour therapy','Interactionist approach'],
+ 'Relationships':['Evolutionary explanations','Factors affecting attraction','Theories of romantic relationships','Virtual relationships','Parasocial relationships']
+});
 
 // =============== REVISE (Apex Revision inside ApexSquad) ===============
 const RV={subj:null,topic:null,chat:[],busy:false,quiz:null,cards:null,q:''};
@@ -2673,7 +2755,7 @@ function rvTopicBtn(s,t,fav){const subs=rvSubOf(t);if(subs){const q=(RV.q||'').t
   return `<div class="rvTopW ${open?'open':''}"><div class="rvTop"><button class="rvStar ${fav[k]?'on':''}" data-rvfav="${esc(t)}" aria-label="Star ${esc(t)}">${fav[k]?'★':'☆'}</button><button class="rvTopBtn" data-rvopen="${esc(t)}" aria-expanded="${open}"><span>${esc(t)}</span><span class="chip">${done.length?done.length+'/':''}${subs.length} parts ${open?'▴':'▾'}</span></button></div>${open?`<div class="rvSubs"><button class="rvSub all" data-rvt="${esc(t)}">📘 The whole topic${rvScore(s,t)!=null?' · '+rvScore(s,t)+'%':''}</button>${subs.filter(x=>!q||t.toLowerCase().includes(q)||x.toLowerCase().includes(q)).map(x=>{const sc=rvScore(s,t+': '+x);return `<button class="rvSub" data-rvt="${esc(t+': '+x)}"><span>${esc(x)}</span>${sc!=null?`<span class="chip" style="${sc>=80?'background:#2ee6a822;color:var(--mint)':sc<50?'background:#ff5c7a22;color:var(--bad)':''}">${sc}%</span>`:''}</button>`;}).join('')}</div>`:''}</div>`;}
  const sc=rvScore(s,t),k=rvKey(s,t);return `<div class="rvTop"><button class="rvStar ${fav[k]?'on':''}" data-rvfav="${esc(t)}" aria-label="Star ${esc(t)}">${fav[k]?'★':'☆'}</button><button class="rvTopBtn" data-rvt="${esc(t)}"><span>${esc(t)}</span>${sc!=null?`<span class="chip" style="${sc>=80?'background:#2ee6a822;color:var(--mint)':sc<50?'background:#ff5c7a22;color:var(--bad)':''}">${sc}%</span>`:''}</button></div>`;}
 function rvTopicHTML(){const p=rvP(),s=RSUB[RV.subj],y=p.year,exam=y>=10;
- const qb=[['explain','💡 Explain it simply'],['example','✏️ Give me an example'],['quiz','❓ Quiz me (5 questions)'],['flash','🃏 Make flashcards'],...(exam?[['exam','📝 Exam-style question']]:[]),['need','✅ What do I need to know?']];
+ const qb=[['explain','💡 Explain it simply'],['example','✏️ Give me an example'],['quiz','❓ Quiz me (5 questions)'],['flash','🃏 Make flashcards'],...(exam?[['exam','📝 Exam-style question']]:[]),['need','✅ What do I need to know?'],['group','👥 Quiz my friends']];
  return `<button class="btn sm ghost" data-rvback2>← ${esc(s.n)}</button><h2 style="font-size:26px;margin:10px 0 4px">${s.e} ${esc(RV.topic)}</h2><p class="note" style="margin:0 0 10px">Year ${y} ${esc(s.n)}${rvScore(RV.subj,RV.topic)!=null?' · best quiz score '+rvScore(RV.subj,RV.topic)+'%':''}</p>
   <div class="rvQuick">${qb.map(([m,l])=>`<button class="btn sm" data-rvm="${m}">${l}</button>`).join('')}</div>
   <div class="rvChat" id="rvChat"></div>
@@ -2701,6 +2783,7 @@ async function rvAsk(mode,text){if(RV.busy)return;const st=LS.get('rvday',{});co
   rvTouch();}catch(e){RV.chat.push({role:'assistant',content:'⚠️ The tutor is not reachable right now.'});}
  RV.busy=false;rvPaintChat();}
 $('#v-revise').addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('[data-rvm="group"]')){rvGroupQuiz();return;}
  if(t.closest('[data-rvchange]')){e.preventDefault();rvSave({year:0});RV.subj=null;RV.topic=null;return;}
  const s=t.closest('[data-rvs]');if(s){RV.subj=s.dataset.rvs;RV.q='';renderRevise();$('#v-revise').scrollTop=0;return;}
  if(t.closest('[data-rvback]')){RV.subj=null;renderRevise();return;}
@@ -2715,6 +2798,16 @@ $('#v-revise').addEventListener('click',async e=>{const t=e.target;
  const c=t.closest('[data-rvcard]');if(c&&RV.cards){RV.cards.i=Math.max(0,Math.min(RV.cards.cards.length-1,RV.cards.i+ +c.dataset.rvcard));RV.cards.flip=false;rvPaintChat();return;}
  const say=t.closest('[data-rvsay]');if(say&&window.speechSynthesis){const m2=RV.chat[+say.dataset.rvsay];if(m2){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m2.content.replace(/[*`#]/g,''));u.lang='en-GB';u.rate=(rvP().year||9)<=6?0.9:1;speechSynthesis.speak(u);}}});
 $('#v-revise').addEventListener('submit',e=>{if(e.target.id!=='rvForm')return;e.preventDefault();const i=$('#rvIn');const v=i.value.trim();if(!v)return;i.value='';rvAsk('chat',v);});
+
+// group quiz: make a quiz with the tutor and post it in a chat so friends can all take it
+async function rvGroupQuiz(){const chats=CHATS.filter(c=>!c.data.ann&&!c.data.self);if(!chats.length){toast('Start a chat with friends first');return;}
+ const r=await modal(`<h3>👥 Quiz my friends</h3><p class="note">The tutor makes a 5-question quiz on <b>${esc(RV.topic)}</b> and posts it in a chat. Everyone takes it and you see who scores best!</p><div class="checks">${chats.slice(0,30).map((c,i)=>`<label><input type="radio" name="c" value="${esc(c.id)}" ${i?'':'checked'}><span>${esc(chatName(c))}</span></label>`).join('')}</div>`,{ok:'Make the quiz'});
+ if(!r||!r.c)return;const tok=window.__idToken?await window.__idToken().catch(()=>null):null;if(!tok){toast('This only works on the ApexSquad website');return;}
+ toast('Making your quiz…','This takes a few seconds');const p=rvP();
+ try{const res=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({year:p.year,board:p.board||'',subject:RSUB[RV.subj].n,topic:RV.topic,mode:'quiz',messages:[]})});
+  const j=await res.json().catch(()=>({}));const qs=((j.data||{}).questions||[]).filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length>=2&&q.answer>=0&&q.answer<q.options.length).slice(0,5).map(q=>({q:String(q.q).slice(0,300),options:q.options.slice(0,5).map(o=>String(o).slice(0,160)),answer:q.answer,why:String(q.why||'').slice(0,300)}));
+  if(!res.ok||!qs.length){toast(j.error||'Couldn’t make a quiz this time. Try again!');return;}
+  if(await send({k:'rquiz',subj:RSUB[RV.subj].n,topic:RV.topic,year:p.year,qs,sc:{}},r.c)){toast('Quiz posted! 📚');openChat(r.c);}}catch(e){toast('The tutor is not reachable right now.');}}
 
 // =============== DESKTOP / PHONE NOTIFICATIONS (website only) ===============
 const NT={sw:null,pushOff:false};
