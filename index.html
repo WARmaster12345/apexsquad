@@ -753,11 +753,12 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-add]
  const i=e.target.closest('[data-ign]');if(i){LS.set('ign',[...LS.get('ign',[]),i.dataset.ign]);e.target.closest('.prow').remove();return;}const d=e.target.closest('[data-dm]');if(d){dmWith(d.dataset.dm);}});
 
 // ---------- chats ----------
+const selfId=()=>'notes-'+String(ME).replace(/[^A-Za-z0-9_-]/g,'').slice(0,150);
 const other=c=>(c.data.members||[]).find(x=>x!==ME)||ME;
-const chatName=c=>c.data.dm?realName(other(c)):(c.data.name||'Group');
+const chatName=c=>c.data.self?'📝 Notes to self':c.data.dm?realName(other(c)):(c.data.name||'Group');
 const unread=c=>{const l=c.data.last||{};return l.at&&l.by&&l.by!==ME&&l.at>(LR[c.id]||0);};
-function chatAv(c,size=''){if(c.data.ann)return `<span class="gav" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff)">${svgI('<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z" fill="#fff" fill-opacity=".3"/><path d="M15 9a3 3 0 010 6M18 6a7 7 0 010 12"/>','stroke="#fff" width="26" height="26"')}</span>`;if(c.data.dm)return avatar(other(c),size);return `<span class="gav" style="background:linear-gradient(135deg,${colOf(c.id)},${colOf(c.id+'x')})">${esc(initials(c.data.name))}</span>`;}
-function lastLine(c){const l=c.data.last||{};if(!l.t)return c.data.dm?'Say hi 👋':'No messages yet';return (l.by===ME?'You: ':c.data.dm?'':(realName(l.by).split(' ')[0]+': '))+l.t;}
+function chatAv(c,size=''){if(c.data.self)return `<span class="gav" style="background:linear-gradient(135deg,#2ee6a8,#0d9488)">${svgI('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z" fill="#fff" fill-opacity=".3"/><path d="M14 3v6h6M8 13h8M8 17h5"/>','stroke="#fff" width="26" height="26"')}</span>`;if(c.data.ann)return `<span class="gav" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff)">${svgI('<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z" fill="#fff" fill-opacity=".3"/><path d="M15 9a3 3 0 010 6M18 6a7 7 0 010 12"/>','stroke="#fff" width="26" height="26"')}</span>`;if(c.data.dm)return avatar(other(c),size);return `<span class="gav" style="background:linear-gradient(135deg,${colOf(c.id)},${colOf(c.id+'x')})">${esc(initials(c.data.name))}</span>`;}
+function lastLine(c){const l=c.data.last||{};if(c.data.self&&l.by===ME)return l.t;if(!l.t)return c.data.dm?'Say hi 👋':'No messages yet';return (l.by===ME?'You: ':c.data.dm?'':(realName(l.by).split(' ')[0]+': '))+l.t;}
 function renderAnnBar(){const bar=$('#annBar');const a=CHATS.find(x=>x.data.ann);const l=a&&a.data.last||{};if(!a||!l.t){bar.classList.add('hide');return;}
  const fresh=l.by&&l.at>(LR[a.id]||0)&&l.by!==ME;bar.className='annBar'+(fresh?' new':'');bar.innerHTML=`<span class="annIc">📢</span><span class="annTx"><b>Announcement${fresh?' · NEW':''}</b><span>${esc(l.t)}</span></span><time>${l.at?esc(ago(l.at)):''}</time>`;}
 $('#annBar').addEventListener('click',()=>{const a=CHATS.find(x=>x.data.ann);if(a)openChat(a.id);});
@@ -780,7 +781,7 @@ function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){l
  if(nav&&innerWidth>760)setTimeout(()=>$('#msgIn').focus(),60);}
 function paintHead(){const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=c.data.ann&&!OWNER;$('#compose').classList.toggle('hide',annRO);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
  const mem=c.data.members||[];$('#convSub').textContent=c.data.dm?(ONLINE.has(other(c))?(statusText(other(c))||'Online'):(uname(other(c))?'@'+uname(other(c)):'Direct message')):(mem.length+' members'+(mem.filter(m=>ONLINE.has(m)).length?' · '+mem.filter(m=>ONLINE.has(m)).length+' online':''));
- $('#addPeople').classList.toggle('hide',!!c.data.dm||!!c.data.ann);if(c.data.ann)$('#convSub').textContent=OWNER?'Your announcement channel · everyone sees it, only you can post':'Announcements from the admin · only the admin can post';$('#chatMenu').classList.remove('hide');}
+ $('#addPeople').classList.toggle('hide',!!c.data.dm||!!c.data.ann||!!c.data.self);if(c.data.self)$('#convSub').textContent='Only you can see this: jot down anything';if(c.data.ann)$('#convSub').textContent=OWNER?'Your announcement channel · everyone sees it, only you can post':'Announcements from the admin · only the admin can post';$('#chatMenu').classList.remove('hide');}
 function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
 async function renderMsgs(){const all=[];for(const b of Object.values(BUCKETS)){const m=b&&b.m||{};for(const [id,v] of Object.entries(m))if(v&&v.at&&v.by)all.push({id,...v});}
  all.sort((a,b)=>a.at-b.at);MSG={};for(const m of all)MSG[m.id]=m;await resolveNames(all.map(m=>m.by));
@@ -856,7 +857,7 @@ $('#newChat').onclick=async()=>{if(!db)return;const fr=friendIds();await resolve
 $('#addPeople').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;const fr=friendIds().filter(id=>!(c.data.members||[]).includes(id));
  const r=await modal(`<h3>Add people</h3>${pickList(fr)}`,{ok:'Add'});if(!r||!(r.p||[]).length)return;
  try{await db.doc('chats/'+CUR).update({members:[...new Set([...(c.data.members||[]),...r.p])]});await send({k:'t',t:'added '+r.p.map(realName).join(', ')+' 👋'});}catch(e){fail(e);}};
-$('#chatMenu').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;if(c.data.ann){modal(`<h3>📢 Announcements</h3><p class="note">${OWNER?'Your channel. Everyone on ApexSquad sees it, nobody can leave it, and only you can post.':'Everyone is in this channel and it can\'t be left. Only the admin can post here.'}</p>`,{ok:'OK',cancel:''});return;}
+$('#chatMenu').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;if(c.data.self){modal(`<h3>📝 Notes to self</h3><p class="note">Your private space for reminders, links and ideas. Nobody else is in this chat.</p>`,{ok:'OK',cancel:''});return;}if(c.data.ann){modal(`<h3>📢 Announcements</h3><p class="note">${OWNER?'Your channel. Everyone on ApexSquad sees it, nobody can leave it, and only you can post.':'Everyone is in this channel and it can\'t be left. Only the admin can post here.'}</p>`,{ok:'OK',cancel:''});return;}
  const r=await modal(`<h3>${esc(chatName(c))}</h3>${!c.data.dm?`<label class="lb" for="rn">Group name</label><input id="rn" class="field" name="n" maxlength="40" value="${esc(c.data.name)}"><p class="note" style="margin-top:12px">Members: ${esc((c.data.members||[]).map(realName).join(', '))}</p><label class="swl"><input type="checkbox" name="leave" value="1"> Leave this group</label>`:`<p class="note">Direct message with ${esc(realName(other(c)))}.</p>`}`,{ok:c.data.dm?'Done':'Save',cancel:c.data.dm?'':'Cancel'});
  if(!r||c.data.dm)return;try{if((r.leave||[]).length){if(await confirmIt('Leave '+c.data.name+'?')){await db.doc('chats/'+CUR).update({members:(c.data.members||[]).filter(x=>x!==ME)});CUR=null;$('#composeBar').classList.add('hide');$('#msgs').innerHTML='';$('#convName').textContent='Pick a chat';$('#v-chats').classList.remove('open');}}
   else if(r.n.trim()&&r.n.trim()!==c.data.name)await db.doc('chats/'+CUR).update({name:r.n.trim().slice(0,40)});}catch(e){fail(e);}};
@@ -1487,7 +1488,9 @@ fillPicker();
 
 // =============== START ===============
 applySkin();route();
-let msgsT=0,ANNC=null;
+let msgsT=0,ANNC=null,selfMade=0;
+const rank=c=>c.data.ann?2:c.data.self?1:0;
+function sortChats(){CHATS.sort((a,b)=>rank(b)-rank(a)||((b.data.last&&b.data.last.at)||b.data.at||0)-((a.data.last&&a.data.last.at)||a.data.at||0));}
 (async()=>{
  user=await claude.use('user');db=await claude.use('db');assets=await claude.use('assets');downloads=await claude.use('downloads');
  if(!db){$('#chatList').innerHTML='<p class="note" style="padding:10px">Sign in to Claude to use ApexSquad.</p>';return;}
@@ -1499,16 +1502,18 @@ let msgsT=0,ANNC=null;
   await resolveNames(Object.keys(PROF));renderAdmin();paintCoins();applySkin();applyWall();renderChats();paintHead();renderFriends();if(VIEW!=='chats')renderView();else if(CUR)renderMsgs();},()=>{});
  db.collection('chats').where('members','array-contains',ME).limit(300).onSnapshot(async s=>{clearTimeout(t);
   CHATS=s.docs.map(d=>({id:d.id,data:d.data()})).filter(c=>c.id!==ANN&&c.data&&Array.isArray(c.data.members)&&c.data.members.includes(ME));if(ANNC)CHATS.unshift(ANNC);
-  CHATS.sort((a,b)=>(b.data.ann?1:0)-(a.data.ann?1:0)||((b.data.last&&b.data.last.at)||b.data.at||0)-((a.data.last&&a.data.last.at)||a.data.at||0));
+  sortChats();if(!s.metadata.fromCache&&ME!=='anon'&&canWrite!==false&&!CHATS.find(c=>c.id===selfId())&&!selfMade){selfMade=1;db.doc('chats/'+selfId()).set({name:'📝 Notes to self',self:true,members:[ME],by:ME,at:Date.now(),last:{t:'Only you can see this chat',by:'',at:Date.now()}}).catch(()=>{selfMade=0;});}
   await resolveNames(CHATS.flatMap(c=>[c.data.last&&c.data.last.by,...(c.data.members||[])]));
   if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();
   if(CUR&&!CHATS.find(c=>c.id===CUR)){CUR=null;$('#composeBar').classList.add('hide');}
   if(!CUR){let pick=LS.get('chat',null);if(!CHATS.find(c=>c.id===pick))pick=CHATS[0]&&CHATS[0].id;if(pick&&innerWidth>760)openChat(pick,false);}},()=>{clearTimeout(t);$('#chatList').innerHTML="<p class=\"note\" style=\"padding:10px\">Couldn't load chats.</p>";});
  db.collection('games').orderBy('at','desc').limit(150).onSnapshot(async s=>{const old=GAMES;GAMES={};let touchCur=false;for(const d of s.docs){const G={id:d.id,...d.data()};GAMES[d.id]=G;if(CUR&&G.chat===CUR&&old[d.id]!==undefined&&JSON.stringify(old[d.id])!==JSON.stringify(G))touchCur=true;if(CUR&&G.chat===CUR&&!old[d.id])touchCur=true;}
   await resolveNames(Object.values(GAMES).flatMap(plOf));onGames();if(GV&&GAMES[GV])renderGV();if(touchCur){clearTimeout(msgsT);msgsT=setTimeout(renderMsgs,60);}},()=>{});
- db.doc('chats/'+ANN).onSnapshot(s=>{ANNC=s.exists&&s.data().ann?{id:ANN,data:s.data()}:null;
-  if(!s.exists&&!s.metadata.fromCache&&OWNER&&canWrite!==false)db.doc('chats/'+ANN).set({name:'📢 Announcements',ann:true,members:[ME],by:ME,at:Date.now(),last:{t:'Welcome to ApexSquad!',by:'',at:Date.now()}}).catch(()=>{});
-  CHATS=CHATS.filter(c=>c.id!==ANN);if(ANNC)CHATS.unshift(ANNC);if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();},()=>{});
+ const makeAnn=()=>db.doc('chats/'+ANN).set({name:'📢 Announcements',ann:true,members:[ME],by:ME,at:Date.now(),last:{t:'Welcome to ApexSquad!',by:'',at:Date.now()}});
+ let annTries=0;const subAnn=()=>{const un=db.doc('chats/'+ANN).onSnapshot(s=>{ANNC=s.exists&&s.data().ann?{id:ANN,data:s.data()}:null;
+  if(!s.exists&&!s.metadata.fromCache&&OWNER&&canWrite!==false)makeAnn().catch(()=>{});
+  CHATS=CHATS.filter(c=>c.id!==ANN);if(ANNC)CHATS.unshift(ANNC);sortChats();if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();},
+  async()=>{un&&un();if(annTries++>20)return;if(OWNER&&canWrite!==false){try{await makeAnn();}catch(e){}}setTimeout(subAnn,OWNER?1500:30000);});};subAnn();
  db.doc('banned/'+ME).onSnapshot(s=>{if(s.exists&&!OWNER){document.body.insertAdjacentHTML('beforeend','<div class="modalBg" style="z-index:200"><div class="modal" style="text-align:center"><h3>You have been banned</h3><p class="note">The admin has locked your account. Ask them if you think this is a mistake.</p></div></div>');}},()=>{});
  if(OWNER){db.collection('banned').onSnapshot(s=>{BANNED={};for(const d of s.docs)BANNED[d.id]=1;renderAdmin();},()=>{});}
  if(OWNER){$('#repBox').classList.remove('hide');db.collection('reports').onSnapshot(s=>{REPS=[];for(const d of s.docs){const it=(d.data()||{}).items||{};for(const [rid,r] of Object.entries(it))if(r&&r.msg)REPS.push({...r,rid,from:d.id,key:d.id+'/'+rid});}REPS.sort((a,b)=>b.at-a.at);renderReports();},()=>{});}
