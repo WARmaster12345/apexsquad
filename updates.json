@@ -102,5 +102,9 @@
   {
     "id": "2026-12-21-privacy-offline",
     "t": "🔒 New privacy settings in Me → Privacy: choose who sees when you’re online (Everyone, Friends or Nobody), turn gifts off, hide your 🎂, or hide yourself from leaderboards. ✏️ Half-written messages are now saved as drafts in each chat, and ApexSquad tells you when you’re offline."
+  },
+  {
+    "id": "2026-12-21-fair-coins-live",
+    "t": "🛡️ Coins are now cheat-proof: every coin, item, gift and game reward is checked by the ApexSquad server. 🎂 ApexSquad will ask for your birthday once (only you see the year), and every birthday you get a free surprise item plus 500 coins! 🚀 Liftoff is now 16+, with smaller limits for 16–17. ✨ Plus is cheaper: 800 a week, 2,500 a month, 6,000 for 3 months."
   }
 ]
