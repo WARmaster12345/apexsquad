@@ -553,6 +553,12 @@ html{-webkit-tap-highlight-color:transparent}
  .view>.wrap:last-child,.view .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 @keyframes sheet{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+
+.chWin{margin:16px auto 4px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.chWin .chImg{width:min(320px,82vw);height:auto;border-radius:18px;box-shadow:0 14px 40px #0007;border:3px solid var(--panel3)}
+.chWin p{margin:0;font-weight:700}
+.gthumb{display:block;margin:6px 0 2px;cursor:pointer}
+.gthumb .chImg{width:168px;height:auto;border-radius:12px;box-shadow:0 6px 18px #0005;display:block}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -1124,7 +1130,7 @@ function gameCard(m){const g=GT[m.g];if(!g)return'<span class="t">🎮 A game</s
  if(G.status==='lobby'){st=`Waiting for players · ${pl.length}/${g.max}`;btn=isPl(G)?'Open':pl.length<g.max?'Join':'Watch';}
  else if(G.status==='playing'){const t=g.turn?g.turn(G):null;st=t?(t===ME?'Your turn!':nm1(t)+"'s turn"):'In progress';btn=isPl(G)?'Play':'Watch';}
  else{st=(G.win&&G.win.length?(G.win.includes(ME)?'You won! 🏆':G.win.map(nm1).join(' & ')+' won'):'Draw');btn='See result';}
- return `<div class="gcard">${gIcon(m.g)}<div><b>${esc(g.n)}</b><span class="pls">${pl.slice(0,6).map(id=>avatar(id,'xs',{dot:false})).join('')}</span><span class="st">${esc(st)}</span><button class="btn" type="button" data-open="${esc(m.gid)}">${btn}</button></div></div>`;}
+ return `<div class="gcard">${gIcon(m.g)}<div><b>${esc(g.n)}</b><span class="pls">${pl.slice(0,6).map(id=>avatar(id,'xs',{dot:false})).join('')}</span><span class="st">${esc(st)}</span>${G.status==='done'&&m.g==='chess'&&G.st&&G.st.b?`<span class="gthumb" data-open="${esc(m.gid)}">${chImg(G,168)}</span>`:''}<button class="btn" type="button" data-open="${esc(m.gid)}">${btn}</button></div></div>`;}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-solo]');if(s)openEmbed(s.dataset.solo);});
 
 // ---------- overlay ----------
@@ -1148,9 +1154,9 @@ function renderLobby(G,el){const g=GT[G.type],pl=plOf(G),host=G.host===ME,me=isP
   ${G.chat?'<p class="note" style="margin-top:14px">Everyone in the chat can tap the game card to join.</p>':''}</div>`;}
 $('#gvBody').addEventListener('change',e=>{const G=GAMES[GV];const s=e.target.closest('[data-gopt]');if(!G||!s||G.host!==ME||G.status!=='lobby')return;gwrite(G.id,{opt:{[s.dataset.gopt]:+s.value}});});
 $('#gvBody').addEventListener('click',e=>{const G=GAMES[GV];if(!G)return;if(e.target.closest('[data-gjoin]'))joinGame(G);if(e.target.closest('[data-gstart]'))startGame(G);if(e.target.closest('[data-rematch]'))createGame(G.type,G.chat);if(e.target.closest('[data-tochat]')){closeGame();if(G.chat)openChat(G.chat);}});
-function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const order=[...win,...pl.filter(x=>!win.includes(x))];
- el.innerHTML=`<div class="result">${gIcon(G.type)}<h2>${win.includes(ME)?'You won! 🏆':win.length?esc(win.map(nm1).join(' & '))+' won':'Game over'}</h2><p class="note">${esc(G.sum||'')}</p>
- <div class="podium">${order.slice(0,3).map((id,i)=>`<div class="pod">${avatar(id,'l')}<span>${esc(nm1(id))}</span><span class="bar" style="height:${[110,80,60][i]}px;background:${win.includes(id)?'linear-gradient(#ffd34d,#e0a800)':'var(--panel3)'}">${win.includes(id)?'🏆':i+1}</span></div>`).join('')}</div>
+function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const order=[...win,...pl.filter(x=>!win.includes(x))];const rimg=g.resultImg?g.resultImg(G):'';
+ el.innerHTML=`<div class="result">${rimg?'':gIcon(G.type)}<h2>${win.includes(ME)?'You won! 🏆':win.length?esc(win.map(nm1).join(' & '))+' won':'Game over'}</h2><p class="note">${esc(G.sum||'')}</p>
+ ${rimg}<div class="podium">${order.slice(0,3).map((id,i)=>`<div class="pod">${avatar(id,'l')}<span>${esc(nm1(id))}</span><span class="bar" style="height:${[110,80,60][i]}px;background:${win.includes(id)?'linear-gradient(#ffd34d,#e0a800)':'var(--panel3)'}">${win.includes(id)?'🏆':i+1}</span></div>`).join('')}</div>
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn pri" data-rematch>Rematch</button>${G.chat?'<button class="btn" data-tochat>Back to chat</button>':''}</div>
  <p class="note" style="margin-top:14px">${g.after?g.after(G):''}</p></div>`;}
 function openEmbed(type){const g=GT[type];if(g.custom){g.open();return;}GV='solo-'+type;$('#gv').classList.remove('hide');$('#gvName').textContent=g.n;$('#gvPls').innerHTML='';$('#gvQuit').classList.add('hide');gvKey='';
@@ -1217,6 +1223,21 @@ const CH={
  inCheck(S){return CH.attacked(S.b,S.b.indexOf(S.t==='w'?'K':'k'),S.t==='w'?'b':'w');},
  glyph:{K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'}};
 let chSel=-1;
+function chImg(G,size){const S=G.st,pl=plOf(G);if(!S||!S.b)return'';const win=(G.win||[])[0];const flip=win&&win===pl[1];const z=size||320,q=z/8;
+ const last=S.last||[];const mated=G.status==='done'&&win&&CH.inCheck(S)?S.b.indexOf(S.t==='w'?'K':'k'):-1;let h='';
+ for(let k=0;k<64;k++){const i=flip?63-k:k,r=k>>3,c=k&7,x=c*q,y=r*q,dk=((i>>3)+(i&7))%2;
+  h+=`<rect x="${x}" y="${y}" width="${q}" height="${q}" fill="${dk?'#8a73c9':'#ece6fb'}"/>`;
+  if(last.includes(i))h+=`<rect x="${x}" y="${y}" width="${q}" height="${q}" fill="#ffd34d" opacity=".55"/>`;
+  if(i===mated)h+=`<rect x="${x}" y="${y}" width="${q}" height="${q}" fill="url(#chMate)"/>`;
+  const p=S.b[i];if(p!=='.'){const w=CH.white(p);h+=`<text x="${x+q/2}" y="${y+q*.8}" font-size="${q*.82}" text-anchor="middle" fill="${w?'#fff':'#1b1530'}" stroke="${w?'#1b1530':'#fff'}" stroke-width="${q*.03}" paint-order="stroke" font-family="'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols2',serif">${CH.glyph[p.toUpperCase()]}\uFE0E</text>`;}
+  if(c===0)h+=`<text x="${x+q*.06}" y="${y+q*.24}" font-size="${q*.2}" font-family="sans-serif" font-weight="700" fill="${dk?'#ece6fb':'#8a73c9'}">${8-(i>>3)}</text>`;
+  if(r===7)h+=`<text x="${x+q*.94}" y="${y+q*.95}" font-size="${q*.2}" text-anchor="end" font-family="sans-serif" font-weight="700" fill="${dk?'#ece6fb':'#8a73c9'}">${'abcdefgh'[i&7]}</text>`;}
+ if(last.length===2){const cen=i=>{const k=flip?63-i:i;return [(k&7)*q+q/2,(k>>3)*q+q/2];};const [a,b]=[cen(last[0]),cen(last[1])];const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,e=[b[0]-ux*q*.32,b[1]-uy*q*.32];
+  h+=`<g opacity=".8"><line x1="${a[0]}" y1="${a[1]}" x2="${e[0]-ux*q*.12}" y2="${e[1]-uy*q*.12}" stroke="#16a34a" stroke-width="${q*.16}" stroke-linecap="round"/><polygon points="${e[0]+ux*q*.18},${e[1]+uy*q*.18} ${e[0]-ux*q*.14-uy*q*.22},${e[1]-uy*q*.14+ux*q*.22} ${e[0]-ux*q*.14+uy*q*.22},${e[1]-uy*q*.14-ux*q*.22}" fill="#16a34a"/></g>`;}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${z} ${z}" width="${z}" height="${z}" class="chImg" role="img" aria-label="Final chess position"><defs><radialGradient id="chMate"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#ef4444" stop-opacity=".25"/></radialGradient></defs>${h}</svg>`;}
+function chMoveTxt(G){const S=G.st,l=S&&S.last;if(!l||l.length!==2)return'';const p=S.b[l[1]];const sq=i=>'abcdefgh'[i&7]+(8-(i>>3));return (p&&p!=='.'?CH.glyph[p.toUpperCase()]+'\uFE0E ':'')+sq(l[0])+' → '+sq(l[1])+(CH.inCheck(S)?'#':'');}
+function chSave(G){const svg=chImg(G,640);const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=640;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='checkmate.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chsave]');if(b&&GAMES[b.dataset.chsave])chSave(GAMES[b.dataset.chsave]);});
 GT.chess={n:'Chess',d:'The classic. Checkmate your friend’s king to win.',pp:'2 players',min:2,max:2,c:'#8a73c9',c2:'#4a3590',
  init:pl=>({b:CH.init,t:'w',c:'KQkq',ep:-1,last:null}),turn:G=>G.st.t==='w'?plOf(G)[0]:plOf(G)[1],
  mount(G,el){chSel=-1;el.innerHTML='<div class="gpad"><div class="chst"></div><div class="chess"></div><p class="note" style="text-align:center;margin-top:10px">Tap a piece, then tap where it goes. Pawns become queens automatically.</p></div>';
@@ -1227,6 +1248,7 @@ GT.chess={n:'Chess',d:'The classic. Checkmate your friend’s king to win.',pp:'
   let h='';for(let k=0;k<64;k++){const i=flip?63-k:k,r=i>>3,c=i&7,p=S.b[i];const t=targets.find(m=>m.t===i);
    h+=`<button type="button" data-sq="${i}" class="${(r+c)%2?'dk':'lt'} ${i===chSel?'sel':''} ${S.last&&S.last.includes(i)?'lm':''} ${chk&&i===ks?'chk':''} ${t?(p!=='.'||t.ep?'cap':'dot'):''}" aria-label="${'abcdefgh'[c]}${8-r}${p!=='.'?' '+p:''}">${(flip?r===0:r===7)?'':''}${p!=='.'?`<span class="pc-${CH.white(p)?'w':'b'}">${CH.glyph[p.toUpperCase()]}\uFE0E</span>`:''}${(flip?k%8===0:c===0)?`<span class="coord">${8-r}</span>`:''}</button>`;}
   el.querySelector('.chess').innerHTML=h;},
+ resultImg(G){if(!G.st||!G.st.b)return'';const mt=(G.win||[]).length&&CH.inCheck(G.st);return `<div class="chWin">${chImg(G,320)}<p>${mt?'Checkmate! The winning move: ':'Final move: '}<b>${esc(chMoveTxt(G))}</b></p><button class="btn sm" type="button" data-chsave="${esc(G.id)}">⬇ Save image</button></div>`;},
  tap(G,i){const S=G.st,pl=plOf(G),mySide=pl[0]===ME?'w':pl[1]===ME?'b':null;if(G.status!=='playing'||mySide!==S.t)return;
   if(chSel>=0){const m=CH.legal(S).find(x=>x.f===chSel&&x.t===i);if(m){chSel=-1;const N=CH.apply(S,m);const opp=pl.find(x=>x!==ME);const nl=CH.legal(N);
     if(!nl.length){if(CH.inCheck(N))gfinish(G,[ME],nm1(ME)+' beat '+nm1(opp)+' by checkmate',{st:N});else gfinish(G,[],'Chess ended in stalemate',{st:N});}
