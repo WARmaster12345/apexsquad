@@ -40,6 +40,7 @@ const blocked = (a, idb) => !!((a.blk || {})[idb]);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 module.exports = async (req, res) => {
+  if (req.method === 'GET') { res.json({ coinsServer: !!process.env.FIREBASE_SERVICE_ACCOUNT, tutor: !!(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY) }); return; }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) { res.status(503).json({ error: 'not set up' }); return; }
   let dec;
@@ -75,11 +76,16 @@ module.exports = async (req, res) => {
           const gs = await tx.get(db.doc('games/' + gid)); if (!gs.exists) throw new E('No game');
           const G = gs.data(), pl = Array.isArray(G.pl) ? G.pl : [];
           if (G.status !== 'done' || !pl.includes(uid)) throw new E('Game not finished');
-          const win = Array.isArray(G.win) && G.win.includes(uid) && pl.length >= 2;
+          const dur = (+G.end || 0) - (+G.t0 || 0), real = dur >= 20000 && dur < 6 * 3600e3;
+          const others = pl.filter(x => x !== uid), oppKey = others.length === 1 ? others[0] : '';
+          day.opp = day.opp || {};
+          let win = Array.isArray(G.win) && G.win.includes(uid) && pl.length >= 2 && real;
+          if (win && oppKey && (day.opp[oppKey] || 0) >= 5) win = false;
+          if (win && oppKey) day.opp[oppKey] = (day.opp[oppKey] || 0) + 1;
           const keys = Object.keys(rw); const nrw = { ...rw, [gid]: now }; if (keys.length > 300) for (const k of keys.sort((a, c) => rw[a] - rw[c]).slice(0, 100)) delete nrw[k];
           sup.rw = nrw;
           let amt = 0;
-          if (day.g < 30) { amt = Math.round((25 + (win ? 60 : 0)) * (isPlus(p) ? 1.5 : 1)); day.g++; pay(amt); }
+          if (real && day.g < 30) { amt = Math.round((25 + (win ? 60 : 0)) * (isPlus(p) ? 1.5 : 1)); day.g++; pay(amt); }
           const c0 = p.cnt || {}, ct = p.cntT || {}, t = String(G.type || 'game').slice(0, 20), wk = weekKey(now, tz), w0 = p.wk && p.wk.k === wk ? p.wk : { k: wk, g: 0, w: 0 };
           up.cnt = { ...c0, g: (+c0.g || 0) + 1, w: (+c0.w || 0) + (win ? 1 : 0) };
           up.cntT = { ...ct, [t]: { g: ((ct[t] || {}).g || 0) + 1, w: ((ct[t] || {}).w || 0) + (win ? 1 : 0) } };
@@ -87,8 +93,19 @@ module.exports = async (req, res) => {
           if (t === 'kart' && G.st && G.st.lap && +G.st.lap[uid] > 0) { const best = Math.max(3000, +G.st.lap[uid]), lb = p.lb || {}, key = 'kart' + (+G.st.tr || 0); if (!lb[key] || best < lb[key]) up.lb = { ...lb, [key]: best }; }
           return done({ amt, win });
         }
+        case 'solo-start': {
+          const g = String(b.game || ''); if (!['cricket', 'golf', 'fc', 'gp'].includes(g)) throw new E('Unknown game');
+          sup.solo = { ...(s.solo || {}), [g]: { t0: now } }; return done({ ok: true });
+        }
         case 'score': {
           const g = String(b.game || ''); if (!['cricket', 'golf', 'fc', 'gp'].includes(g)) throw new E('Unknown game');
+          const ses = (s.solo || {})[g]; if (!ses || !ses.t0) return done({ ok: false, why: 'no session' });
+          const secs = (now - ses.t0) / 1000, MIN = { cricket: 120, golf: 240, fc: 90, gp: 60 };
+          sup.solo = { ...(s.solo || {}), [g]: { t0: now } };
+          if (secs < MIN[g] || secs > 4 * 3600) return done({ ok: false, why: 'too quick' });
+          if (g === 'cricket' && !(+b.runs <= Math.max(36, secs * 0.9))) return done({ ok: false, why: 'not possible' });
+          if (g === 'golf' && (+b.holes === 18 ? (secs < 600 || +b.toPar < -14) : (+b.toPar < -8))) return done({ ok: false, why: 'not possible' });
+          if (g === 'fc' && !(+b.goals <= Math.max(3, secs / 12))) return done({ ok: false, why: 'not possible' });
           day.sc = (day.sc || 0) + 1; if (day.sc > 60) return done({ ok: false });
           const lb = { ...(p.lb || {}) }, ct = p.cntT || {}, win = !!b.win;
           if (g === 'cricket') { const r = Math.floor(+b.runs); if (r >= 0 && r <= 1500 && r > (lb.cricket || 0)) lb.cricket = r; }

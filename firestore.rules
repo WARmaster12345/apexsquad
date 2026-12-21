@@ -37,9 +37,31 @@ service cloud.firestore {
         allow write: if isOwner() || (signedIn() && notBanned() && isMember(cid) && !isAnn(cid));
       }
     }
+    // Games: you can only join yourself, only the host starts, start and end times must be real,
+    // and once a game is finished its result can't be changed. This stops faked wins.
+    function nearNow(t) { return t is number && t > request.time.toMillis() - 120000 && t < request.time.toMillis() + 120000; }
+    function gameKeysSame(ks) { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(ks); }
     match /games/{gid} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && notBanned();
+      allow create: if isOwner() || (signedIn() && notBanned() && (gid == 'zz-liftoff-feed'
+        || (request.resource.data.status == 'lobby' && request.resource.data.host == request.auth.uid
+            && request.resource.data.get('pl', []).size() == 0 && request.resource.data.get('pm', {}).keys().hasOnly([request.auth.uid]))));
+      allow update: if isOwner() || (signedIn() && notBanned() && (
+        gid == 'zz-liftoff-feed'
+        || (resource.data.status == 'lobby' && request.resource.data.status == 'lobby'
+            && gameKeysSame(['type','host','pl','t0','win','end'])
+            && (resource.data.host == request.auth.uid || request.resource.data.get('pm', {}).diff(resource.data.get('pm', {})).affectedKeys().hasOnly([request.auth.uid]))
+            && (resource.data.host == request.auth.uid || gameKeysSame(['opt'])))
+        || (resource.data.status == 'lobby' && request.resource.data.status == 'playing' && resource.data.host == request.auth.uid
+            && gameKeysSame(['type','host','win','end']) && nearNow(request.resource.data.t0)
+            && request.resource.data.pl.size() >= 1 && request.resource.data.pl.hasOnly(resource.data.get('pm', {}).keys()))
+        || (resource.data.status == 'playing' && request.resource.data.status == 'playing'
+            && request.auth.uid in resource.data.pl && gameKeysSame(['type','host','pl','t0','win','end']))
+        || (resource.data.status == 'playing' && request.resource.data.status == 'done'
+            && request.auth.uid in resource.data.pl && gameKeysSame(['type','host','pl','t0'])
+            && request.resource.data.get('win', []).hasOnly(resource.data.pl) && nearNow(request.resource.data.end))
+        || (resource.data.status == 'done' && request.auth.uid in resource.data.pl && gameKeysSame(['type','host','pl','t0','status','win','end']))
+      ));
       allow delete: if isOwner();
     }
     match /reports/{uid} {

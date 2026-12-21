@@ -1579,7 +1579,7 @@ function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const or
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn pri" data-rematch>Rematch</button>${G.chat?'<button class="btn" data-tochat>Back to chat</button>':''}</div>
  <p class="note" style="margin-top:14px">${g.after?g.after(G):''}</p></div>`;}
 function openEmbed(type){const g=GT[type];if(g.custom){g.open();return;}GV='solo-'+type;$('#gv').classList.remove('hide');$('#gvName').textContent=g.n;$('#gvPls').innerHTML='';$('#gvQuit').classList.add('hide');gvKey='';
- const el=$('#gvBody');el.innerHTML=`<iframe src="${g.local}" title="${esc(g.n)}" allow="fullscreen; autoplay; gamepad" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe>`;setTimeout(()=>{const f=el.querySelector('iframe');if(f)f.focus();},300);setPresence();return;
+ const el=$('#gvBody');el.innerHTML=`<iframe src="${g.local}" title="${esc(g.n)}" allow="fullscreen; autoplay; gamepad" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe>`;if(typeof srv==='function'&&['gp','golf','fc','cricket'].includes(type))srv('solo-start',{game:type});setTimeout(()=>{const f=el.querySelector('iframe');if(f)f.focus();},300);setPresence();return;
  (async()=>{try{const em=await claude.use('embed');if(em&&em.render)await em.render(el.firstChild,{server:'Artifacts',tool:'render_artifact',input:{slug:g.slug},theme:'dark'});}catch(e){}})();}
 const statusLine=(txt,mine)=>`<div class="status ${mine?'mine':''}">${esc(txt)}</div>`;
 
