@@ -45,6 +45,7 @@ module.exports = async (req, res) => {
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) { res.status(503).json({ error: 'not set up' }); return; }
   let dec;
   try { app(); dec = await admin.auth().verifyIdToken(String(req.headers.authorization || '').replace(/^Bearer /, '')); } catch (e) { res.status(401).json({ error: 'Please sign in again.' }); return; }
+  if (!dec.email_verified) { res.status(403).json({ error: 'Please confirm your email first.' }); return; }
   const uid = dec.uid, owner = String(dec.email || '').toLowerCase() === OWNER;
   if (limited(uid)) { res.status(429).json({ error: 'Slow down a little.' }); return; }
   const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});

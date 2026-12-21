@@ -1,7 +1,7 @@
 // ApexSquad: connects the app to Firebase (logins, database, live presence).
 // The app talks to `claude.use(...)`; this file provides the same calls using Firebase.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, reload } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, getDocs, query, where, orderBy, limit, FieldPath } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getDatabase, ref, set, onValue, onDisconnect, remove, push, off } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
 import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
@@ -19,6 +19,37 @@ document.getElementById('signinBtn').onclick = async () => {
   catch (e) { document.getElementById('signinErr').textContent = 'Sign-in did not work: ' + (e.code || e.message); }
 };
 window.__signOut = () => signOut(auth).then(() => location.reload());
+// ---------- email + password, with a confirmation email ----------
+const $i = id => document.getElementById(id);
+const siErr = t => { $i('signinErr').textContent = t || ''; if (t) $i('signinMsg').textContent = ''; };
+const siMsg = t => { $i('signinMsg').textContent = t || ''; if (t) $i('signinErr').textContent = ''; };
+const ERRTXT = { 'auth/invalid-email': 'That email address doesn’t look right.', 'auth/missing-password': 'Please type a password.', 'auth/weak-password': 'Use a password with at least 8 characters.',
+  'auth/email-already-in-use': 'That email already has an account. Press Sign in instead (or Continue with Google if you used Google before).', 'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.', 'auth/user-not-found': 'No account with that email. Press Create account.',
+  'auth/too-many-requests': 'Too many tries. Wait a few minutes and try again.', 'auth/operation-not-allowed': 'Email sign-in isn’t switched on yet. (Admin: turn on Email/Password in Firebase → Authentication.)', 'auth/network-request-failed': 'No internet connection.' };
+const errText = e => ERRTXT[e && e.code] || ('Sign-in did not work: ' + ((e && (e.code || e.message)) || e));
+const showVerify = u => { $i('siMain').classList.add('hide'); $i('siVerify').classList.remove('hide'); $i('siVEmail').textContent = u.email; };
+let siBusy = false;
+$i('siForm').addEventListener('submit', async ev => {
+  ev.preventDefault(); if (siBusy) return;
+  const mode = (ev.submitter && ev.submitter.dataset.m) || 'in', email = $i('siEmail').value.trim(), pass = $i('siPass').value;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { siErr('Please type your email address.'); return; }
+  if (pass.length < 8) { siErr('Passwords need at least 8 characters.'); return; }
+  siBusy = true; siErr(''); siMsg(mode === 'up' ? 'Creating your account…' : 'Signing in…');
+  try {
+    if (mode === 'up') { const c = await createUserWithEmailAndPassword(auth, email, pass); await sendEmailVerification(c.user); showVerify(c.user); siMsg('Confirmation email sent!'); }
+    else { await signInWithEmailAndPassword(auth, email, pass); siMsg(''); }
+  } catch (e) { siErr(errText(e)); } finally { siBusy = false; }
+});
+$i('siForgot').onclick = async () => {
+  const email = $i('siEmail').value.trim(); if (!email) { siErr('Type your email above first, then press Forgot password.'); return; }
+  try { await sendPasswordResetEmail(auth, email); siMsg('If there’s an account for ' + email + ', a reset link is on its way.'); } catch (e) { siErr(errText(e)); }
+};
+$i('siVResend').onclick = async () => { try { if (auth.currentUser) { await sendEmailVerification(auth.currentUser); siMsg('Sent again. Check your inbox and spam folder.'); } } catch (e) { siErr(errText(e)); } };
+$i('siVOut').onclick = () => window.__signOut();
+$i('siVDone').onclick = async () => {
+  const u = auth.currentUser; if (!u) return; siErr('');
+  try { await reload(u); if (!u.emailVerified) { siErr('Not confirmed yet. Open the link in the email, then press this again.'); return; } await u.getIdToken(true); location.reload(); } catch (e) { siErr(errText(e)); }
+};
 // push notifications (needs VAPID_KEY in firebase-config.js)
 window.__pushToken = async (reg) => { try { if (!VAPID_KEY || !reg || !(await isSupported())) return null; return await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }); } catch (e) { return null; } };
 window.__idToken = () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null));
@@ -96,8 +127,9 @@ function makeRoom(base, uid) {
 // ---------- the claude.use(...) answers ----------
 onAuthStateChanged(auth, u => {
   if (!u) { gate.classList.remove('hide'); return; }
+  if (!u.emailVerified) { gate.classList.remove('hide'); showVerify(u); return; }
   gate.classList.add('hide');
-  const isOwner = !!u.email && u.email.toLowerCase() === String(OWNER_EMAIL).toLowerCase();
+  const isOwner = !!u.email && u.emailVerified && u.email.toLowerCase() === String(OWNER_EMAIL).toLowerCase();
   const lobby = makeRoom('presence', u.uid);
   lobby.join = async name => makeRoom('rooms/' + name, u.uid);
   const userNS = {

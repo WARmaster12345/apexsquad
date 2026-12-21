@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
     function isOwner() { return signedIn() && request.auth.token.email == 'aryanjain2040@gmail.com'; }
     function notBanned() { return !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function chat(cid) { return get(/databases/$(database)/documents/chats/$(cid)).data; }

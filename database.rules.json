@@ -1,13 +1,13 @@
 {
   "rules": {
     "presence": {
-      ".read": "auth != null",
-      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+      ".read": "auth != null && auth.token.email_verified === true",
+      "$uid": { ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid" }
     },
     "rooms": {
       "$room": {
-        ".read": "auth != null",
-        "$uid": { ".write": "auth != null && auth.uid === $uid" }
+        ".read": "auth != null && auth.token.email_verified === true",
+        "$uid": { ".write": "auth != null && auth.token.email_verified === true && auth.uid === $uid" }
       }
     },
     "conns": { ".read": false, ".write": false }

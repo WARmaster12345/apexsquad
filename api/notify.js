@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     if (c.self) { res.json({ sent: 0 }); return; }
     let targets;
     if (c.ann) {
-      if (String(dec.email || '').toLowerCase() !== OWNER) { res.status(403).json({ error: 'Only the admin can announce' }); return; }
+      if (!dec.email_verified || String(dec.email || '').toLowerCase() !== OWNER) { res.status(403).json({ error: 'Only the admin can announce' }); return; }
       targets = (await db.collection('profiles').select().limit(1000).get()).docs.map(d => d.id);
     } else {
       if (!members.includes(uid)) { res.status(403).json({ error: 'Not a member' }); return; }
