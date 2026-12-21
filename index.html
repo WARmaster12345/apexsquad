@@ -878,7 +878,7 @@ const GI={
  kart:'<path d="M4 15l2-5h9l3 3h2a1 1 0 011 1v2H4z" fill="#fff" fill-opacity=".3"/><circle cx="7.5" cy="17" r="2.2" fill="#fff"/><circle cx="17" cy="17" r="2.2" fill="#fff"/><path d="M9 10l1-3h3"/>',
  tag:'<circle cx="14" cy="4.5" r="2"/><path d="M9 21l3-6-3-2 3-5 4 3 3 1M12 15l4 2 1 4M9 8L5 9l-1 4"/>',
  gp:'<path d="M5 21V4" /><path d="M5 4h13l-3 4.5 3 4.5H5" fill="#fff" fill-opacity=".25"/><path d="M8 4v9M11 4v9M14 4v9M5 8.5h11"/>',
- golf:'<path d="M12 18V3l7 3.5-7 3.5"/><ellipse cx="12" cy="19.5" rx="8" ry="2.5" fill="#fff" fill-opacity=".25"/>'
+ golf:'<path d="M12 18V3l7 3.5-7 3.5"/><ellipse cx="12" cy="19.5" rx="8" ry="2.5" fill="#fff" fill-opacity=".25"/>',cricket:'<path d="M5 21l9-9"/><rect x="12" y="3" width="4" height="12" rx="1.5" transform="rotate(45 14 9)" fill="#fff" fill-opacity=".3"/><circle cx="6" cy="7" r="2.4" fill="#fff"/>',fc:'<circle cx="12" cy="12" r="9" fill="#fff" fill-opacity=".2"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z" fill="#fff"/><path d="M12 3v4M16 10l4.5-1.5M14.5 14.5l2.5 4M9.5 14.5l-2.5 4M8 10L3.5 8.5"/>'
 };
 const gIcon=(k,cls='gi')=>`<span class="${cls}" style="background:linear-gradient(135deg,${GT[k].c},${GT[k].c2})">${svgI(GI[k]||'','stroke="#fff"')}</span>`;
 const GT={};
@@ -947,7 +947,7 @@ function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const or
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn pri" data-rematch>Rematch</button>${G.chat?'<button class="btn" data-tochat>Back to chat</button>':''}</div>
  <p class="note" style="margin-top:14px">${g.after?g.after(G):''}</p></div>`;}
 function openEmbed(type){const g=GT[type];GV='solo-'+type;$('#gv').classList.remove('hide');$('#gvName').textContent=g.n;$('#gvPls').innerHTML='';$('#gvQuit').classList.add('hide');gvKey='';
- const el=$('#gvBody');el.innerHTML=`<div class="lobby">${gIcon(type)}<h2>${esc(g.n)}</h2><p class="note">${esc(g.d)}</p><p class="note">This game lives on Claude. It opens in a new tab, and you need a Claude account the owner has shared it with.</p><a class="btn pri" href="${g.url}" target="_blank" rel="noopener">Open ${esc(g.n)}</a></div>`;setPresence();return;
+ const el=$('#gvBody');el.innerHTML=`<iframe src="${g.local}" title="${esc(g.n)}" allow="fullscreen; autoplay; gamepad" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe>`;setTimeout(()=>{const f=el.querySelector('iframe');if(f)f.focus();},300);setPresence();return;
  (async()=>{try{const em=await claude.use('embed');if(em&&em.render)await em.render(el.firstChild,{server:'Artifacts',tool:'render_artifact',input:{slug:g.slug},theme:'dark'});}catch(e){}})();}
 const statusLine=(txt,mine)=>`<div class="status ${mine?'mine':''}">${esc(txt)}</div>`;
 
@@ -1316,8 +1316,10 @@ GT.tag={n:'Tag',d:"Live tag in an arena. Whoever is 'it' chases the others. Spen
  update(G,el){}};
 
 // =============== SOLO (your Apex games) ===============
-GT.gp={n:'Grand Prix',d:'Apex Grand Prix: twenty cars, real circuits, pit stops and crashes.',pp:'Solo',solo:1,c:'#e10600',c2:'#450a0a',slug:'25405c94-fd73-4d72-a10b-8c8c0182ef57',url:'https://claude.ai/artifact/5boH2inWi7YwnELJuNasaW'};
-GT.golf={n:'Golf',d:'Apex Golf: fairways, greens and wind. Play a round or a whole tour.',pp:'Solo',solo:1,c:'#0e9f6e',c2:'#064e3b',slug:'af21f22b-4247-4966-8110-d4b7ac309649',url:'https://claude.ai/artifact/af21f22b-4247-4966-8110-d4b7ac309649'};
+GT.gp={local:'games/gp/index.html',n:'Grand Prix',d:'Apex Grand Prix: twenty cars, real circuits, pit stops and crashes.',pp:'Solo',solo:1,c:'#e10600',c2:'#450a0a',slug:'25405c94-fd73-4d72-a10b-8c8c0182ef57',url:'https://claude.ai/artifact/5boH2inWi7YwnELJuNasaW'};
+GT.golf={local:'games/golf/index.html',n:'Golf',d:'Apex Golf: fairways, greens and wind. Play a round or a whole tour.',pp:'Solo',solo:1,c:'#0e9f6e',c2:'#064e3b',slug:'af21f22b-4247-4966-8110-d4b7ac309649',url:'https://claude.ai/artifact/af21f22b-4247-4966-8110-d4b7ac309649'};
+GT.cricket={local:'games/cricket/index.html',n:'Cricket',d:'Apex Cricket: bat, bowl and chase targets in T20s, Tests and a career.',pp:'Solo',solo:1,c:'#0f7a3d',c2:'#05220f'};
+GT.fc={local:'games/fc/index.html',n:'FC',d:'Apex FC: leagues, cups and a pro career as your own player.',pp:'Solo',solo:1,c:'#1d4ed8',c2:'#06123a'};
 fillPicker();
 
 // =============== START ===============
