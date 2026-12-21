@@ -26,6 +26,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #safe{position:fixed;inset:0;pointer-events:none;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .warn{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+@media (pointer:fine){.phoneOnly{display:none}}
+body.autogas #touch .tb.gas{display:none}body.autogas #touch .tb.brk{width:96px;height:96px}
+@media (max-width:600px){.seg[data-opt=mode]{flex-wrap:wrap}.seg[data-opt=mode] button{flex:1 1 30%;font-size:15px}.seg button{font-size:15px}.brand p{font-size:14px}h1.logo{font-size:44px!important;line-height:.95}}
+@media (max-height:500px) and (orientation:landscape){.brand{padding:2px 0 10px;margin-bottom:12px}.brand p{display:none}h1.logo{font-size:36px!important;line-height:.95}.tb{width:64px;height:64px}.tb.gas{width:76px;height:100px}.tb.brk{width:68px;height:68px}.tb.drs{width:56px;height:38px;font-size:14px}}
+@media (max-width:420px) and (orientation:portrait){.tb{width:66px;height:66px}.tb.gas{width:78px;height:108px}.tb.brk{width:70px;height:70px}.tb.drs{width:56px;height:40px;font-size:14px}#touch .row2{gap:6px}}
 </style>
 </head>
 <body>
@@ -202,6 +207,8 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border:1px solid #3a404c
       <section><h3 class="sm">Car setup</h3><button class="btn" id="setupBtn" style="width:100%">Edit setup</button><p class="hint" id="setupSum"></p></section>
       <section><h3 class="sm">Your car</h3><button class="btn" id="livBtn" style="width:100%">Design your car</button><p class="hint" id="livSum"></p></section>
       <section><h3 class="sm">Gearbox</h3><div class="seg" data-opt="gears"><button data-v="auto">Automatic</button><button data-v="manual">Manual</button></div><p class="hint">Manual: E shifts up, Q shifts down.</p></section>
+      <section class="phoneOnly"><h3 class="sm">Auto accelerate</h3><div class="seg" data-opt="autogas"><button data-v="off">Off</button><button data-v="on">On</button></div><p class="hint">On phones: the car accelerates for you, just steer and brake.</p></section>
+      <section class="phoneOnly"><h3 class="sm">Tilt to steer</h3><div class="seg" data-opt="tilt"><button data-v="off">Off</button><button data-v="on">On</button></div><p class="hint">Tilt your phone like a steering wheel.</p></section>
       <section><h3 class="sm">Braking assist</h3><div class="seg" data-opt="assist"><button data-v="off">Off</button><button data-v="on">On</button></div><p class="hint">Brakes for you when you arrive too fast.</p></section>
       <section><h3 class="sm">Time of day</h3><div class="seg" data-opt="tod"><button data-v="auto">Track</button><button data-v="day">Day</button><button data-v="dusk">Dusk</button><button data-v="night">Night</button></div></section>
       <section><h3 class="sm">Cars on the grid</h3><div class="seg" data-opt="field"><button data-v="10">10</button><button data-v="15">15</button><button data-v="20">20</button></div></section>
@@ -687,10 +694,10 @@ const TRACKS=TRACK_DEFS.map(buildBase);
 /* =====================================================================
    SETTINGS + STORAGE
    ===================================================================== */
-const S={slaps:3,cal:'random',custom:[],slen:'6',track:0,laps:3,diff:'medium',team:0,tyre:'M',grid:'random',cam:'tcam',line:'on',mode:'quick',tod:'auto',aero:'mid',gears:'auto',setup:{fw:6,rw:6,gr:6,bb:56,su:6,fuel:'std'},assist:'off',field:'20',damage:'on',wknd:'race',players:'1',weather:'random',sc:'on',rule:'two',comm:'on',quali:'1',pens:'std',helmet:'#ffd400'};
+const S={slaps:3,cal:'random',custom:[],slen:'6',track:0,laps:3,diff:'medium',team:0,tyre:'M',grid:'random',cam:'tcam',line:'on',mode:'quick',tod:'auto',aero:'mid',gears:'auto',setup:{fw:6,rw:6,gr:6,bb:56,su:6,fuel:'std'},assist:'off',autogas:(matchMedia('(pointer:coarse)').matches?'on':'off'),tilt:'off',field:'20',damage:'on',wknd:'race',players:'1',weather:'random',sc:'on',rule:'two',comm:'on',quali:'1',pens:'std',helmet:'#ffd400'};
 try{const o=JSON.parse(localStorage.getItem('apexgp3d.settings')||'{}');
  if(o.track>=0&&o.track<TRACKS.length)S.track=o.track|0;if([3,5,10].includes(o.laps))S.laps=o.laps;if(DIFF[o.diff])S.diff=o.diff;
- if(o.team>=0&&o.team<TEAMS.length)S.team=o.team|0;if(COMP[o.tyre])S.tyre=o.tyre;if(['front','mid','back','random'].includes(o.grid))S.grid=o.grid;if(['on','off'].includes(o.line))S.line=o.line;if(['quick','season','career','tt','daily'].includes(o.mode))S.mode=o.mode;if(['6','12','23'].includes(o.slen))S.slen=o.slen;else if(o.slen==='10')S.slen='12';else if(o.slen==='17')S.slen='23';if(Number.isInteger(o.slaps)&&o.slaps>=1&&o.slaps<=20)S.slaps=o.slaps;if(['random','custom'].includes(o.cal))S.cal=o.cal;if(Array.isArray(o.custom))S.custom=[...new Set(o.custom.filter(v=>Number.isInteger(v)&&v>=0&&v<TRACK_DEFS.length))];for(const [k,v] of [['tod',['auto','day','dusk','night']],['aero',['low','mid','high']],['assist',['off','on']],['field',['10','15','20']],['damage',['on','off']],['quali',['off','1','3']],['weather',['dry','rain','mixed','random']],['wknd',['race','full','sprint']],['players',['1','2']],['sc',['on','off']],['rule',['off','two']],['comm',['on','off']],['pens',['off','std','strict']]])if(v.includes(o[k]))S[k]=o[k];if(typeof o.helmet==='string'&&/^#[0-9a-f]{6}$/i.test(o.helmet))S.helmet=o.helmet;
+ if(o.team>=0&&o.team<TEAMS.length)S.team=o.team|0;if(COMP[o.tyre])S.tyre=o.tyre;if(['front','mid','back','random'].includes(o.grid))S.grid=o.grid;if(['on','off'].includes(o.line))S.line=o.line;if(['on','off'].includes(o.autogas))S.autogas=o.autogas;if(['on','off'].includes(o.tilt))S.tilt=o.tilt;if(['quick','season','career','tt','daily'].includes(o.mode))S.mode=o.mode;if(['6','12','23'].includes(o.slen))S.slen=o.slen;else if(o.slen==='10')S.slen='12';else if(o.slen==='17')S.slen='23';if(Number.isInteger(o.slaps)&&o.slaps>=1&&o.slaps<=20)S.slaps=o.slaps;if(['random','custom'].includes(o.cal))S.cal=o.cal;if(Array.isArray(o.custom))S.custom=[...new Set(o.custom.filter(v=>Number.isInteger(v)&&v>=0&&v<TRACK_DEFS.length))];for(const [k,v] of [['tod',['auto','day','dusk','night']],['aero',['low','mid','high']],['assist',['off','on']],['field',['10','15','20']],['damage',['on','off']],['quali',['off','1','3']],['weather',['dry','rain','mixed','random']],['wknd',['race','full','sprint']],['players',['1','2']],['sc',['on','off']],['rule',['off','two']],['comm',['on','off']],['pens',['off','std','strict']]])if(v.includes(o[k]))S[k]=o[k];if(typeof o.helmet==='string'&&/^#[0-9a-f]{6}$/i.test(o.helmet))S.helmet=o.helmet;
  if(['cockpit','tcam','chase'].includes(o.cam))S.cam=o.cam;
  if(['auto','manual'].includes(o.gears))S.gears=o.gears;
  if(o.setup&&typeof o.setup==='object'){const u=o.setup,iv=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
@@ -862,7 +869,7 @@ function mpSend(){const t=performance.now();if(t-mpLast<66||!player)return;mpLas
  try{parent.postMessage({gpmp:1,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,a:+p.a.toFixed(3),vx:Math.round(p.vx),vy:Math.round(p.vy),vf:Math.round(p.vf||0),st:+(p.steer||0).toFixed(2),th:+(p.thr||0).toFixed(2),br:+(p.brk||0).toFixed(2),lap:p.lap,fin:p.finished?+(p.finishT+(p.pen||0)).toFixed(3):0,ret:p.ret?1:0},'*');}catch(e){}}
 if(MP)addEventListener('message',e=>{const d=e.data;if(!d||!d.gpPeers||typeof cars==='undefined'||!cars)return;const now=performance.now();
  for(const id in d.gpPeers){const c=cars.find(x=>x.remote===id);const v=d.gpPeers[id];if(!c||!v||typeof v.x!=='number')continue;if(!c.net||c.net._t!==v._t)c.net={...v,at:now};}});
-function saveS(){if(MP)return;try{const o=DAILY_BAK?Object.assign(JSON.parse(JSON.stringify(DAILY_BAK)),{cam:S.cam,line:S.line}):S;localStorage.setItem('apexgp3d.settings',JSON.stringify(o));}catch(e){}}
+function saveS(){if(MP)return;try{document.body.classList.toggle('autogas',S.autogas==='on'&&touchOn);if(S.tilt==='on')askTilt();}catch(e){}try{const o=DAILY_BAK?Object.assign(JSON.parse(JSON.stringify(DAILY_BAK)),{cam:S.cam,line:S.line}):S;localStorage.setItem('apexgp3d.settings',JSON.stringify(o));}catch(e){}}
 let WK=null,DAILY_BAK=null;
 function getBest(id){try{const v=localStorage.getItem('apexgp3d.best.'+id);return v?+v:null;}catch(e){return null;}}
 function setBest(id,t){try{localStorage.setItem('apexgp3d.best.'+id,String(t));}catch(e){}}
@@ -956,7 +963,7 @@ function enterSession(){
  for(const k2 in keys)keys[k2]=false;for(const k2 in touch)touch[k2]=false;
  buildScene(TR);buildCars();if(R3.skid){R3.skid.head=0;R3.skid.count=0;R3.skid.g.setDrawRange(0,0);}
  camS.a=player.a;camS.roll=0;camS.prevA=player.a;if(P2c){camS2.a=P2c.a;camS2.roll=0;camS2.prevA=P2c.a;}
- state='race';
+ state='race';try{document.body.classList.toggle('autogas',S.autogas==='on'&&touchOn);if(isPh()&&H>W&&!localStorage.getItem('apexgp.rothint')){localStorage.setItem('apexgp.rothint','1');setTimeout(()=>radio('!Tip: turn your phone sideways for a wider view of the track.'),2500);}}catch(e){}
  ['#menu','#pause','#results','#pit','#qres','#podium','#statsOv','#setupOv'].forEach(s=>$(s).classList.add('hide'));
  $('#tbar').classList.remove('hide');$('#gl').style.visibility='visible';
  $('#touch').classList.toggle('hide',!touchOn);
@@ -1863,11 +1870,15 @@ function choosePit(k){
  if(c.stop.queue>0.1)radio('Double stack, you\'ll have to wait behind your team-mate.');
  toast('FITTING '+COMP[k].n.toUpperCase()+'S',COMP[k].c,1.6);
 }
+const TILT={v:0,ok:false};
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;const land=Math.abs((screen.orientation&&screen.orientation.angle)||window.orientation||0)===90;const a=land?(e.beta||0)*(((screen.orientation&&screen.orientation.angle)||window.orientation)===-90||((screen.orientation&&screen.orientation.angle)===270)?-1:1):e.gamma;TILT.v=a;TILT.ok=true;});
+function askTilt(){try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});}catch(e){}}
 function playerInput(c,h,kb=keys){
- const tc=kb===keys?touch:{},Lt=kb.left||tc.left,Rt=kb.right||tc.right,tgt=(Rt?1:0)-(Lt?1:0);
+ const tc=kb===keys?touch:{},Lt=kb.left||tc.left,Rt=kb.right||tc.right;let tgt=(Rt?1:0)-(Lt?1:0);
+ if(kb===keys&&touchOn&&S.tilt==='on'&&tgt===0&&TILT.ok)tgt=clamp(TILT.v/22,-1,1);
  const sp=Math.abs(c.vf),rate=(tgt===0||Math.sign(tgt)!==Math.sign(c.steer))?6:(sp>400?2.8:4);
  c.steer+=clamp(tgt-c.steer,-rate*h,rate*h);
- c.thr=(kb.gas||tc.gas)?1:0;c.brk=(kb.brake||tc.brake)?1:0;
+ c.thr=(kb.gas||tc.gas||(kb===keys&&touchOn&&S.autogas==='on'&&!tc.brake&&!kb.brake&&race.phase==='go'))?1:0;c.brk=(kb.brake||tc.brake)?1:0;
  // braking assist: brake for the player when they arrive faster than the guide line allows
  if(S.assist==='on'&&race.phase==='go'&&TR.VL){const T=TR,j=(c.idx+3+Math.round(Math.max(0,c.vf)*0.02))%T.N,v=T.VL[j]*Math.sqrt((1+c.su.aero)*(c.wf||1))*c.tf;if(c.vf>v+14){c.brk=Math.max(c.brk,Math.min(1,(c.vf-v)/45));c.thr=0;}}
  // pinned against a barrier with the throttle down: swing the nose back down the track and ease off the wall
@@ -2644,10 +2655,11 @@ function towerRows(max){
  const n=ranked.length;if(n<=max)return ranked.map((_,i)=>i);
  const pi=ranked.indexOf(player),rest=max-3;let s=clamp(pi-Math.floor(rest/2),3,n-rest);const a=[0,1,2];for(let k=s;k<s+rest;k++)a.push(k);return a;
 }
+const isPh=()=>touchOn&&Math.min(W,H)<520;
 function drawTower(cmp){
  if(race.q)return drawQTower(cmp);
  const rh=cmp?18:21,w=cmp?132:214,x=10+safe.l,y=10+safe.t,lead=ranked[0];
- const avail=H-y-(touchOn?touchH+30:20)-rh-10,rows=towerRows(clamp(Math.floor(avail/rh),5,20));
+ const avail=H-y-(touchOn?touchH+30:20)-rh-10,ph=isPh(),rows=towerRows(clamp(Math.floor(avail/rh),ph?4:5,ph?(W>H?5:7):20));
  panel(x,y,w,rh*rows.length+rh+10,8,.82);
  ctx.fillStyle='#ff1e2d';rr(x,y,w,rh+2,[8,8,0,0]);ctx.fill();
  ctx.textBaseline='middle';ctx.font=FNT(700,cmp?13:15);ctx.fillStyle='#fff';ctx.textAlign='left';
@@ -2670,7 +2682,7 @@ function drawTower(cmp){
 function drawQTower(cmp){
  const rh=cmp?18:21,w=cmp?132:214,x=10+safe.l,y=10+safe.t,P=player;
  const list=race.qAI.map(a=>({code:a.code,col:TEAMS[a.t].c,t:a.time,me:false}));list.push({code:P.code,col:P.t.c,t:P.best,me:true});if(race.tt&&race.ghost)list.push({code:'GHOST',col:'#b14dff',t:race.ghost.t,me:false});list.sort((a,b)=>a.t-b.t);
- const n=list.length,avail=H-y-(touchOn?touchH+30:20)-rh-10,max=clamp(Math.floor(avail/rh),5,20);
+ const ph=isPh(),n=list.length,avail=H-y-(touchOn?touchH+30:20)-rh-10,max=clamp(Math.floor(avail/rh),ph?4:5,ph?(W>H?5:7):20);
  let idx=list.map((_,i)=>i);if(n>max){const pi=list.findIndex(e=>e.me),rest=max-3;const st=clamp(pi-Math.floor(rest/2),3,n-rest);idx=[0,1,2];for(let k=st;k<st+rest;k++)idx.push(k);}
  panel(x,y,w,rh*idx.length+rh+10,8,.82);
  ctx.fillStyle='#ffd21f';rr(x,y,w,rh+2,[8,8,0,0]);ctx.fill();
@@ -2796,14 +2808,14 @@ function drawHUD(dt){
  if(posFx.t>0){posFx.t-=dt;const up=posFx.d>0,t=(up?'\u25B2':'\u25BC')+Math.abs(posFx.d);ctx.globalAlpha=clamp(posFx.t*2,0,1);ctx.font=FNT(800,cmp?16:20);const tw2=ctx.measureText(t).width+18;ctx.fillStyle=up?'#2bd46a':'#ff1e2d';rr(rx-tw2-8,ry+(cmp?14:20),tw2,cmp?26:30,6);ctx.fill();ctx.fillStyle='#0b0d11';ctx.textAlign='center';ctx.fillText(t,rx-8-tw2/2,ry+(cmp?33:41));ctx.globalAlpha=1;}
  drawFlag(rx,ry,cmp);
  ry+=(cmp?56:70)+8;
- drawMini(rx,ry,cw);ry+=cw+8;
+ if(isPh()&&W>H){drawMini(rx-82,10+safe.t+52,74);}else{drawMini(rx,ry,cw);ry+=cw+8;}
  const cur=race.phase==='go'&&!P.finished&&!(race.q&&(P.lap<1||race.qDone))?race.t-P.lapStart:0,rec=getBestCached();
  panel(rx,ry,cw,cmp?60:96);ctx.textAlign='left';ctx.fillStyle='#8d95a4';ctx.font=FNT(600,12);ctx.fillText('LAP TIME',rx+10,ry+16);
  ctx.fillStyle=race.q&&P.qInv?'#ff1e2d':'#fff';ctx.font=FNT(700,cmp?22:26);ctx.fillText(fmt(cur),rx+10,ry+(cmp?38:42));
  ctx.font=FNT(600,12);const rows=cmp?[['BEST',fmt(P.best)]]:[['LAST',fmt(P.last)],['BEST',fmt(P.best)],['PB',rec?fmt(rec):'-']];
  rows.forEach((r,k)=>{const yy=ry+(cmp?53:58)+k*14;ctx.textAlign='left';ctx.fillStyle='#8d95a4';ctx.fillText(r[0],rx+10,yy);ctx.textAlign='right';ctx.fillStyle=(r[0]==='BEST'&&race.fast.c===P)?'#b14dff':'#e8eaee';ctx.fillText(r[1],rx+cw-10,yy);});
  {const pi=ranked.indexOf(P),ah=ranked[pi-1],bh=ranked[pi+1],y2=ry+(cmp?66:104);
-  if(race.phase==='go'&&!P.finished&&(ah||bh)){panel(rx,y2,cw,(ah&&bh)?50:28);let yy=y2+18;ctx.font=FNT(700,cmp?13:15);
+  if(race.phase==='go'&&!P.finished&&(ah||bh)&&!(touchOn&&y2+((ah&&bh)?50:28)>H-safe.b-touchH-16)){panel(rx,y2,cw,(ah&&bh)?50:28);let yy=y2+18;ctx.font=FNT(700,cmp?13:15);
    const row=(lab,c,col,val)=>{ctx.textAlign='left';ctx.fillStyle='#8d95a4';ctx.fillText(lab,rx+10,yy);ctx.fillStyle=c.t.c;ctx.fillRect(rx+28,yy-11,3,13);ctx.fillStyle='#fff';ctx.fillText(c.code,rx+35,yy);ctx.textAlign='right';ctx.fillStyle=col;ctx.fillText(val,rx+cw-10,yy);yy+=22;};
    if(ah&&!ah.finished)row('\u25B2',ah,'#ff6b6b','+'+Math.max(0,P.gap-ah.gap).toFixed(2));
    if(bh&&!bh.finished)row('\u25BC',bh,'#2bd46a','-'+Math.max(0,bh.gap-P.gap).toFixed(2));}
@@ -2822,7 +2834,7 @@ function drawHUD(dt){
 function drawToast(dt,cmp){
  if(toastQ){toastQ.a+=dt;const q=toastQ,al=Math.min(1,(q.d-q.a)*3,q.a*8);
   if(q.a>=q.d)toastQ=null;else{ctx.globalAlpha=clamp(al,0,1);ctx.font=FNT(800,cmp?26:40,1);const w2=ctx.measureText(q.t).width;
-   const ty=cmp?H*0.2:H*0.2;panel(W/2-w2/2-24,ty-(cmp?30:42),w2+48,cmp?46:62,8,.78);ctx.fillStyle=q.col;ctx.fillRect(W/2-w2/2-24,ty+(cmp?16:20),w2+48,4);
+   const ty=isPh()?(H>W?H*0.27:H*0.4):H*0.2;panel(W/2-w2/2-24,ty-(cmp?30:42),w2+48,cmp?46:62,8,.78);ctx.fillStyle=q.col;ctx.fillRect(W/2-w2/2-24,ty+(cmp?16:20),w2+48,4);
    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(q.t,W/2,ty+(cmp?2:6));ctx.globalAlpha=1;}}
 }
 let recCache={id:null,v:null,t:0};
@@ -2832,13 +2844,13 @@ function radio(t){if(!player||player.auto&&!t.startsWith('!'))return;radioQ.push
 function drawRadio(dt){
  if(!radioCur&&radioQ.length){radioCur={t:radioQ.shift(),a:0};beep(1500,0.03);setTimeout(()=>beep(1200,0.03),60);}
  if(!radioCur)return;radioCur.a+=dt;if(radioCur.a>4.2){radioCur=null;return;}
- const w=Math.min(380,W*0.62),x=10+safe.l,al=Math.min(1,(4.2-radioCur.a)*3,radioCur.a*6);
- ctx.font=FNT(600,16);const words=radioCur.t.split(' '),lines=[];let ln='';for(const wd of words){const tt=ln?ln+' '+wd:wd;if(ctx.measureText(tt).width>w-28&&ln){lines.push(ln);ln=wd;}else ln=tt;}lines.push(ln);
- const h=34+lines.length*20,y=touchOn?H*0.5:H-safe.b-h-14;
+ const ph=isPh(),fs=ph?14:16,w=ph?Math.min(W>H?W*0.46:W*0.92,380):Math.min(380,W*0.62),x=ph?(W-w)/2:10+safe.l,al=Math.min(1,(4.2-radioCur.a)*3,radioCur.a*6);
+ ctx.font=FNT(600,fs);const words=radioCur.t.split(' '),lines=[];let ln='';for(const wd of words){const tt=ln?ln+' '+wd:wd;if(ctx.measureText(tt).width>w-28&&ln){lines.push(ln);ln=wd;}else ln=tt;}lines.push(ln);
+ const h=34+lines.length*(fs+4),y=ph?(W>H?10+safe.t:H-safe.b-touchH-(86+26+58)-h-10):touchOn?H*0.5:H-safe.b-h-14;
  ctx.globalAlpha=clamp(al,0,1);panel(x,y,w,h,8,.88);ctx.fillStyle=player.t.c;ctx.fillRect(x,y,4,h);
  ctx.textAlign='left';ctx.fillStyle='#8d95a4';ctx.font=FNT(700,13);ctx.fillText('TEAM RADIO',x+14,y+18);
  const bars=Math.floor(performance.now()/90)%4;for(let k=0;k<4;k++){ctx.fillStyle=k<=bars?'#2bd46a':'#2a2f39';ctx.fillRect(x+96+k*6,y+8+(3-k)*2,4,10-(3-k)*2);}
- ctx.fillStyle='#fff';ctx.font=FNT(600,16);lines.forEach((l,k)=>ctx.fillText(l,x+14,y+40+k*20));ctx.globalAlpha=1;
+ ctx.fillStyle='#fff';ctx.font=FNT(600,fs);lines.forEach((l,k)=>ctx.fillText(l,x+14,y+40+k*(fs+4)));ctx.globalAlpha=1;
 }
 function toast(t,col,d){toastQ={t,col:col||'#fff',d:d||2,a:0};}
 
