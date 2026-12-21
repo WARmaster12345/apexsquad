@@ -42,5 +42,9 @@
   {
     "id": "2026-12-21-chess-win",
     "t": "♟️ NEW: When someone wins at Chess, you now see a picture of the winning position, with the checkmating move marked and the trapped king in red. It shows on the result screen and on the game card in the chat, and you can save it as an image."
+  },
+  {
+    "id": "2026-12-21-chess-ceremony",
+    "t": "🏆 Chess now stays on the checkmate board when the game ends, so you can see exactly how it was won. Tap Next to go to the trophy ceremony, with the podium rising and the trophy dropping in."
   }
 ]

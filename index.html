@@ -265,8 +265,8 @@ main{height:100dvh;overflow:hidden;position:relative}
 @keyframes drop{from{transform:translateY(-300%)}}
 .c4.can button:hover{outline:3px solid #fff6}
 /* chess */
-.chess{display:grid;grid-template-columns:repeat(8,1fr);width:min(560px,94vw);aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #0007;user-select:none}
-.chess button{border:0;padding:0;display:grid;place-items:center;font-size:min(7vw,48px);line-height:1;position:relative}
+.chess{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(560px,94vw,66dvh);aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px #0007;user-select:none}
+.chess button{border:0;padding:0;min-height:0;min-width:0;overflow:hidden;display:grid;place-items:center;font-size:min(7vw,48px);line-height:1;position:relative}
 .chess .lt{background:#efe6ff}.chess .dk{background:#8a73c9}
 .chess .sel{background:#ffd34d!important}
 .chess .lm{box-shadow:inset 0 0 0 999px #ffd34d55}
@@ -559,6 +559,22 @@ html{-webkit-tap-highlight-color:transparent}
 .chWin p{margin:0;font-weight:700}
 .gthumb{display:block;margin:6px 0 2px;cursor:pointer}
 .gthumb .chImg{width:168px;height:auto;border-radius:12px;box-shadow:0 6px 18px #0005;display:block}
+
+.chFinal{text-align:center;margin:4px auto 12px;padding:12px 16px;border-radius:22px;background:var(--panel2);border:1px solid var(--line);max-width:520px;animation:popin .35s}
+.chFinal b{display:block;font:800 26px var(--hd);color:#fca5a5}.chFinal.me b{color:#fde047}
+.chFinal span{display:block;margin-top:4px;color:var(--mut,#a9a2c7);font-weight:700;font-size:14px}
+.chNext{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.chNext .btn.pri{animation:nudge 1.6s ease-in-out 1s infinite}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(5px)}}
+/* trophy ceremony */
+.result .pod{animation:podIn .5s cubic-bezier(.2,.9,.3,1.2) both}.result .pod:nth-child(2){animation-delay:.25s}.result .pod:nth-child(3){animation-delay:.45s}.result .pod:nth-child(1){animation-delay:.7s}
+.result .pod .bar{transform-origin:bottom;animation:barUp .6s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:inherit}
+@keyframes podIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes barUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.result h2{animation:popin .5s .9s both}
+.result .pod:nth-child(1){order:2}.result .pod:nth-child(2){order:1}.result .pod:nth-child(3){order:3}
+.result .trophy{font-size:96px;line-height:1;filter:drop-shadow(0 10px 30px #ffd34d88);animation:trophy 1s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes trophy{0%{transform:translateY(-60px) scale(.3) rotate(-20deg);opacity:0}60%{transform:translateY(6px) scale(1.1) rotate(6deg);opacity:1}100%{transform:none}}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -1144,8 +1160,10 @@ function renderGV(){const G=GAMES[GV];if(!G){$('#gvBody').innerHTML='<p class="n
  $('#gvName').textContent=g.n;const pl=plOf(G);$('#gvPls').innerHTML=pl.map(id=>avatar(id,'s')).join('');
  $('#gvQuit').classList.toggle('hide',!(isPl(G)&&G.status!=='done'));$('#gvQuit').textContent=G.status==='lobby'?'Leave':'Give up';
  const key=G.id+':'+G.status;const body=$('#gvBody');
- if(key!==gvKey){if(gvKey&&GT[G.type].stop)GT[G.type].stop();gvKey=key;body.innerHTML='';body.__init=false;}
- if(G.status==='lobby')renderLobby(G,body);else if(G.status==='playing'){if(!body.__init){body.__init=true;g.mount(G,body);}g.update(G,body);}else renderResult(G,body);}
+ if(key!==gvKey){if(gvKey&&GT[G.type].stop)GT[G.type].stop();gvKey=key;body.innerHTML='';body.__init=false;body.__fin=false;}
+ if(G.status==='lobby')renderLobby(G,body);else if(G.status==='playing'){if(!body.__init){body.__init=true;g.mount(G,body);}g.update(G,body);}else if(g.final&&!gvSeenFinal.has(G.id)){if(!body.__fin){body.__fin=true;g.final(G,body);}}else renderResult(G,body);}
+const gvSeenFinal=new Set();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gnext]');if(!b)return;gvSeenFinal.add(b.dataset.gnext);const body=$('#gvBody');body.__fin=false;body.innerHTML='';const G=GAMES[b.dataset.gnext];if(G)renderResult(G,body);});
 function renderLobby(G,el){const g=GT[G.type],pl=plOf(G),host=G.host===ME,me=isPl(G);
  el.innerHTML=`<div class="lobby">${gIcon(G.type)}<h2>${esc(g.n)}</h2><p class="note">${esc(g.d)}</p><div class="seats">${Array.from({length:Math.max(g.min,Math.min(g.max,pl.length+1))},(_,i)=>pl[i]?`<div class="seat">${avatar(pl[i],'l')}<span>${esc(nm1(pl[i]))}${pl[i]===G.host?' 👑':''}</span></div>`:`<div class="seat"><span class="empty-seat">+</span><span class="note">Open</span></div>`).join('')}</div>
   <p class="note">${pl.length}/${g.max} players · needs ${g.min}${g.min===g.max?'':' or more'}</p>
@@ -1154,8 +1172,8 @@ function renderLobby(G,el){const g=GT[G.type],pl=plOf(G),host=G.host===ME,me=isP
   ${G.chat?'<p class="note" style="margin-top:14px">Everyone in the chat can tap the game card to join.</p>':''}</div>`;}
 $('#gvBody').addEventListener('change',e=>{const G=GAMES[GV];const s=e.target.closest('[data-gopt]');if(!G||!s||G.host!==ME||G.status!=='lobby')return;gwrite(G.id,{opt:{[s.dataset.gopt]:+s.value}});});
 $('#gvBody').addEventListener('click',e=>{const G=GAMES[GV];if(!G)return;if(e.target.closest('[data-gjoin]'))joinGame(G);if(e.target.closest('[data-gstart]'))startGame(G);if(e.target.closest('[data-rematch]'))createGame(G.type,G.chat);if(e.target.closest('[data-tochat]')){closeGame();if(G.chat)openChat(G.chat);}});
-function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const order=[...win,...pl.filter(x=>!win.includes(x))];const rimg=g.resultImg?g.resultImg(G):'';
- el.innerHTML=`<div class="result">${rimg?'':gIcon(G.type)}<h2>${win.includes(ME)?'You won! 🏆':win.length?esc(win.map(nm1).join(' & '))+' won':'Game over'}</h2><p class="note">${esc(G.sum||'')}</p>
+function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const order=[...win,...pl.filter(x=>!win.includes(x))];const rimg='';
+ el.innerHTML=`<div class="result">${win.length?'<div class="trophy">🏆</div>':gIcon(G.type)}<h2>${win.includes(ME)?'You won! 🏆':win.length?esc(win.map(nm1).join(' & '))+' won':'Game over'}</h2><p class="note">${esc(G.sum||'')}</p>
  ${rimg}<div class="podium">${order.slice(0,3).map((id,i)=>`<div class="pod">${avatar(id,'l')}<span>${esc(nm1(id))}</span><span class="bar" style="height:${[110,80,60][i]}px;background:${win.includes(id)?'linear-gradient(#ffd34d,#e0a800)':'var(--panel3)'}">${win.includes(id)?'🏆':i+1}</span></div>`).join('')}</div>
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn pri" data-rematch>Rematch</button>${G.chat?'<button class="btn" data-tochat>Back to chat</button>':''}</div>
  <p class="note" style="margin-top:14px">${g.after?g.after(G):''}</p></div>`;}
@@ -1248,6 +1266,11 @@ GT.chess={n:'Chess',d:'The classic. Checkmate your friend’s king to win.',pp:'
   let h='';for(let k=0;k<64;k++){const i=flip?63-k:k,r=i>>3,c=i&7,p=S.b[i];const t=targets.find(m=>m.t===i);
    h+=`<button type="button" data-sq="${i}" class="${(r+c)%2?'dk':'lt'} ${i===chSel?'sel':''} ${S.last&&S.last.includes(i)?'lm':''} ${chk&&i===ks?'chk':''} ${t?(p!=='.'||t.ep?'cap':'dot'):''}" aria-label="${'abcdefgh'[c]}${8-r}${p!=='.'?' '+p:''}">${(flip?r===0:r===7)?'':''}${p!=='.'?`<span class="pc-${CH.white(p)?'w':'b'}">${CH.glyph[p.toUpperCase()]}\uFE0E</span>`:''}${(flip?k%8===0:c===0)?`<span class="coord">${8-r}</span>`:''}</button>`;}
   el.querySelector('.chess').innerHTML=h;},
+ final(G,el){chSel=-1;GT.chess.mount(G,el);GT.chess.update(G,el);const S=G.st,pl=plOf(G),win=(G.win||[])[0],mate=!!win&&CH.inCheck(S);
+  const head=win?(win===ME?'Checkmate! You win 🏆':'Checkmate! '+nm1(win)+' wins'):'Stalemate: it\u2019s a draw';const lose=win?pl.find(x=>x!==win):null;
+  el.querySelector('.chst').innerHTML=`<div class="chFinal ${win===ME?'me':''}"><b>${esc(head)}</b><span>${mate?esc(nm1(lose))+'\u2019s king has nowhere to go. Winning move: '+esc(chMoveTxt(G)):esc(G.sum||'')}</span></div>`;
+  const n=el.querySelector('.gpad>p.note');if(n)n.remove();
+  el.querySelector('.gpad').insertAdjacentHTML('beforeend',`<div class="chNext"><button class="btn" type="button" data-chsave="${esc(G.id)}">⬇ Save image</button><button class="btn pri" type="button" data-gnext="${esc(G.id)}">Next: trophy ceremony 🏆 →</button></div>`);},
  resultImg(G){if(!G.st||!G.st.b)return'';const mt=(G.win||[]).length&&CH.inCheck(G.st);return `<div class="chWin">${chImg(G,320)}<p>${mt?'Checkmate! The winning move: ':'Final move: '}<b>${esc(chMoveTxt(G))}</b></p><button class="btn sm" type="button" data-chsave="${esc(G.id)}">⬇ Save image</button></div>`;},
  tap(G,i){const S=G.st,pl=plOf(G),mySide=pl[0]===ME?'w':pl[1]===ME?'b':null;if(G.status!=='playing'||mySide!==S.t)return;
   if(chSel>=0){const m=CH.legal(S).find(x=>x.f===chSel&&x.t===i);if(m){chSel=-1;const N=CH.apply(S,m);const opp=pl.find(x=>x!==ME);const nl=CH.legal(N);
