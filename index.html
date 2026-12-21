@@ -633,6 +633,13 @@ html{-webkit-tap-highlight-color:transparent}
 
 .item .gbtn{position:absolute;top:8px;left:8px;min-height:34px!important;width:34px;background:var(--panel2);padding:0!important;border-radius:50%!important;font-size:16px;z-index:2}
 .checks input[type=radio]{width:20px;height:20px;accent-color:var(--acc)}
+.giftCard{display:flex;gap:12px;align-items:center;min-width:220px}
+.giftCard .gIc{font-size:44px;line-height:1;animation:giftWiggle 1.8s ease-in-out infinite}
+.giftCard.open .gIc{animation:none}
+.giftCard b{display:block;font-family:var(--hd);font-size:17px}.giftCard .st{display:block;opacity:.9;margin:2px 0}
+.giftCard .btn{margin-top:8px;min-height:38px}
+@keyframes giftWiggle{0%,70%,100%{transform:none}75%{transform:rotate(-12deg) scale(1.08)}85%{transform:rotate(10deg) scale(1.08)}93%{transform:rotate(-6deg)}}
+.giftPop{font-size:72px;animation:trophy .9s cubic-bezier(.2,.9,.3,1.4) both}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -930,7 +937,7 @@ function renderFriends(){const q=$('#findIn').value.trim().toLowerCase().replace
  $('#findRes').innerHTML=q?(Object.keys(PROF).filter(id=>id!==ME&&((uname(id)||'').includes(q)||realName(id).toLowerCase().includes(q))).slice(0,20).map(id=>prow(id,friendBtns(id))).join('')||'<p class="note">Nobody found with that username.</p>'):'';
  const rq=requests();$('#reqBox').classList.toggle('hide',!rq.length);$('#reqList').innerHTML=rq.map(id=>prow(id,`<button class="btn sm mint" data-add="${esc(id)}">Accept</button><button class="btn sm ghost" data-ign="${esc(id)}">Ignore</button>`)).join('');
  const fr=friendIds().sort((a,b)=>(ONLINE.has(b)-ONLINE.has(a)));$('#frCount').textContent=fr.length?fr.length+(fr.length===1?' friend':' friends'):'';
- $('#frList').innerHTML=fr.length?fr.map(id=>prow(id,`<button class="btn sm pri" data-dm="${esc(id)}">Message</button><button class="ib" style="width:34px;height:34px" data-unf="${esc(id)}" aria-label="Remove friend" title="Remove friend">${svgI('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`)).join(''):'<p class="note">No friends yet. Find people by username above, or add someone from the list below.</p>';
+ $('#frList').innerHTML=fr.length?fr.map(id=>prow(id,`<button class="btn sm pri" data-dm="${esc(id)}">Message</button><button class="btn sm ghost" data-giftto="${esc(id)}" aria-label="Send a gift" title="Send a gift">🎁</button><button class="ib" style="width:34px;height:34px" data-unf="${esc(id)}" aria-label="Remove friend" title="Remove friend">${svgI('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`)).join(''):'<p class="note">No friends yet. Find people by username above, or add someone from the list below.</p>';
  const all=Object.keys(PROF).filter(id=>id!==ME&&!mutual(id));$('#allList').innerHTML=all.length?all.map(id=>prow(id,friendBtns(id))).join(''):'<p class="note">Nobody else has opened ApexSquad yet. Ask the owner to share it with your friends.</p>';
  $('#pipFriends').textContent=rq.length;$('#pipFriends').classList.toggle('hide',!rq.length);}
 $('#findIn').addEventListener('input',renderFriends);
@@ -967,18 +974,19 @@ function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){l
 function paintHead(){const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=!!(c.data.ann&&!OWNER);$('#compose').classList.toggle('hide',annRO);$('#gameBtn').classList.toggle('hide',!!c.data.ann);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
  const mem=c.data.members||[];$('#convSub').textContent=c.data.dm?(ONLINE.has(other(c))?(statusText(other(c))||'Online'):(uname(other(c))?'@'+uname(other(c)):'Direct message')):(mem.length+' members'+(mem.filter(m=>ONLINE.has(m)).length?' · '+mem.filter(m=>ONLINE.has(m)).length+' online':''));
  $('#addPeople').classList.toggle('hide',!!c.data.dm||!!c.data.ann||!!c.data.self);if(c.data.self)$('#convSub').textContent='Only you can see this: jot down anything';if(c.data.ann)$('#convSub').textContent=OWNER?'Your announcement channel · everyone sees it, only you can post':'Announcements from the admin · only the admin can post';$('#chatMenu').classList.remove('hide');}
-function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
+function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='gift'?'🎁 Sent a gift':m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
 async function renderMsgs(){const all=[];for(const b of Object.values(BUCKETS)){const m=b&&b.m||{};for(const [id,v] of Object.entries(m))if(v&&v.at&&v.by)all.push({id,...v});}
  all.sort((a,b)=>a.at-b.at);MSG={};for(const m of all)MSG[m.id]=m;await resolveNames(all.map(m=>m.by));
  const box=$('#msgs'),stick=firstRender||box.scrollHeight-box.scrollTop-box.clientHeight<90;
  if(!all.length){box.innerHTML='<div class="empty"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--panel2)"/><path d="M38 70c4 10 12 14 22 14s18-4 22-14" stroke="var(--acc)" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="45" cy="50" r="7" fill="var(--acc)"/><circle cx="75" cy="50" r="7" fill="var(--acc)"/></svg><h3>Say hello</h3><p>Send the first message, or tap the green controller to start a game everyone here can join.</p></div>';return;}
  let html='',lastDay='',lastBy='',lastAt=0;
  for(const m of all){const dl=dayLabel(m.at);if(dl!==lastDay){html+=`<div class="day">${esc(dl)}</div>`;lastDay=dl;lastBy='';}
-  const me=m.by===ME,cont=m.by===lastBy&&m.at-lastAt<180000&&!m.re&&m.k!=='game';lastBy=m.by;lastAt=m.at;
+  const me=m.by===ME,cont=m.by===lastBy&&m.at-lastAt<180000&&!m.re&&m.k!=='game'&&m.k!=='gift';lastBy=m.by;lastAt=m.at;
   html+=`<div class="m ${me?'me':''} ${cont?'cont':''}" data-id="${esc(m.id)}">${avatar(m.by,'s',{dot:false})}<div class="bwrap">${bubble(m,me)}${reacts(m)}</div>${actsBar(m,me)}</div>`;}
  box.innerHTML=html;if(stick)box.scrollTop=box.scrollHeight;firstRender=false;}
 function bubble(m,me){let body='';
  if(m.k==='game')body=gameCard(m);
+ else if(m.k==='gift')body=giftCard(m,me);
  else if(m.k==='result')body=`<span class="t">🏆 ${esc(m.t)}</span>`;
  else if(m.k==='img'&&m.a)body=`<img src="/_blob/${esc(m.a)}" alt="Photo from ${esc(realName(m.by))}" loading="lazy" data-zoom>`;
  else body=`<span class="t">${esc(m.t)}</span>`;
@@ -992,6 +1000,7 @@ function actsBar(m,me){const cc=CHATS.find(x=>x.id===CUR);if(cc&&cc.data.ann&&!O
 $('#msgs').addEventListener('click',async e=>{const row=e.target.closest('.m[data-id]');const m=row&&MSG[row.dataset.id];
  const og=e.target.closest('[data-open]');if(og){const G=GAMES[og.dataset.open];if(G&&G.status==='lobby'&&!isPl(G)&&plOf(G).length<GT[G.type].max)joinGame(G);openGame(og.dataset.open);return;}
  if(e.target.closest('[data-prof]'))return;
+ const gop=e.target.closest('[data-gopen]');if(gop){openGift(m);return;}
  const z=e.target.closest('[data-zoom]');if(z){lightbox(z.src);return;}
  const go=e.target.closest('[data-goto]');if(go){gotoMsg(go.dataset.goto);return;}
  if(!m)return;
@@ -1072,7 +1081,7 @@ function onPeers(){ONLINE.clear();for(const p of room.peers())if(!p.isMe){const 
 async function showProfile(id){await resolveNames([id]);const p=P(id);
  const html=`<div style="text-align:center"><div class="pbn ${bnc(id)}"></div>${avatar(id,'xl')}<h3 style="margin-top:12px">${nameHTML(id,false)}</h3><div class="note">${uname(id)?'@'+esc(uname(id))+' · ':''}${esc(statusText(id)||'Offline')}</div>${p.bio?`<p style="overflow-wrap:anywhere">${esc(p.bio)}</p>`:''}
   <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${cnt(id,'g')}</b><span>games</span></div><div><b>${cnt(id,'w')}</b><span>wins</span></div><div><b>${friendCount(id)}</b><span>friends</span></div></div>
-  <div class="row" style="justify-content:center;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">${id===ME?'<button type="button" class="btn pri" data-edit>Edit profile</button>':(mutual(id)?`<button type="button" class="btn pri" data-pdm>Message</button>`:friendBtns(id))}<button type="button" class="btn ghost" data-x>Close</button></div></div>`;
+  <div class="row" style="justify-content:center;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">${id===ME?'<button type="button" class="btn pri" data-edit>Edit profile</button>':(mutual(id)?`<button type="button" class="btn pri" data-pdm>Message</button><button type="button" class="btn" data-giftto="${esc(id)}">🎁 Gift</button>`:friendBtns(id))}<button type="button" class="btn ghost" data-x>Close</button></div></div>`;
  const pr=modal(html,{noBtns:true});const bg=$$('.modalBg').pop();bg.addEventListener('click',e=>{if(e.target.closest('[data-pdm]')){bg.__done(null);dmWith(id);}if(e.target.closest('[data-edit]')){bg.__done(null);editProfile();}if(e.target.closest('[data-add],[data-unf]'))bg.__done(null);});await pr;}
 const friendCount=id=>Object.keys(PROF).filter(o=>o!==id&&(P(id).friends||{})[o]&&(P(o).friends||{})[id]).length;
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.av[data-prof]')){e.preventDefault();showProfile(e.target.dataset.prof);}});
@@ -1192,33 +1201,38 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('#spinBtn'))
  if(t.closest('[data-giftcoins]')){giftCoins();return;}const g=t.closest('[data-gift]');if(g){giftItem(g.dataset.gift,g.dataset.id);return;}});
 
 // ---------- gifts ----------
-let GIFTS={},giftSeen=new Set(),GIFTLOG=LS.get('giftlog',[]);
+let GIFTLOG=LS.get('giftlog',[]);
 const giftName=g=>g.coins?g.coins.toLocaleString()+' coins':((CAT[g.kind]||{}).items||[]).find(x=>x.id===g.id)?.n+' ('+((CAT[g.kind]||{}).title||'')+')';
-async function pickFriend(title,html,ok){const fr=friendIds();await resolveNames(fr);if(!fr.length){toast('Add some friends first','You can only send gifts to friends');location.hash='#friends';return null;}
- const r=await modal(`<h3>${esc(title)}</h3>${html||''}<div class="checks">${fr.map((id,i)=>`<label><input type="radio" name="to" value="${esc(id)}" ${i?'':'checked'}>${avatar(id,'s',{dot:false})}<span>${esc(realName(id))}</span></label>`).join('')}</div><label class="lb" for="gmsg">Message (optional)</label><input id="gmsg" class="field" name="msg" maxlength="80" placeholder="e.g. GG! Happy birthday 🎉">`,{ok:ok||'Send gift'});
+async function pickFriend(title,html,ok,pre){const fr=friendIds();pre=pre||GIFT_TO;await resolveNames(fr);if(!fr.length){toast('Add some friends first','You can only send gifts to friends');location.hash='#friends';return null;}
+ const r=await modal(`<h3>${esc(title)}</h3>${html||''}<div class="checks">${fr.map((id,i)=>`<label><input type="radio" name="to" value="${esc(id)}" ${(pre?id===pre:!i)?'checked':''}>${avatar(id,'s',{dot:false})}<span>${esc(realName(id))}</span></label>`).join('')}</div><label class="lb" for="gmsg">Message (optional)</label><input id="gmsg" class="field" name="msg" maxlength="80" placeholder="e.g. GG! Happy birthday 🎉">`,{ok:ok||'Send gift'});
  if(!r)return null;return r.to?r:null;}
-async function sendGift(to,g){const gid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const item={...g,from:ME,at:Date.now()};
- try{await db.doc('gifts/'+to).update({items:{[gid]:item}});}catch(e){await db.doc('gifts/'+to).set({items:{[gid]:item}});}
+async function sendGift(to,g){const cid=dmId(to);
+ if(!CHATS.find(c=>c.id===cid)){try{await db.doc('chats/'+cid).set({dm:true,members:[ME,to].sort(),name:'',by:ME,at:Date.now(),last:{t:'',by:'',at:Date.now()}});}catch(e){}}
+ const ok=await send({k:'gift',to,...g},cid);if(!ok)throw {code:'unavailable',message:'gift not sent'};
  try{await db.doc('profiles/'+ME).update({sentGift:(+myP().sentGift||0)+1});}catch(e){}
- GIFTLOG.unshift({to,...g,at:Date.now()});GIFTLOG=GIFTLOG.slice(0,20);LS.set('giftlog',GIFTLOG);
- try{const dm=[ME,to].sort().join('-');if(typeof pushNote==='function')pushNote('dm-'+dm,'🎁 sent you '+giftName(g));}catch(e){}}
+ GIFTLOG.unshift({to,...g,at:Date.now()});GIFTLOG=GIFTLOG.slice(0,20);LS.set('giftlog',GIFTLOG);}
 async function giftItem(kind,id){const it=CAT[kind].items.find(x=>x.id===id);if(!it)return;
  const r=await pickFriend('Gift '+it.n,`<p class="note">It costs you <span class="coin">${it.p}</span>. Pick who gets it.</p>`);if(!r)return;const to=r.to;
  if(((P(to).owned||{})[kind+':'+id])){toast(realName(to)+' already has '+it.n);return;}if(coins()<it.p){toast('You need '+(it.p-coins())+' more coins');return;}
- await withLock(async()=>{const now=coins();if(now<it.p){toast('Not enough coins');return;}const add=pend;pend=0;try{if(!OWNER)await db.doc('profiles/'+ME).update({coins:now-it.p});await sendGift(to,{kind,id,msg:(r.msg||'').slice(0,80)});toast('🎁 Gift sent to '+realName(to)+'!',it.n);confetti(50);}catch(e){pend=add;fail(e);}});renderEarn();}
-async function giftCoins(){const r=await pickFriend('Send coins',`<label class="lb" for="gamt">How many coins?</label><input id="gamt" class="field" name="amt" type="number" min="10" max="5000" step="10" value="100"><p class="note">You have <span class="coin">${OWNER?'∞':coins().toLocaleString()}</span>. Up to 5,000 at a time.</p>`,'Send coins');if(!r)return;
+ await withLock(async()=>{const now=coins();if(now<it.p){toast('Not enough coins');return;}const add=pend;pend=0;try{if(!OWNER)await db.doc('profiles/'+ME).update({coins:now-it.p});await sendGift(to,{kind,id,msg:(r.msg||'').slice(0,80)});toast('🎁 Gift sent to '+realName(to)+'!',it.n+' · it’s waiting in your chat');confetti(50);GIFT_TO=null;}catch(e){pend=add;fail(e);}});renderEarn();}
+async function giftCoins(pre){if(typeof pre!=='string')pre=null;const r=await pickFriend('Send coins',`<label class="lb" for="gamt">How many coins?</label><input id="gamt" class="field" name="amt" type="number" min="10" max="5000" step="10" value="100"><p class="note">You have <span class="coin">${OWNER?'∞':coins().toLocaleString()}</span>. Up to 5,000 at a time.</p>`,'Send coins',pre);if(!r)return;
  const amt=Math.floor(+r.amt||0);if(!(amt>=10&&amt<=5000)){toast('Pick between 10 and 5,000 coins');return;}if(coins()<amt){toast('You only have '+coins()+' coins');return;}
  await withLock(async()=>{const now=coins();if(now<amt){toast('Not enough coins');return;}const add=pend;pend=0;try{if(!OWNER)await db.doc('profiles/'+ME).update({coins:now-amt});await sendGift(r.to,{coins:amt,msg:(r.msg||'').slice(0,80)});toast('🎁 Sent '+amt+' coins to '+realName(r.to));confetti(40);}catch(e){pend=add;fail(e);}});renderEarn();}
-async function claimGifts(){const ids=Object.keys(GIFTS).filter(k=>GIFTS[k]&&!giftSeen.has(k));if(!ids.length||!PROF[ME])return;ids.forEach(k=>giftSeen.add(k));
- await withLock(async()=>{const up={},own={};let add=0;for(const k of ids){const g=GIFTS[k];if(g.coins)add+=Math.min(5000,Math.max(0,+g.coins||0));else if(g.kind&&okItem(g.kind,g.id))own[g.kind+':'+g.id]=true;}
-  if(Object.keys(own).length)up.owned=own;if(add&&!OWNER)up.coins=coins()+add;
-  try{if(Object.keys(up).length)await db.doc('profiles/'+ME).update(up);await db.doc('gifts/'+ME).update({items:Object.fromEntries(ids.map(k=>[k,null]))});
-   const rec=LS.get('giftin',[]);for(const k of ids){const g=GIFTS[k];rec.unshift({...g});}LS.set('giftin',rec.slice(0,20));
-   for(const k of ids){const g=GIFTS[k];await resolveNames([g.from]);modal(`<div style="text-align:center"><div style="font-size:64px">🎁</div><h3>${esc(realName(g.from))} sent you a gift!</h3><p style="font:800 22px var(--hd)">${esc(giftName(g))}</p>${g.msg?`<p class="note">“${esc(g.msg)}”</p>`:''}<p class="note">${g.coins?'The coins are in your balance.':'Find it in the Shop and tap Equip.'}</p></div>`,{ok:'Yay!',cancel:''});}
-   confetti(90);}catch(e){ids.forEach(k=>giftSeen.delete(k));}});}
+const GOPENED=new Set(LS.get('gopened',[]));
+async function openGift(m){if(!m||m.k!=='gift'||m.to!==ME||m.gc||GOPENED.has(m.id))return;GOPENED.add(m.id);LS.set('gopened',[...GOPENED].slice(-200));m.gc=Date.now();document.querySelectorAll(`[data-gopen="${m.id}"]`).forEach(b=>{b.disabled=true;b.textContent='Opening…';});const g=m;
+ await withLock(async()=>{const up={};if(g.coins){if(!OWNER)up.coins=coins()+Math.min(5000,Math.max(0,+g.coins||0));}else if(g.kind&&okItem(g.kind,g.id))up.owned={[g.kind+':'+g.id]:true};
+  if(!(await patchMsg(m,{gc:Date.now()}))){GOPENED.delete(m.id);m.gc=0;return;}try{if(Object.keys(up).length)await db.doc('profiles/'+ME).update(up);}catch(e){fail(e);return;}
+  const rec=LS.get('giftin',[]);rec.unshift({...g,from:g.by});LS.set('giftin',rec.slice(0,20));
+  confetti(90);modal(`<div style="text-align:center"><div class="giftPop">🎁</div><h3>${esc(realName(g.by))} sent you a gift!</h3><p style="font:800 22px var(--hd)">${esc(giftName(g))}</p>${g.msg?`<p class="note">“${esc(g.msg)}”</p>`:''}<p class="note">${g.coins?'The coins are in your balance.':'It’s in your Shop now. Tap Equip to use it.'}</p></div>`,{ok:g.coins?'Yay!':'Equip it now',cancel:g.coins?'':'Later'}).then(r=>{if(r&&!g.coins)equip(g.kind,g.id);});});}
+function giftCard(m,me){const to=m.to,mine=to===ME,opened=!!m.gc||(mine&&GOPENED.has(m.id));
+ const what=(me||opened)?esc(giftName(m)):'A surprise 🤫';
+ return `<div class="giftCard ${opened?'open':''}"><span class="gIc">${opened?'🎉':'🎁'}</span><div><b>${me?'You sent '+esc(realName(to).split(' ')[0])+' a gift':mine?'A gift for you!':esc(realName(m.by).split(' ')[0])+' sent '+esc(realName(to).split(' ')[0])+' a gift'}</b><span class="st">${what}</span>${m.msg?`<span class="st">“${esc(m.msg)}”</span>`:''}${mine&&!opened?`<button class="btn mint" type="button" data-gopen="${esc(m.id)}">Open gift</button>`:opened?'<span class="chip">Opened ✓</span>':''}</div></div>`;}
 function giftInboxHTML(){const rin=LS.get('giftin',[]),out=GIFTLOG;if(!rin.length&&!out.length)return'';return `<div class="card"><b>Gifts</b>${rin.slice(0,5).map(g=>`<div class="mis"><span class="mi">🎁</span><div class="mt"><b>${esc(giftName(g))}</b><span class="note">from ${esc(realName(g.from))}${g.msg?' · “'+esc(g.msg)+'”':''}</span></div></div>`).join('')}${out.slice(0,5).map(g=>`<div class="mis"><span class="mi">📤</span><div class="mt"><b>${esc(giftName(g))}</b><span class="note">you sent to ${esc(realName(g.to))}</span></div></div>`).join('')}</div>`;}
-function watchGifts(){if(!db||!ME||watchGifts.on)return;watchGifts.on=1;try{db.doc('gifts/'+ME).onSnapshot(s=>{GIFTS=(s.exists&&s.data().items)||{};claimGifts();},()=>{});}catch(e){}}
-setInterval(()=>{if(db&&ME&&PROF[ME])watchGifts();},2000);
+
+async function giftTo(id){const r=await modal(`<h3>Send ${esc(realName(id).split(' ')[0])} a gift</h3><p class="note">Pick coins, or choose any item from the Shop and tap 🎁 on it.</p>`,{ok:'🪙 Send coins',cancel:'🛍️ Pick an item'});
+ if(r){giftCoins(id);}else{GIFT_TO=id;location.hash='#shop';toast('Tap 🎁 on any item to gift it to '+realName(id).split(' ')[0]);}}
+let GIFT_TO=null;
+document.addEventListener('click',e=>{const g=e.target.closest('[data-giftto]');if(g){e.preventDefault();const id=g.dataset.giftto;document.querySelectorAll('.modalBg').forEach(x=>x.__done&&x.__done(null));giftTo(id);}});
 
 // =============== GAMES ===============
 const GI={
