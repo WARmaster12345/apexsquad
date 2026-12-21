@@ -799,7 +799,7 @@ function bubble(m,me){let body='';
  else body=`<span class="t">${esc(m.t)}</span>`;
  const big=m.k==='t'&&!m.re&&onlyEmoji(m.t);
  const quote=m.re&&m.re.id?`<span class="quote" data-goto="${esc(m.re.id)}"><b>${esc(realName(m.re.by))}</b><span>${esc(m.re.t||'')}</span></span>`:'';
- return `<div class="bub ${big?'big':''} ${big?'':bbc(m.by)}">${me?'':`<span class="who">${nameHTML(m.by,false)}</span>`}${quote}${body}<span class="meta">${m.ed?'edited · ':''}${esc(timeOf(m.at))}</span></div>`;}
+ return `<div class="bub ${big?'big':''} ${big?'':bbc(m.by)}">${m.bot?'<span class="who" style="color:var(--mint)">🤖 ApexSquad Updates</span>':me?'':`<span class="who">${nameHTML(m.by,false)}</span>`}${quote}${body}<span class="meta">${m.ed?'edited · ':''}${esc(timeOf(m.at))}</span></div>`;}
 function reacts(m){const rx=m.rx||{};const items=Object.entries(rx).map(([e,who])=>[e,Object.entries(who||{}).filter(([,v])=>v).map(([k])=>k)]).filter(([,w])=>w.length);if(!items.length)return'';
  return `<div class="rx">${items.map(([e,w])=>`<button type="button" class="${w.includes(ME)?'mine':''}" data-rx="${esc(e)}" title="${esc(w.map(realName).join(', '))}">${esc(e)} <b>${w.length}</b></button>`).join('')}</div>`;}
 function actsBar(m,me){const cc=CHATS.find(x=>x.id===CUR);if(cc&&cc.data.ann&&!OWNER)return '';const b=(a,ic,l)=>`<button type="button" data-act="${a}" aria-label="${l}" title="${l}">${svgI(ic)}</button>`;
@@ -1520,7 +1520,10 @@ fillPicker();
 
 // =============== START ===============
 applySkin();route();
-let msgsT=0,ANNC=null,selfMade=0;
+let msgsT=0,ANNC=null,selfMade=0,updBusy=false;
+// posts new entries from updates.json into Announcements (runs on the admin's device only)
+async function postUpdates(){if(updBusy||canWrite===false)return;updBusy=true;try{const r=await fetch('updates.json',{cache:'no-store'});if(!r.ok)return;const list=await r.json();
+ for(const u of list){if(!u||!u.id||!u.t||((ANNC&&ANNC.data.posted)||{})[u.id])continue;const ok=await send({k:'t',t:String(u.t).slice(0,2000),bot:1},ANN);if(!ok)break;await db.doc('chats/'+ANN).update({posted:{[u.id]:true}});if(ANNC)ANNC.data.posted={...(ANNC.data.posted||{}),[u.id]:true};}}catch(e){}finally{updBusy=false;}}
 const rank=c=>c.data.ann?2:c.data.self?1:0;
 function sortChats(){CHATS.sort((a,b)=>rank(b)-rank(a)||((b.data.last&&b.data.last.at)||b.data.at||0)-((a.data.last&&a.data.last.at)||a.data.at||0));}
 (async()=>{
@@ -1544,6 +1547,7 @@ function sortChats(){CHATS.sort((a,b)=>rank(b)-rank(a)||((b.data.last&&b.data.la
  const makeAnn=()=>db.doc('chats/'+ANN).set({name:'📢 Announcements',ann:true,members:[ME],by:ME,at:Date.now(),last:{t:'Welcome to ApexSquad!',by:'',at:Date.now()}});
  let annTries=0;const subAnn=()=>{const un=db.doc('chats/'+ANN).onSnapshot(s=>{ANNC=s.exists&&s.data().ann?{id:ANN,data:s.data()}:null;
   if(!s.exists&&!s.metadata.fromCache&&OWNER&&canWrite!==false)makeAnn().catch(()=>{});
+  if(ANNC&&OWNER&&!s.metadata.fromCache)postUpdates();
   CHATS=CHATS.filter(c=>c.id!==ANN);if(ANNC)CHATS.unshift(ANNC);sortChats();if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();},
   async()=>{un&&un();if(annTries++>20)return;if(OWNER&&canWrite!==false){try{await makeAnn();}catch(e){}}setTimeout(subAnn,OWNER?1500:30000);});};subAnn();
  db.doc('banned/'+ME).onSnapshot(s=>{if(s.exists&&!OWNER){document.body.insertAdjacentHTML('beforeend','<div class="modalBg" style="z-index:200"><div class="modal" style="text-align:center"><h3>You have been banned</h3><p class="note">The admin has locked your account. Ask them if you think this is a mistake.</p></div></div>');}},()=>{});
