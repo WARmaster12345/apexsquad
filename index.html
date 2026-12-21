@@ -677,6 +677,40 @@ html{-webkit-tap-highlight-color:transparent}
 .bn-aurora2{background:linear-gradient(170deg,#022c22,#10b981 40%,#6366f1 70%,#0f172a);background-size:200% 200%;animation:nsflow 6s linear infinite}
 .bn-gold{background:repeating-linear-gradient(60deg,#b45309 0 10px,#facc15 10px 26px,#fde68a 26px 30px)}
 .bn-space{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/30px 30px,radial-gradient(#fff9 1px,transparent 1.5px) 15px 15px/44px 44px,radial-gradient(circle at 80% 60%,#a855f788,transparent 40%),#020617}
+
+/* ===== Fortnite-style item shop ===== */
+.fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.fkick{display:block;font:900 italic 15px var(--hd);letter-spacing:.12em;color:#fde047}
+.fsec{font:900 italic 26px var(--hd);text-transform:uppercase;letter-spacing:.02em;margin:22px 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.fgrid.feat{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.frow{display:grid;grid-auto-flow:column;grid-auto-columns:175px;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.ftile{position:relative;border:0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;padding:0;cursor:pointer;color:#fff;text-align:left;min-height:220px;box-shadow:0 10px 24px #0006;transition:transform .15s,box-shadow .15s;background:var(--rbg)}
+.ftile:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 34px #000a,0 0 0 3px #fff5}
+.ftile.big{min-height:300px}
+.ftile::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,#ffffff40,transparent 60%);pointer-events:none}
+.ftile .fpv{flex:1;display:grid;place-items:center;padding:24px 10px 8px;position:relative;z-index:1}
+.ftile.big .fpv{transform:scale(1.35)}
+.ftile .fname{background:linear-gradient(transparent,#0009 30%);padding:18px 12px 4px;position:relative;z-index:1}
+.ftile .fname b{display:block;font:900 italic 17px var(--hd);text-transform:uppercase;line-height:1.05;text-shadow:0 2px 4px #0008}
+.ftile .fname small{opacity:.85;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.ftile .fprice{background:#0b0a16e6;padding:7px 12px;font:900 15px var(--hd);display:flex;align-items:center;gap:8px;justify-content:flex-end;position:relative;z-index:1}
+.ftile .fprice s{opacity:.55;font-size:13px}
+.ftile.owned .fprice{color:#86efac}
+.frib{position:absolute;top:8px;left:8px;z-index:2;background:#fde047;color:#1c1917;font:900 italic 12px var(--hd);padding:3px 9px;border-radius:6px;transform:skew(-8deg);box-shadow:0 3px 8px #0006}
+.frib.sale{background:#ef4444;color:#fff}.frib.plus{left:auto;right:8px;background:linear-gradient(135deg,#ffd34d,#ff9d00)}
+.r-uncommon{--rbg:radial-gradient(circle at 50% 30%,#69bb1e,#2e7d12 70%,#1e5b0c)}
+.r-rare{--rbg:radial-gradient(circle at 50% 30%,#4fb3ff,#1764c9 70%,#0f3f8a)}
+.r-epic{--rbg:radial-gradient(circle at 50% 30%,#d27bff,#8a2ed1 70%,#5a189a)}
+.r-legendary{--rbg:radial-gradient(circle at 50% 30%,#ffb35c,#d56a1c 70%,#8f3e0c)}
+.rar-uncommon{color:#86efac}.rar-rare{color:#7dd3fc}.rar-epic{color:#d8b4fe}.rar-legendary{color:#fdba74}
+.fsheet{border-radius:22px;min-height:190px;display:grid;place-items:center;background:var(--rbg);box-shadow:inset 0 0 40px #0005}
+.fsheet .fpv{transform:scale(1.5)}
+.fsheetBtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.fsheetBtns .btn{flex:1}
+.finv-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}.finv-bar .chip{cursor:pointer;border:0}.finv-bar .chip.on{background:var(--acc);color:#fff}.finv-bar select{width:auto;min-height:38px;margin-left:auto}
+.pcpv{display:flex;gap:2px;font-size:34px;line-height:1;background:#ffffff22;border-radius:12px;padding:6px 8px}
+.pcEmo{font-size:.8em;border-radius:50%;padding:2px}.pcEmo.pc-w{background:#ffffffd9}.pcEmo.pc-b{background:#1d1633d9}
+@media (max-width:760px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid.feat{grid-template-columns:1fr}.ftile{min-height:200px}.ftile.big{min-height:250px}.frow{grid-auto-columns:160px}.fsec{font-size:22px}}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -790,10 +824,10 @@ html{-webkit-tap-highlight-color:transparent}
 
 <section class="view scroll" id="v-shop">
  <div class="wrap">
-  <div class="head"><h1>Shop</h1><span class="coin" id="shopCoins" style="font-size:28px">0</span></div>
+  <div class="head"><h1>Item Shop</h1><span class="coin" id="shopCoins" style="font-size:28px">0</span></div>
+  <div id="shopFront"></div>
   <div class="earn" id="earnBox"></div>
-  <div class="tabs" id="shopTabs"></div>
-  <div class="items" id="shopItems"></div>
+  <div id="shopInv"></div>
   <div style="height:40px"></div>
  </div>
 </section>
@@ -896,12 +930,19 @@ const CAT={
  bubble:{title:'Chat bubbles',items:[{id:'ocean',n:'Ocean',p:150},{id:'mint',n:'Mint',p:150},{id:'forest',n:'Forest',p:150},{id:'midnight',n:'Midnight',p:200},{id:'candy',n:'Candy',p:200},{id:'sunset',n:'Sunset',p:250},{id:'grape',n:'Grape',p:250},{id:'lava',n:'Lava',p:300},{id:'carbon',n:'Carbon',p:350},{id:'gold',n:'Gold',p:500},{id:'glass',n:'Glass',p:450,plus:1},{id:'aurora',n:'Aurora',p:700,plus:1},{id:'ice',n:'Ice',p:200},{id:'rose',n:'Rose',p:200},{id:'royal',n:'Royal',p:300},{id:'ember',n:'Ember',p:300},{id:'lime',n:'Lime',p:150},{id:'peach',n:'Peach',p:200},{id:'sky',n:'Sky',p:150},{id:'mono',n:'Mono',p:250},{id:'neon',n:'Neon outline',p:450},{id:'paper',n:'Paper',p:300},{id:'rainbow',n:'Rainbow',p:800},{id:'galaxy',n:'Galaxy',p:900,plus:1},{id:'coffee',n:'Coffee',p:200},{id:'watermelon',n:'Watermelon',p:250},{id:'arctic',n:'Arctic',p:250},{id:'blood',n:'Blood moon',p:300},{id:'lemon',n:'Lemonade',p:200},{id:'denim',n:'Denim',p:250},{id:'camo',n:'Camo',p:350},{id:'chalk',n:'Chalkboard',p:350},{id:'bubbles',n:'Bubbles',p:400},{id:'pulse',n:'Pulse (animated)',p:900},{id:'goldrush',n:'Gold rush',p:1500,plus:1}]},
  badge:{title:'Badges',items:[{id:'rookie',n:'Rookie',p:50},{id:'gamer',n:'Gamer',p:150},{id:'artist',n:'Artist',p:200},{id:'speed',n:'Speedster',p:200},{id:'chess',n:'Chess Master',p:300},{id:'pro',n:'Pro',p:300},{id:'champ',n:'Champ',p:400},{id:'vip',n:'VIP',p:600},{id:'goat',n:'GOAT',p:900},{id:'legend',n:'Legend',p:1200,plus:1},{id:'king',n:'👑 King',p:500},{id:'ninja',n:'🥷 Ninja',p:300},{id:'brain',n:'🧠 Big Brain',p:300},{id:'racer',n:'🏎️ Racer',p:250},{id:'picasso',n:'🎨 Picasso',p:250},{id:'bookworm',n:'📚 Bookworm',p:200},{id:'lucky',n:'🍀 Lucky',p:250},{id:'rocket',n:'🚀 Rocket',p:300},{id:'shark',n:'🦈 Shark',p:350},{id:'ghost',n:'👻 Ghost',p:200},{id:'clown',n:'🤡 Clown',p:150},{id:'og',n:'💎 OG',p:800},{id:'owl',n:'🦉 Night Owl',p:200},{id:'chef',n:'🧑‍🍳 Chef',p:200},{id:'dragon',n:'🐉 Dragon',p:1500,plus:1},{id:'sniper',n:'🎯 Sniper',p:300},{id:'pirate',n:'🏴‍☠️ Pirate',p:300},{id:'alien',n:'👽 Alien',p:250},{id:'robot',n:'🤖 Robot',p:250},{id:'unicorn',n:'🦄 Unicorn',p:350},{id:'lion',n:'🦁 Lion',p:350},{id:'wizard',n:'🧙 Wizard',p:400},{id:'astronaut',n:'🧑‍🚀 Astronaut',p:400},{id:'ice',n:'🧊 Ice cold',p:300},{id:'flame',n:'🔥 On fire',p:300},{id:'crown2',n:'💸 Big spender',p:2000},{id:'falcon',n:'🦅 Falcon',p:500},{id:'camel',n:'🐪 Desert king',p:400},{id:'cricket',n:'🏏 Cricketer',p:250},{id:'football',n:'⚽ Baller',p:250},{id:'f1',n:'🏁 F1 driver',p:300},{id:'golf',n:'⛳ Golfer',p:250},{id:'scholar',n:'🎓 Scholar',p:300}]},
  kart:{title:'Kart paint',items:[{id:'red',n:'Racing red',p:100,c:'#ef4444'},{id:'orange',n:'Tangerine',p:100,c:'#f97316'},{id:'lime',n:'Lime',p:100,c:'#84cc16'},{id:'sky',n:'Sky blue',p:100,c:'#38bdf8'},{id:'purple',n:'Purple',p:100,c:'#a855f7'},{id:'pink',n:'Hot pink',p:150,c:'#ec4899'},{id:'white',n:'Snow white',p:150,c:'#f8fafc'},{id:'black',n:'Stealth black',p:200,c:'#111827'},{id:'gold',n:'Gold',p:500,c:'#facc15'},{id:'chrome',n:'Chrome',p:600,c:'#cbd5e1'},{id:'mint',n:'Mint',p:150,c:'#2ee6a8'},{id:'rainbow',n:'Rainbow (animated)',p:1500,c:'rainbow',plus:1},{id:'teal',n:'Teal',p:100,c:'#14b8a6'},{id:'navy',n:'Navy',p:150,c:'#1e3a8a'},{id:'maroon',n:'Maroon',p:150,c:'#7f1d1d'},{id:'olive',n:'Army green',p:150,c:'#4d7c0f'},{id:'coral',n:'Coral',p:150,c:'#fb7185'},{id:'lavender',n:'Lavender',p:150,c:'#c4b5fd'},{id:'bronze',n:'Bronze',p:300,c:'#b45309'},{id:'neon',n:'Neon green',p:400,c:'#39ff14'},{id:'ice',n:'Ice blue',p:300,c:'#a5f3fc'},{id:'police',n:'Police (flashing)',p:1200,c:'police'},{id:'fire',n:'Fire (animated)',p:1300,c:'fire',plus:1}]},
+ pieces:{title:'Chess pieces',items:[{id:'gold',n:'Gold & Silver',p:400,w:'#fde047',b:'#94a3b8',g:'#a16207'},{id:'wood',n:'Carved wood',p:300,w:'#f5deb3',b:'#78350f',g:'#451a03'},{id:'marble',n:'Marble',p:400,w:'#f8fafc',b:'#334155',g:'#64748b'},{id:'ruby',n:'Ruby vs Sapphire',p:450,w:'#fb7185',b:'#2563eb',g:'#1e1b4b'},{id:'neon',n:'Neon glow',p:600,w:'#22d3ee',b:'#f472b6',g:'glow'},{id:'fireice',n:'Fire & Ice',p:650,w:'#7dd3fc',b:'#f97316',g:'glow'},{id:'outline',n:'Outline',p:350,w:'#fff',b:'#1d1633',set:'outline'},{id:'emoji',n:'Emoji army',p:750,w:'#fff',b:'#1d1633',set:'emoji'},{id:'shadow',n:'Shadow 3D',p:500,w:'#e5e7eb',b:'#111827',g:'3d'},{id:'ghost',n:'Ghost',p:700,w:'#ffffffaa',b:'#1d1633aa',g:'glow',plus:1}]},
  board:{title:'Chess boards',items:[{id:'wood',n:'Classic wood',p:200,a:'#f0d9b5',b:'#b58863'},{id:'ocean',n:'Ocean',p:200,a:'#dbeafe',b:'#3b82f6'},{id:'mint',n:'Mint',p:200,a:'#ecfdf5',b:'#10b981'},{id:'coral',n:'Coral',p:250,a:'#ffe4e6',b:'#f43f5e'},{id:'slate',n:'Slate',p:250,a:'#e2e8f0',b:'#475569'},{id:'tournament',n:'Tournament green',p:300,a:'#eeeed2',b:'#769656'},{id:'neon',n:'Neon',p:500,a:'#1e1b4b',b:'#7c3aed'},{id:'gold',n:'Gold',p:800,a:'#fef3c7',b:'#d97706',plus:1},{id:'ice',n:'Ice',p:250,a:'#f0f9ff',b:'#7dd3fc'},{id:'candy',n:'Candy',p:250,a:'#fdf2f8',b:'#f472b6'},{id:'desert',n:'Desert',p:250,a:'#fef3c7',b:'#d6a756'},{id:'forest',n:'Forest',p:250,a:'#dcfce7',b:'#15803d'},{id:'lava',n:'Lava',p:400,a:'#fed7aa',b:'#b91c1c'},{id:'marble',n:'Marble',p:600,a:'#f8fafc',b:'#94a3b8'},{id:'midnight',n:'Midnight',p:500,a:'#334155',b:'#0f172a'},{id:'royal',n:'Royal',p:600,a:'#e0e7ff',b:'#4338ca'}]},
  title:{title:'Titles',items:[{id:'champ',n:'The Champion',p:300},{id:'strat',n:'Grandmaster',p:500},{id:'speed',n:'Speed Demon',p:300},{id:'brain',n:'Big Brain',p:250},{id:'goat',n:'The GOAT',p:800},{id:'clutch',n:'Mr. Clutch',p:300},{id:'chill',n:'Chill Vibes Only',p:150},{id:'boss',n:'Final Boss',p:600},{id:'rookie',n:'Fresh Rookie',p:100},{id:'night',n:'Night Owl',p:150},{id:'artist',n:'Master Artist',p:300},{id:'rich',n:'Coin Collector',p:1000},{id:'comeback',n:'Comeback Kid',p:300},{id:'unbeat',n:'Unbeatable',p:700},{id:'legend',n:'Living Legend',p:1500,plus:1},{id:'dubai',n:'Dubai Drifter',p:400},{id:'quiz',n:'Quiz Machine',p:300},{id:'lucky',n:'Lucky Charm',p:250}]},
  banner:{title:'Profile banners',items:[{id:'flame',n:'Flame',p:150},{id:'ocean',n:'Ocean',p:150},{id:'sakura',n:'Sakura',p:200},{id:'sunset',n:'Sunset',p:200},{id:'grid',n:'Neon grid',p:300},{id:'checker',n:'Chequered',p:300},{id:'matrix',n:'Matrix',p:400},{id:'stripes',n:'Racing stripes',p:350},{id:'aurora',n:'Aurora',p:500,plus:1},{id:'galaxy',n:'Galaxy',p:700,plus:1},{id:'desert',n:'Desert',p:200},{id:'snow',n:'Snowfall',p:250},{id:'forest',n:'Forest',p:200},{id:'candy',n:'Candy',p:250},{id:'lava',n:'Lava',p:350},{id:'deep',n:'Deep sea',p:300},{id:'sunrise',n:'Sunrise',p:250},{id:'storm',n:'Storm',p:350},{id:'cotton',n:'Cotton candy',p:300},{id:'emerald',n:'Emerald',p:300},{id:'city',n:'Night city',p:500},{id:'rainbow',n:'Rainbow',p:800,plus:1},{id:'falcon',n:'Dubai sunset',p:400},{id:'track',n:'Race track',p:350},{id:'pitch',n:'Football pitch',p:300},{id:'chessb',n:'Chessboard',p:300},{id:'waves',n:'Waves',p:300},{id:'lavender',n:'Lavender',p:200},{id:'mint',n:'Mint',p:200},{id:'blood',n:'Blood moon',p:400},{id:'aurora2',n:'Northern lights',p:600},{id:'gold',n:'Gold bars',p:1000},{id:'space',n:'Deep space',p:800,plus:1}]}
 };
+for(const k in CAT)for(const x of CAT[k].items)x.p=Math.max(500,Math.round(x.p*2/50)*50);
+const NEWIDS=new Set(['pieces:*','title:*','style:blood','style:arctic','style:sparkle','style:pulse','style:goldrush','style:fireice','frame:pulse','frame:orbit','frame:goldrush','frame:triple','frame:stars','bubble:camo','bubble:chalk','bubble:watermelon','bubble:goldrush','badge:cricket','badge:f1','badge:falcon','badge:camel','banner:falcon','banner:track','banner:aurora2','banner:space','kart:police','kart:fire','board:marble','board:royal']);
+const isNew=(k,id)=>NEWIDS.has(k+':*')||NEWIDS.has(k+':'+id);
 const okItem=(k,id)=>!!id&&CAT[k].items.some(x=>x.id===id);
 const kcol=id=>{const k=P(id).kart,it=okItem('kart',k)&&CAT.kart.items.find(x=>x.id===k);return it?(it.c==='rainbow'?`hsl(${Math.floor(Date.now()/8)%360},85%,55%)`:it.c==='police'?(Math.floor(Date.now()/250)%2?'#2563eb':'#ef4444'):it.c==='fire'?`hsl(${10+Math.floor(Math.sin(Date.now()/120)*14+14)},95%,52%)`:it.c):colOf(id);};
+const piecesOf=id=>{const k=P(id).pieces;return okItem('pieces',k)?CAT.pieces.items.find(x=>x.id===k):null;};
+const EMOJIP={K:'🤴',Q:'👸',R:'🏰',B:'🧙',N:'🐴',P:'💂'},OUTP={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙'};
+const chGlyph=(p,set)=>{const u=p.toUpperCase();return set&&set.set==='emoji'?EMOJIP[u]:set&&set.set==='outline'?OUTP[u]+'\uFE0E':CH.glyph[u]+'\uFE0E';};
 const boardOf=id=>{const k=P(id).board;return okItem('board',k)?CAT.board.items.find(x=>x.id===k):null;};
 const nsc=id=>okItem('style',P(id).style)?'ns-'+P(id).style:'';
 const frc=id=>okItem('frame',P(id).frame)?'fr-'+P(id).frame:'';
@@ -1135,14 +1176,54 @@ function lightbox(src){const w=document.createElement('div');w.id='lightbox';w.i
 
 // ---------- shop ----------
 let shopTab='style';
-function renderShop(){const p=myP(),own=p.owned||{},c=coins(),plus=isPlus(ME);renderEarn();
- $('#shopTabs').innerHTML=Object.entries(CAT).map(([k,v])=>`<button type="button" class="${k===shopTab?'on':''}" data-tab="${k}">${esc(v.title)}</button>`).join('');
- const nm=realName(ME)==='You'?'Your name':realName(ME);
- $('#shopItems').innerHTML=CAT[shopTab].items.map(x=>{const has=own[shopTab+':'+x.id],on=p[shopTab]===x.id,locked=x.plus&&!plus;
-  const pv=shopTab==='style'?`<span class="ns-${x.id}" style="font:700 24px var(--hd)">${esc(nm)}</span>`:shopTab==='frame'?`<span class="av a-l fr-${x.id}" style="background:${colOf(ME||'x')}">${esc(initials(nm))}</span>`:shopTab==='bubble'?`<span class="bub bb-${x.id}" style="border-radius:20px 20px 6px 20px;font-weight:700">GG, rematch? 🔥</span>`:shopTab==='title'?`<span style="display:flex;flex-direction:column;align-items:center;gap:2px"><b style="font-size:15px">${esc(nm.split(' ')[0])}</b><span class="ptitle">✦ ${esc(x.n)} ✦</span></span>`:shopTab==='kart'?`<svg viewBox="0 0 60 36" width="96" height="58" aria-hidden="true"><ellipse cx="30" cy="32" rx="26" ry="4" fill="#0005"/><rect x="6" y="22" width="12" height="10" rx="3" fill="#111"/><rect x="42" y="22" width="12" height="10" rx="3" fill="#111"/><path d="M4 26 10 16h34l12 6v6H4z" fill="${x.c==='rainbow'?'url(#krb)':x.c==='police'?'#2563eb':x.c==='fire'?'#f97316':x.c}" stroke="#0004"/><defs><linearGradient id="krb"><stop offset="0" stop-color="#ef4444"/><stop offset=".33" stop-color="#facc15"/><stop offset=".66" stop-color="#22c55e"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><circle cx="26" cy="13" r="6" fill="#fff"/></svg>`:shopTab==='board'?`<span class="bdpv">${Array.from({length:16},(_,i)=>`<i style="background:${((i>>2)+i)%2?x.b:x.a}"></i>`).join('')}</span>`:shopTab==='badge'?`<span style="font-weight:800">${esc(nm.split(' ')[0])}<span class="bdg bdg-${x.id}" style="font-size:12px">${esc(x.n)}</span></span>`:`<span class="bnpv bn-${x.id}"></span>`;
-  let btn;if(on)btn=`<button type="button" class="btn" data-eq="${shopTab}" data-id="">Equipped · remove</button>`;else if(has&&!locked)btn=`<button type="button" class="btn pri" data-eq="${shopTab}" data-id="${x.id}">Equip</button>`;else if(locked)btn=`<a class="btn" href="#plus">Needs Plus</a>`;else btn=`<button type="button" class="btn ${c>=x.p?'pri':''}" data-buy="${shopTab}" data-id="${x.id}" data-p="${x.p}"><span class="coin">${x.p}</span></button>`;
-  const gb=locked?'':`<button type="button" class="btn sm ghost gbtn" data-gift="${shopTab}" data-id="${x.id}" title="Gift to a friend" aria-label="Gift ${esc(x.n)} to a friend">🎁</button>`;return `<div class="item ${on?'eq':''}">${gb}${x.plus?`<span style="position:absolute;top:10px;right:10px">${plusTag}</span>`:''}<div class="pv">${pv}</div><b>${esc(x.n)}</b>${btn}</div>`;}).join('');}
-$('#v-shop').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){shopTab=t.dataset.tab;renderShop();return;}const b=e.target.closest('[data-buy]');if(b){buy(b.dataset.buy,b.dataset.id,+b.dataset.p);return;}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq,q.dataset.id);});
+const RAR=p=>p.plus?['legendary','Legendary']:p.p>=2000?['legendary','Legendary']:p.p>=1200?['epic','Epic']:p.p>=800?['rare','Rare']:['uncommon','Uncommon'];
+const shopDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+function shopRng(seed){let h=2166136261;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;return ()=>{h=Math.imul(h^(h>>>15),2246822507)>>>0;h=Math.imul(h^(h>>>13),3266489909)>>>0;h^=h>>>16;return (h>>>0)/4294967296;};}
+const ALLITEMS=()=>Object.entries(CAT).flatMap(([k,v])=>v.items.map(x=>({k,x})));
+let SHOPROT=null;function shopRot(){const d=shopDay();if(SHOPROT&&SHOPROT.d===d)return SHOPROT;const r=shopRng('apex'+d),all=ALLITEMS();const pick=(arr,n)=>{const a=arr.slice(),o=[];while(o.length<n&&a.length)o.push(a.splice(Math.floor(r()*a.length),1)[0]);return o;};
+ const featured=pick(all.filter(e=>e.x.p>=1000),4),fk=new Set(featured.map(e=>e.k+':'+e.x.id));
+ const sale=pick(all.filter(e=>e.x.p>=800&&!e.x.plus&&!fk.has(e.k+':'+e.x.id)),8).map(e=>({...e,off:[20,25,30,35,40][Math.floor(r()*5)]}));
+ SHOPROT={d,featured,sale,saleMap:Object.fromEntries(sale.map(e=>[e.k+':'+e.x.id,e.off]))};return SHOPROT;}
+const priceOf=(k,id)=>{const it=CAT[k].items.find(x=>x.id===id);if(!it)return 0;const off=shopRot().saleMap[k+':'+id];return off?Math.max(500,Math.round(it.p*(100-off)/100/50)*50):it.p;};
+function shopPv(k,x,nm){if(k==='style')return `<span class="ns-${x.id}" style="font:700 26px var(--hd)">${esc(nm)}</span>`;if(k==='frame')return `<span class="av a-l fr-${x.id}" style="background:${colOf(ME||'x')}">${esc(initials(nm))}</span>`;
+ if(k==='bubble')return `<span class="bub bb-${x.id}" style="border-radius:20px 20px 6px 20px;font-weight:700">GG, rematch? 🔥</span>`;if(k==='title')return `<span style="display:flex;flex-direction:column;align-items:center;gap:2px"><b style="font-size:15px">${esc(nm.split(' ')[0])}</b><span class="ptitle">✦ ${esc(x.n)} ✦</span></span>`;
+ if(k==='kart')return `<svg viewBox="0 0 60 36" width="110" height="66" aria-hidden="true"><ellipse cx="30" cy="32" rx="26" ry="4" fill="#0005"/><rect x="6" y="22" width="12" height="10" rx="3" fill="#111"/><rect x="42" y="22" width="12" height="10" rx="3" fill="#111"/><path d="M4 26 10 16h34l12 6v6H4z" fill="${x.c==='rainbow'?'#a855f7':x.c==='police'?'#2563eb':x.c==='fire'?'#f97316':x.c}" stroke="#0004"/><circle cx="26" cy="13" r="6" fill="#fff"/></svg>`;
+ if(k==='board')return `<span class="bdpv">${Array.from({length:16},(_,i)=>`<i style="background:${((i>>2)+i)%2?x.b:x.a}"></i>`).join('')}</span>`;
+ if(k==='pieces')return `<span class="pcpv ps-${x.id}">${['K','Q','k','n'].map(p=>`<span class="${p===p.toUpperCase()?'pc-w':'pc-b'}" style="${pieceStyle(x,p===p.toUpperCase())}">${chGlyph(p,x)}</span>`).join('')}</span>`;
+ if(k==='badge')return `<span style="font-weight:800">${esc(nm.split(' ')[0])}<span class="bdg bdg-${x.id}" style="font-size:12px">${esc(x.n)}</span></span>`;return `<span class="bnpv bn-${x.id}"></span>`;}
+function pieceStyle(x,white){const c=white?x.w:x.b;if(!x)return'';let sh=x.g==='glow'?`0 0 8px ${c},0 0 2px ${c}`:x.g==='3d'?(white?'2px 3px 0 #6b7280,0 0 2px #000':'2px 3px 0 #000,0 0 2px #fff6'):x.set==='emoji'?'none':white?`0 0 2px ${x.g||'#000'},0 2px 3px #0008`:'0 0 2px #fff8';return `color:${c};text-shadow:${sh}`;}
+function ftile(k,x,o={}){const p=myP(),own=(p.owned||{})[k+':'+x.id],on=p[k]===x.id,[rc,rn]=RAR(x),off=shopRot().saleMap[k+':'+x.id],pr=priceOf(k,x.id),nm=realName(ME)==='You'?'Your name':realName(ME);
+ return `<button type="button" class="ftile r-${rc} ${o.big?'big':''} ${own?'owned':''}" data-item="${k}" data-id="${x.id}">${off?`<span class="frib sale">-${off}%</span>`:isNew(k,x.id)?'<span class="frib">NEW</span>':''}${x.plus?'<span class="frib plus">PLUS</span>':''}
+  <span class="fpv">${shopPv(k,x,nm)}</span><span class="fname"><b>${esc(x.n)}</b><small>${esc(CAT[k].title)} · ${rn}</small></span>
+  <span class="fprice">${on?'EQUIPPED':own?'OWNED ✓':(off?`<s>${x.p.toLocaleString()}</s>`:'')+`<span class="coin">${pr.toLocaleString()}</span>`}</span></button>`;}
+let invCat='all',invFil='all',invSort='new';
+function shopTimer(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const t=m-n,h=Math.floor(t/36e5),mi=Math.floor(t%36e5/6e4);return h+'h '+mi+'m';}
+function renderShop(){if(!$('#shopFront'))return;const p=myP(),own=p.owned||{},c=coins(),R=shopRot();renderEarn();
+ const latest=ALLITEMS().filter(e=>isNew(e.k,e.x.id)).slice(-12).reverse();
+ $('#shopFront').innerHTML=`<div class="fhead"><div><span class="fkick">TODAY'S SHOP</span><span class="note">New items every day · resets in <b id="shopReset">${shopTimer()}</b></span></div><a class="btn sm" href="#earnBox" data-earnjump>🪙 Earn coins</a></div>
+  <h2 class="fsec">⭐ Featured</h2><div class="fgrid feat">${R.featured.map(e=>ftile(e.k,e.x,{big:1})).join('')}</div>
+  <h2 class="fsec">🔥 Daily sale <span class="chip">ends in ${shopTimer()}</span></h2><div class="fgrid">${R.sale.map(e=>ftile(e.k,e.x)).join('')}</div>
+  <h2 class="fsec">✨ Latest designs</h2><div class="frow">${latest.map(e=>ftile(e.k,e.x)).join('')}</div>`;
+ const cats=[['all','All'],...Object.entries(CAT).map(([k,v])=>[k,v.title])];
+ let list=ALLITEMS().filter(e=>invCat==='all'||e.k===invCat);
+ if(invFil==='owned')list=list.filter(e=>own[e.k+':'+e.x.id]);else if(invFil==='not')list=list.filter(e=>!own[e.k+':'+e.x.id]);else if(invFil==='afford')list=list.filter(e=>!own[e.k+':'+e.x.id]&&priceOf(e.k,e.x.id)<=c);
+ if(invSort==='low')list.sort((a,b)=>priceOf(a.k,a.x.id)-priceOf(b.k,b.x.id));else if(invSort==='high')list.sort((a,b)=>priceOf(b.k,b.x.id)-priceOf(a.k,a.x.id));else list.sort((a,b)=>(isNew(b.k,b.x.id)?1:0)-(isNew(a.k,a.x.id)?1:0));
+ const nOwn=Object.keys(own).filter(k=>own[k]).length;
+ $('#shopInv').innerHTML=`<h2 class="fsec">🎒 Full inventory <span class="chip">${nOwn} owned of ${ALLITEMS().length}</span></h2>
+  <div class="tabs" id="shopTabs">${cats.map(([k,n])=>`<button type="button" class="${k===invCat?'on':''}" data-icat="${k}">${esc(n)}</button>`).join('')}</div>
+  <div class="finv-bar">${[['all','Everything'],['owned','Owned'],['not','Not owned'],['afford','I can afford']].map(([k,n])=>`<button type="button" class="chip ${k===invFil?'on':''}" data-ifil="${k}">${n}</button>`).join('')}<select class="field" data-isort aria-label="Sort"><option value="new" ${invSort==='new'?'selected':''}>Newest first</option><option value="low" ${invSort==='low'?'selected':''}>Price: low to high</option><option value="high" ${invSort==='high'?'selected':''}>Price: high to low</option></select></div>
+  <div class="fgrid">${list.map(e=>ftile(e.k,e.x)).join('')||'<p class="note">Nothing here yet.</p>'}</div>`;}
+setInterval(()=>{const r=$('#shopReset');if(r)r.textContent=shopTimer();if(SHOPROT&&SHOPROT.d!==shopDay()&&VIEW==='shop')renderShop();},30000);
+async function itemSheet(k,id){const x=CAT[k].items.find(i=>i.id===id);if(!x)return;const p=myP(),own=(p.owned||{})[k+':'+id],on=p[k]===id,locked=x.plus&&!isPlus(ME),[rc,rn]=RAR(x),pr=priceOf(k,id),off=shopRot().saleMap[k+':'+id],nm=realName(ME)==='You'?'Your name':realName(ME);
+ const r=await modal(`<div class="fsheet r-${rc}"><span class="fpv">${shopPv(k,x,nm)}</span></div><h3 style="margin:12px 0 2px">${esc(x.n)}</h3><p class="note" style="margin:0">${esc(CAT[k].title)} · <b class="rar-${rc}">${rn}</b>${x.plus?' · Plus only':''}${off?` · <b style="color:var(--mint)">${off}% off today</b>`:''}</p>
+  <div class="fsheetBtns">${on?`<button type="button" class="btn" data-sheet="unequip">Unequip</button>`:own&&!locked?`<button type="button" class="btn pri" data-sheet="equip">Equip</button>`:locked?`<a class="btn pri" href="#plus" data-sheet="plus">Get Plus to unlock</a>`:`<button type="button" class="btn pri" data-sheet="buy">${off?`<s style="opacity:.6">${x.p.toLocaleString()}</s> `:''}<span class="coin">${pr.toLocaleString()}</span> Buy</button>`}${locked?'':`<button type="button" class="btn" data-sheet="gift">🎁 Gift</button>`}</div>`,{noBtns:true});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sheet]');if(!b)return;const w=b.closest('.modalBg');const act=b.dataset.sheet,ctx=CUR_SHEET;if(w&&w.__done)w.__done(null);if(!ctx)return;
+ if(act==='buy')buy(ctx.k,ctx.id,priceOf(ctx.k,ctx.id));else if(act==='equip')equip(ctx.k,ctx.id);else if(act==='unequip')equip(ctx.k,'');else if(act==='gift')giftItem(ctx.k,ctx.id);});
+let CUR_SHEET=null;
+$('#v-shop').addEventListener('click',e=>{const t=e.target;const it=t.closest('[data-item]');if(it){CUR_SHEET={k:it.dataset.item,id:it.dataset.id};itemSheet(it.dataset.item,it.dataset.id);return;}
+ const c=t.closest('[data-icat]');if(c){invCat=c.dataset.icat;renderShop();return;}const f=t.closest('[data-ifil]');if(f){invFil=f.dataset.ifil;renderShop();return;}
+ if(t.closest('[data-earnjump]')){e.preventDefault();$('#earnBox').scrollIntoView({behavior:'smooth'});}});
+$('#v-shop').addEventListener('change',e=>{const s=e.target.closest('[data-isort]');if(s){invSort=s.value;renderShop();}});
 async function buy(kind,id,price){if(!PROF[ME])return;if(coins()<price){toast('You need '+(price-coins())+' more coins','Play games to earn more');return;}
  const it=CAT[kind].items.find(x=>x.id===id);if(!(await confirmIt('Buy '+it.n+' for '+price+' coins?')))return;
  await withLock(async()=>{const now=coins();if(now<price){toast('Not enough coins');return;}const add=pend;pend=0;try{await db.doc('profiles/'+ME).update(OWNER?{owned:{[kind+':'+id]:true},[kind]:id}:{coins:now-price,owned:{[kind+':'+id]:true},[kind]:id});toast('Unlocked '+it.n+'!');confetti(50);}catch(e){pend=add;fail(e);}});}
@@ -1196,7 +1277,7 @@ $('#repList').addEventListener('click',async e=>{const b=e.target.closest('[data
  if(b.dataset.rdel&&!(await delMsg(r.day,r.msg,r.chat)))return;try{await db.doc('reports/'+r.from).update({items:{[r.rid]:null}});}catch(err){toast("Couldn't clear that report.");}});
 
 // ---------- coins from activity ----------
-function bumpMsg(){const d=today();if(ST.d!==d)ST={d,m:0,g:0};if((ST.m||0)<60)earn(1,'m');else pendCnt.m++;ST.m=(ST.m||0)+1;LS.set('stats',ST);misBump('m');}
+function bumpMsg(){const d=today();if(ST.d!==d)ST={d,m:0,g:0};pendCnt.m++;schedule(1500);ST.m=(ST.m||0)+1;LS.set('stats',ST);misBump('m');}
 function rewardGame(G){const done=LS.get('rewarded',{});if(done[G.id])return;done[G.id]=1;const keys=Object.keys(done);if(keys.length>300)for(const k of keys.slice(0,100))delete done[k];LS.set('rewarded',done);
  const d=today();if(ST.d!==d)ST={d,m:0,g:0};const win=(G.win||[]).includes(ME);const mult=isPlus(ME)?1.5:1;const capped=(ST.g||0)>=30;
  const amt=capped?0:Math.round((25+(win?60:0))*mult);earn(amt,'g');misBump('g');if(win)misBump('w');if(G.type==='kart')misBump('k');if(G.type==='chess')misBump('c');if(win)pendCnt.w++;ST.g=(ST.g||0)+1;LS.set('stats',ST);
@@ -1228,13 +1309,13 @@ const SPIN=[[20,30],[40,25],[75,20],[120,13],[200,8],[500,3.5],[1000,.5]];
 async function doSpin(){if(myP().spin===today()){toast('Come back tomorrow for another spin');return;}let r=Math.random()*100,prize=20;for(const [v,w] of SPIN){if(r<w){prize=v;break;}r-=w;}if(isPlus(ME))prize*=2;
  const w=$('#spinW');if(w){w.style.transform=`rotate(${1440+Math.floor(Math.random()*360)}deg)`;}const b=$('#spinBtn');if(b)b.disabled=true;
  await new Promise(r=>setTimeout(r,2300));await withLock(async()=>{try{await db.doc('profiles/'+ME).update(OWNER?{spin:today()}:{spin:today(),coins:coins()+prize});toast('🎰 You won '+prize+' coins!',isPlus(ME)?'Plus doubled your prize':'');confetti(prize>=200?90:40);}catch(e){fail(e);}});renderEarn();}
-let soloMin=0;setInterval(()=>{if(typeof GV==='string'&&GV.startsWith('solo-')&&!$('#gv').classList.contains('hide')&&!document.hidden){soloMin++;if(soloMin%3===0){const d=today();if(ST.d!==d)ST={d,m:0,g:0};if((ST.s||0)<5){ST.s=(ST.s||0)+1;LS.set('stats',ST);earn(20);toast('+20 coins for playing','Solo games pay 20 coins every 3 minutes');}misBump('s');}}},60000);
+let soloMin=0;setInterval(()=>{if(typeof GV==='string'&&GV.startsWith('solo-')&&!$('#gv').classList.contains('hide')&&!document.hidden){soloMin++;if(soloMin%3===0){const d=today();if(ST.d!==d)ST={d,m:0,g:0};misBump('s');}}},60000);
 function renderEarn(){const el=$('#earnBox');if(!el||!PROF[ME])return;const m=misState(),p=myP(),spun=p.spin===today(),ach=p.ach||{};
  const mis=m.pick.map(k=>{const d=MIS.find(x=>x.k===k),c=Math.min(d.t,m.c[k]||0),done=c>=d.t;return `<div class="mis"><span class="mi">${d.e}</span><div class="mt"><b>${esc(d.n)}</b><div class="mbar"><i style="width:${c/d.t*100}%"></i></div></div>${m.got[k]?'<span class="chip">Claimed ✓</span>':done?`<button class="btn sm mint" type="button" data-mis="${k}">Claim <span class="coin">${d.r}</span></button>`:`<span class="chip">${c}/${d.t} · <span class="coin">${d.r}</span></span>`}</div>`;}).join('');
  const achs=ACH.map(a=>{const got=ach[a.id],ready=!got&&a.ok();return `<button type="button" class="ach ${got?'done':ready?'ready':''}" ${ready?`data-ach="${a.id}"`:'disabled'}><span class="ai">${a.e}</span>${esc(a.n)}<br><span class="coin">${a.r}</span>${got?' ✓':ready?' · Claim!':''}</button>`;}).join('');
  el.innerHTML=`<div class="earnTop"><div class="card spin"><div class="spinW" id="spinW"></div><div><b>Daily spin</b><p class="note" style="margin:2px 0 8px">Win 20 to 1,000 coins once a day${isPlus(ME)?' (Plus doubles it)':''}.</p><button class="btn ${spun?'':'pri'}" id="spinBtn" type="button" ${spun?'disabled':''}>${spun?'Spun today ✓':'🎰 Spin!'}</button></div></div>
   <div class="card"><b>Today's missions</b>${mis}</div></div>
-  <div class="card"><b>Ways to earn</b><div class="note" style="margin-top:6px;line-height:1.9"><span class="coin">25</span> every game you finish · <span class="coin">60</span> extra for a win · <span class="coin">50+</span> daily visit, plus <span class="coin">10</span> per day of your streak · <span class="coin">1</span> per message (60 a day) · <span class="coin">20</span> every 3 minutes of solo games · <span class="coin">5</span> per right answer in Revise quizzes · daily spin, missions and achievements. Plus members get 1.5× game coins.</div></div>
+  <div class="card"><b>Ways to earn</b><div class="note" style="margin-top:6px;line-height:1.9"><span class="coin">25</span> every game you finish · <span class="coin">60</span> extra for a win · <span class="coin">50+</span> daily visit, plus <span class="coin">10</span> per day of your streak · the daily spin · daily missions · achievements. Plus members get 1.5× game coins.</div></div>
   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Achievements</b><button class="btn sm" type="button" data-giftcoins>🎁 Send coins to a friend</button></div><div class="achs">${achs}</div></div>
   ${giftInboxHTML()}`;}
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#spinBtn')){doSpin();return;}const m=t.closest('[data-mis]');if(m){misClaim(m.dataset.mis);return;}const a=t.closest('[data-ach]');if(a){achClaim(a.dataset.ach);return;}
@@ -1251,7 +1332,7 @@ async function sendGift(to,g){const cid=dmId(to);
  const ok=await send({k:'gift',to,...g},cid);if(!ok)throw {code:'unavailable',message:'gift not sent'};
  try{await db.doc('profiles/'+ME).update({sentGift:(+myP().sentGift||0)+1});}catch(e){}
  GIFTLOG.unshift({to,...g,at:Date.now()});GIFTLOG=GIFTLOG.slice(0,20);LS.set('giftlog',GIFTLOG);}
-async function giftItem(kind,id){const it=CAT[kind].items.find(x=>x.id===id);if(!it)return;
+async function giftItem(kind,id){const it0=CAT[kind].items.find(x=>x.id===id);if(!it0)return;const it={...it0,p:priceOf(kind,id)};
  const r=await pickFriend('Gift '+it.n,`<p class="note">It costs you <span class="coin">${it.p}</span>. Pick who gets it.</p>`);if(!r)return;const to=r.to;
  if(((P(to).owned||{})[kind+':'+id])){toast(realName(to)+' already has '+it.n);return;}if(coins()<it.p){toast('You need '+(it.p-coins())+' more coins');return;}
  await withLock(async()=>{const now=coins();if(now<it.p){toast('Not enough coins');return;}const add=pend;pend=0;try{if(!OWNER)await db.doc('profiles/'+ME).update({coins:now-it.p});await sendGift(to,{kind,id,msg:(r.msg||'').slice(0,80)});toast('🎁 Gift sent to '+realName(to)+'!',it.n+' · it’s waiting in your chat');confetti(50);GIFT_TO=null;}catch(e){pend=add;fail(e);}});renderEarn();}
@@ -1443,11 +1524,11 @@ GT.chess={n:'Chess',d:'The classic. Checkmate your friend’s king to win.',pp:'
  init:pl=>({b:CH.init,t:'w',c:'KQkq',ep:-1,last:null}),turn:G=>G.st.t==='w'?plOf(G)[0]:plOf(G)[1],
  mount(G,el){chSel=-1;el.innerHTML='<div class="gpad"><div class="chst"></div><div class="chess"></div><p class="note" style="text-align:center;margin-top:10px">Tap a piece, then tap where it goes. Pawns become queens automatically.</p></div>';
   el.querySelector('.chess').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(b)GT.chess.tap(GAMES[GV],+b.dataset.sq);});},
- update(G,el){const S=G.st,pl=plOf(G),mySide=pl[0]===ME?'w':pl[1]===ME?'b':null,my=mySide===S.t;const flip=mySide==='b';
+ update(G,el){const ps=piecesOf(ME);const S=G.st,pl=plOf(G),mySide=pl[0]===ME?'w':pl[1]===ME?'b':null,my=mySide===S.t;const flip=mySide==='b';
   const leg=my?CH.legal(S):[];const targets=chSel>=0?leg.filter(m=>m.f===chSel):[];const chk=CH.inCheck(S);const ks=S.b.indexOf(S.t==='w'?'K':'k');
   el.querySelector('.chst').innerHTML=statusLine(my?(chk?'Check! Your move':'Your move'):(nm1(GT.chess.turn(G))+(chk?' is in check':' is thinking…')),my)+`<p class="note" style="text-align:center;margin-top:-6px">${esc(nm1(pl[0]))} (white) vs ${esc(nm1(pl[1]))} (black)</p>`;
   let h='';for(let k=0;k<64;k++){const i=flip?63-k:k,r=i>>3,c=i&7,p=S.b[i];const t=targets.find(m=>m.t===i);
-   h+=`<button type="button" data-sq="${i}" class="${(r+c)%2?'dk':'lt'} ${i===chSel?'sel':''} ${S.last&&S.last.includes(i)?'lm':''} ${chk&&i===ks?'chk':''} ${t?(p!=='.'||t.ep?'cap':'dot'):''}" aria-label="${'abcdefgh'[c]}${8-r}${p!=='.'?' '+p:''}">${(flip?r===0:r===7)?'':''}${p!=='.'?`<span class="pc-${CH.white(p)?'w':'b'}">${CH.glyph[p.toUpperCase()]}\uFE0E</span>`:''}${(flip?k%8===0:c===0)?`<span class="coord">${8-r}</span>`:''}</button>`;}
+   h+=`<button type="button" data-sq="${i}" class="${(r+c)%2?'dk':'lt'} ${i===chSel?'sel':''} ${S.last&&S.last.includes(i)?'lm':''} ${chk&&i===ks?'chk':''} ${t?(p!=='.'||t.ep?'cap':'dot'):''}" aria-label="${'abcdefgh'[c]}${8-r}${p!=='.'?' '+p:''}">${(flip?r===0:r===7)?'':''}${p!=='.'?`<span class="pc-${CH.white(p)?'w':'b'} ${ps&&ps.set==='emoji'?'pcEmo':''}" style="${ps?pieceStyle(ps,CH.white(p)):''}">${chGlyph(p,ps)}</span>`:''}${(flip?k%8===0:c===0)?`<span class="coord">${8-r}</span>`:''}</button>`;}
   const cb=el.querySelector('.chess');cb.innerHTML=h;const bd=boardOf(ME);cb.style.setProperty('--lt',bd?bd.a:'');cb.style.setProperty('--dk',bd?bd.b:'');},
  final(G,el){chSel=-1;GT.chess.mount(G,el);GT.chess.update(G,el);const S=G.st,pl=plOf(G),win=(G.win||[])[0],mate=!!win&&CH.inCheck(S);
   const head=win?(win===ME?'Checkmate! You win 🏆':'Checkmate! '+nm1(win)+' wins'):'Stalemate: it\u2019s a draw';const lose=win?pl.find(x=>x!==win):null;
