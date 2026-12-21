@@ -2,6 +2,7 @@
   "name": "apexsquad",
   "private": true,
   "dependencies": {
-    "jose": "^5.9.6"
+    "jose": "^5.9.6",
+    "firebase-admin": "^12.7.0"
   }
 }

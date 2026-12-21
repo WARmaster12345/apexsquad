@@ -6,6 +6,10 @@
 <title>ApexSquad</title>
 <meta name="description" content="Chat with friends and play multiplayer games right inside your chats.">
 <meta name="theme-color" content="#100d1c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:Fredoka;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
@@ -626,6 +630,8 @@ main{height:100dvh;overflow:hidden;position:relative}
   <div class="sec"><h2>Theme</h2></div>
   <div class="skins" id="skins"></div>
   <div id="wallBox"><div class="sec"><h2>Chat wallpaper</h2><span class="plusTag">PLUS</span></div><div class="skins" id="walls"></div></div>
+  <div class="sec"><h2>Notifications</h2></div>
+  <div class="card" id="ntBox"></div>
   <div class="sec"><h2>Settings</h2></div>
   <div class="card">
    <label class="swl"><input type="checkbox" id="soundOn" checked> Sound for new messages and your turn</label>
@@ -861,7 +867,7 @@ $('#ctxX').onclick=cancelCtx;
 async function send(msg,cid){cid=cid||CUR;if(!db||!cid)return false;const at=Date.now(),id=newId(),day=dayKey(at),ref=db.doc('chats/'+cid+'/days/'+day),m={...msg,by:ME,at};
  try{await ref.update({m:{[id]:m}});}catch(e){if(e&&e.code==='invalid_argument'){try{await ref.set({day,m:{[id]:m}});const s=await ref.get();if(!(s.exists&&s.data().m&&s.data().m[id]))await ref.update({m:{[id]:m}});}catch(e2){fail(e2);return false;}}else{fail(e);return false;}}
  try{await db.doc('chats/'+cid).update({last:{t:msgPreview(m).slice(0,90),by:ME,at}});}catch(e){}
- LR[cid]=at;LS.set('lastRead',LR);if(m.k==='t'||m.k==='img')bumpMsg();return true;}
+ LR[cid]=at;LS.set('lastRead',LR);if(m.k==='t'||m.k==='img')bumpMsg();if(typeof ntPush==='function')ntPush(cid,m);return true;}
 $('#sendBtn').onclick=async()=>{const v=$('#msgIn').value.trim();if(!v)return;
  if(editing){const m=editing;cancelCtx();$('#msgIn').value='';grow();setPresence();if(v!==m.t)await patchMsg(m,{t:v.slice(0,2000),ed:true});return;}
  const re=replyTo;$('#msgIn').value='';cancelCtx();grow();setPresence();const msg={k:'t',t:v.slice(0,2000)};if(re)msg.re=re;if(!(await send(msg)))$('#msgIn').value=v;};
@@ -897,7 +903,7 @@ function applyWall(){const w=isPlus(ME)?PREF.wall:'';$('#conv').className=w?'wal
 // ---------- notifications ----------
 let prevLast=null;
 function notifyNew(){const now={};for(const c of CHATS)now[c.id]=(c.data.last||{}).at||0;
- if(prevLast)for(const c of CHATS){const l=c.data.last||{};if(l.at>(prevLast[c.id]||0)&&l.by&&l.by!==ME&&l.t){const here=c.id===CUR&&VIEW==='chats'&&!document.hidden&&$('#gv').classList.contains('hide');ding();if(!here&&PREF.notify)toast((c.data.dm?realName(l.by):realName(l.by).split(' ')[0]+' in '+chatName(c)),l.t,()=>openChat(c.id));}}
+ if(prevLast)for(const c of CHATS){const l=c.data.last||{};if(l.at>(prevLast[c.id]||0)&&l.by&&l.by!==ME&&l.t){const here=c.id===CUR&&VIEW==='chats'&&!document.hidden&&$('#gv').classList.contains('hide');if(typeof ntOnMsg==='function')ntOnMsg(c,l);ding();if(!here&&PREF.notify)toast((c.data.dm?realName(l.by):realName(l.by).split(' ')[0]+' in '+chatName(c)),l.t,()=>openChat(c.id));}}
  prevLast=now;}
 
 // ---------- live typing & presence ----------
@@ -1102,7 +1108,7 @@ const statusLine=(txt,mine)=>`<div class="status ${mine?'mine':''}">${esc(txt)}<
 let prevTurn={},gamesReady=false;
 function onGames(){for(const G of Object.values(GAMES)){const g=GT[G.type];if(!g||!isPl(G))continue;
   if(G.status==='done'&&(G.end||0)>Date.now()-6*3600e3)rewardGame(G);
-  if(G.status==='playing'){const t=g.turn?g.turn(G):null;if(gamesReady&&t===ME&&prevTurn[G.id]!==ME&&GV!==G.id){ding(true);toast('Your turn in '+g.n,'',()=>openGame(G.id));}prevTurn[G.id]=t;
+  if(G.status==='playing'){const t=g.turn?g.turn(G):null;if(gamesReady&&t===ME&&prevTurn[G.id]!==ME&&GV!==G.id){ding(true);toast('Your turn in '+g.n,'',()=>openGame(G.id));if(typeof ntOnTurn==='function')ntOnTurn(G,g);}prevTurn[G.id]=t;
    if(g.bg)g.bg(G);}
   else prevTurn[G.id]=null;}
  gamesReady=true;
@@ -1707,6 +1713,31 @@ $('#v-revise').addEventListener('click',async e=>{const t=e.target;
  const c=t.closest('[data-rvcard]');if(c&&RV.cards){RV.cards.i=Math.max(0,Math.min(RV.cards.cards.length-1,RV.cards.i+ +c.dataset.rvcard));RV.cards.flip=false;rvPaintChat();return;}
  const say=t.closest('[data-rvsay]');if(say&&window.speechSynthesis){const m2=RV.chat[+say.dataset.rvsay];if(m2){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m2.content.replace(/[*`#]/g,''));u.lang='en-GB';u.rate=(rvP().year||9)<=6?0.9:1;speechSynthesis.speak(u);}}});
 $('#v-revise').addEventListener('submit',e=>{if(e.target.id!=='rvForm')return;e.preventDefault();const i=$('#rvIn');const v=i.value.trim();if(!v)return;i.value='';rvAsk('chat',v);});
+
+// =============== DESKTOP / PHONE NOTIFICATIONS (website only) ===============
+const NT={sw:null,pushOff:false};
+const ntOn=()=>LS.get('notifOn',false)&&'Notification' in window&&Notification.permission==='granted';
+async function ntSW(){if(NT.sw||!('serviceWorker' in navigator))return NT.sw;try{NT.sw=await navigator.serviceWorker.register('/firebase-messaging-sw.js');await navigator.serviceWorker.ready;}catch(e){NT.sw=null;}return NT.sw;}
+function ntShow(title,body,tag,open){if(!ntOn())return;const opts={body:String(body||'').slice(0,180),tag:tag||'apexsquad',renotify:true,icon:'/icon-192.png',badge:'/icon-192.png',data:{chat:tag||''}};
+ try{if(NT.sw&&NT.sw.showNotification){NT.sw.showNotification(title,opts);return;}const n=new Notification(title,opts);n.onclick=()=>{window.focus();if(open)open();n.close();};}catch(e){}}
+const ntAway=()=>document.hidden||!document.hasFocus();
+function ntOnMsg(c,l){if(!ntAway())return;ntShow(c.data.ann?'📢 ApexSquad':c.data.dm?realName(l.by):realName(l.by).split(' ')[0]+' in '+chatName(c),l.t,c.id,()=>openChat(c.id));}
+function ntOnTurn(G,g){if(!ntAway())return;ntShow('🎮 Your turn in '+g.n,'Tap to play',G.id,()=>openGame(G.id));}
+async function ntSaveToken(){if(!window.__pushToken)return false;try{const tok=await window.__pushToken(await ntSW());if(!tok)return false;const ref=db.doc('data/users/'+ME+'/push');try{await ref.update({tokens:{[tok]:Date.now()},at:Date.now()});}catch(e){await ref.set({tokens:{[tok]:Date.now()},at:Date.now()});}return true;}catch(e){return false;}}
+async function ntEnable(){if(!('Notification' in window)){toast("This browser can't show notifications");return;}
+ const p=await Notification.requestPermission();if(p!=='granted'){LS.set('notifOn',false);toast('Notifications are blocked','Allow them in your browser\'s site settings (the padlock next to the address)');ntPaint();return;}
+ LS.set('notifOn',true);await ntSW();const push=await ntSaveToken();ntPaint();
+ ntShow('🔔 Notifications are on','You\'ll get a pop-up like this for new messages'+(push?', even when ApexSquad is closed.':' while ApexSquad is open in a tab.'),'apexsquad-test');}
+function ntDisable(){LS.set('notifOn',false);ntPaint();toast('Notifications off on this device');}
+async function ntPush(cid,m){if(NT.pushOff||!window.__idToken)return;try{const tok=await window.__idToken();if(!tok)return;const r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({chat:cid,preview:msgPreview(m).slice(0,160)})});if(r.status===503||r.status===404)NT.pushOff=true;}catch(e){}}
+function ntPaint(){const b=$('#ntBox');if(!b)return;const sup='Notification' in window,perm=sup?Notification.permission:'denied',on=ntOn();
+ b.innerHTML=!sup?'<p class="note">This browser can\'t show notifications. On iPhone, first add ApexSquad to your Home Screen (Share → Add to Home Screen), then open it from there.</p>'
+ :on?'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="chip on">🔔 On for this device</span><button class="btn sm" id="ntTest">Send a test</button><button class="btn sm ghost" id="ntOff">Turn off</button></div>'
+ :perm==='denied'?'<p class="note">Notifications are blocked for this site. Click the padlock next to the web address, allow Notifications, then reload.</p>'
+ :'<button class="btn pri" id="ntOnBtn">🔔 Turn on notifications</button><p class="note" style="margin-top:6px">Get a pop-up for new messages and when it\'s your turn, like WhatsApp.</p>';
+ const x=$('#ntOnBtn');if(x)x.onclick=ntEnable;const o=$('#ntOff');if(o)o.onclick=ntDisable;const t=$('#ntTest');if(t)t.onclick=()=>ntShow('🔔 Test from ApexSquad','Notifications are working!','apexsquad-test');}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.openChat){const c=CHATS.find(x=>x.id===d.openChat);if(c)openChat(c.id);else location.hash='#chats';}});
+setTimeout(()=>{ntPaint();if(ntOn()){ntSW().then(()=>{if(db&&ME)ntSaveToken();});}},2500);
 
 // =============== START ===============
 applySkin();route();

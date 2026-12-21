@@ -4,7 +4,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, doc, collection, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, getDocs, query, where, orderBy, limit, FieldPath } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getDatabase, ref, set, onValue, onDisconnect, remove, push, off } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
-import { firebaseConfig, OWNER_EMAIL } from './firebase-config.js';
+import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
+import { firebaseConfig, OWNER_EMAIL, VAPID_KEY } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -18,6 +19,8 @@ document.getElementById('signinBtn').onclick = async () => {
   catch (e) { document.getElementById('signinErr').textContent = 'Sign-in did not work: ' + (e.code || e.message); }
 };
 window.__signOut = () => signOut(auth).then(() => location.reload());
+// push notifications (needs VAPID_KEY in firebase-config.js)
+window.__pushToken = async (reg) => { try { if (!VAPID_KEY || !reg || !(await isSupported())) return null; return await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }); } catch (e) { return null; } };
 window.__idToken = () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null));
 
 // ---------- database ----------
