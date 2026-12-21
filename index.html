@@ -721,6 +721,10 @@ html{-webkit-tap-highlight-color:transparent}
 .lbHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.lbHead select{flex:1;min-width:220px}.lbWho{display:flex;gap:6px}.lbWho .chip{cursor:pointer;border:0}.lbWho .chip.on{background:var(--acc);color:#fff}
 .lbList{display:grid;gap:4px}.lbRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;cursor:pointer}.lbRow:hover{background:var(--panel2)}.lbRow.me{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .lbPos{width:30px;text-align:center;font:800 16px var(--hd)}.lbNm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lbV{font:800 16px var(--hd);font-variant-numeric:tabular-nums}
+
+.fsheet{position:relative}.fwish{position:absolute;top:10px;right:10px;border:0;background:#0006;border-radius:50%;width:42px;height:42px;font-size:20px;cursor:pointer}.fwish.on{background:#fff}
+.tryon{margin-top:10px;background:var(--panel2);border-radius:16px;padding:8px 12px}.tryon summary{cursor:pointer;font-weight:800}.tryCard{text-align:center;padding:8px 4px}
+.wlist{display:grid;gap:6px;margin:6px 0 10px}.wli{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:14px;padding:10px 12px;text-align:left;font-weight:800;cursor:pointer}.wli small{font-weight:700;color:var(--mut,#a9a2c7)}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -861,6 +865,8 @@ html{-webkit-tap-highlight-color:transparent}
   <div class="sec"><h2>Theme</h2></div>
   <div class="skins" id="skins"></div>
   <div id="wallBox"><div class="sec"><h2>Chat wallpaper</h2><span class="plusTag">PLUS</span></div><div class="skins" id="walls"></div></div>
+  <div class="sec"><h2>🎁 Gifts</h2></div>
+  <div class="card" id="ghBox"></div>
   <div class="sec"><h2>Blocked people</h2></div>
   <div class="card" id="blkBox"></div>
   <div class="sec"><h2>Notifications</h2></div>
@@ -1231,16 +1237,18 @@ function renderShop(){if(!$('#shopFront'))return;const p=myP(),own=p.owned||{},c
   <h2 class="fsec">✨ Latest designs</h2><div class="frow">${latest.map(e=>ftile(e.k,e.x)).join('')}</div>`;
  const cats=[['all','All'],...Object.entries(CAT).map(([k,v])=>[k,v.title])];
  let list=ALLITEMS().filter(e=>invCat==='all'||e.k===invCat);
- if(invFil==='owned')list=list.filter(e=>own[e.k+':'+e.x.id]);else if(invFil==='not')list=list.filter(e=>!own[e.k+':'+e.x.id]);else if(invFil==='afford')list=list.filter(e=>!own[e.k+':'+e.x.id]&&priceOf(e.k,e.x.id)<=c);
+ if(invFil==='wish')list=list.filter(e=>(p.wish||{})[e.k+':'+e.x.id]);else if(invFil==='owned')list=list.filter(e=>own[e.k+':'+e.x.id]);else if(invFil==='not')list=list.filter(e=>!own[e.k+':'+e.x.id]);else if(invFil==='afford')list=list.filter(e=>!own[e.k+':'+e.x.id]&&priceOf(e.k,e.x.id)<=c);
  if(invSort==='low')list.sort((a,b)=>priceOf(a.k,a.x.id)-priceOf(b.k,b.x.id));else if(invSort==='high')list.sort((a,b)=>priceOf(b.k,b.x.id)-priceOf(a.k,a.x.id));else list.sort((a,b)=>(isNew(b.k,b.x.id)?1:0)-(isNew(a.k,a.x.id)?1:0));
  const nOwn=Object.keys(own).filter(k=>own[k]).length;
  $('#shopInv').innerHTML=`<h2 class="fsec">🎒 Full inventory <span class="chip">${nOwn} owned of ${ALLITEMS().length}</span></h2>
   <div class="tabs" id="shopTabs">${cats.map(([k,n])=>`<button type="button" class="${k===invCat?'on':''}" data-icat="${k}">${esc(n)}</button>`).join('')}</div>
-  <div class="finv-bar">${[['all','Everything'],['owned','Owned'],['not','Not owned'],['afford','I can afford']].map(([k,n])=>`<button type="button" class="chip ${k===invFil?'on':''}" data-ifil="${k}">${n}</button>`).join('')}<select class="field" data-isort aria-label="Sort"><option value="new" ${invSort==='new'?'selected':''}>Newest first</option><option value="low" ${invSort==='low'?'selected':''}>Price: low to high</option><option value="high" ${invSort==='high'?'selected':''}>Price: high to low</option></select></div>
+  <div class="finv-bar">${[['all','Everything'],['wish','❤️ Wish list'],['owned','Owned'],['not','Not owned'],['afford','I can afford']].map(([k,n])=>`<button type="button" class="chip ${k===invFil?'on':''}" data-ifil="${k}">${n}</button>`).join('')}<select class="field" data-isort aria-label="Sort"><option value="new" ${invSort==='new'?'selected':''}>Newest first</option><option value="low" ${invSort==='low'?'selected':''}>Price: low to high</option><option value="high" ${invSort==='high'?'selected':''}>Price: high to low</option></select></div>
   <div class="fgrid">${list.map(e=>ftile(e.k,e.x)).join('')||'<p class="note">Nothing here yet.</p>'}</div>`;}
 setInterval(()=>{const r=$('#shopReset');if(r)r.textContent=shopTimer();if(SHOPROT&&SHOPROT.d!==shopDay()&&VIEW==='shop')renderShop();},30000);
 async function itemSheet(k,id){const x=CAT[k].items.find(i=>i.id===id);if(!x)return;const p=myP(),own=(p.owned||{})[k+':'+id],on=p[k]===id,locked=x.plus&&!isPlus(ME),[rc,rn]=RAR(x),pr=priceOf(k,id),off=shopRot().saleMap[k+':'+id],nm=realName(ME)==='You'?'Your name':realName(ME);
- const r=await modal(`<div class="fsheet r-${rc}"><span class="fpv">${shopPv(k,x,nm)}</span></div><h3 style="margin:12px 0 2px">${esc(x.n)}</h3><p class="note" style="margin:0">${esc(CAT[k].title)} · <b class="rar-${rc}">${rn}</b>${x.plus?' · Plus only':''}${off?` · <b style="color:var(--mint)">${off}% off today</b>`:''}</p>
+ const wished=!!(p.wish||{})[k+':'+id];
+ const r=await modal(`<div class="fsheet r-${rc}"><span class="fpv">${shopPv(k,x,nm)}</span><button type="button" class="fwish ${wished?'on':''}" data-wish="${k}:${id}" aria-label="${wished?'Remove from':'Add to'} wish list">${wished?'❤️':'🤍'}</button></div>
+  <details class="tryon"><summary>👀 Try it on</summary>${tryOnHTML(k,id)}</details><h3 style="margin:12px 0 2px">${esc(x.n)}</h3><p class="note" style="margin:0">${esc(CAT[k].title)} · <b class="rar-${rc}">${rn}</b>${x.plus?' · Plus only':''}${off?` · <b style="color:var(--mint)">${off}% off today</b>`:''}</p>
   <div class="fsheetBtns">${on?`<button type="button" class="btn" data-sheet="unequip">Unequip</button>`:own&&!locked?`<button type="button" class="btn pri" data-sheet="equip">Equip</button>`:locked?`<a class="btn pri" href="#plus" data-sheet="plus">Get Plus to unlock</a>`:`<button type="button" class="btn pri" data-sheet="buy">${off?`<s style="opacity:.6">${x.p.toLocaleString()}</s> `:''}<span class="coin">${pr.toLocaleString()}</span> Buy</button>`}${locked?'':`<button type="button" class="btn" data-sheet="gift">🎁 Gift</button>`}</div>`,{noBtns:true});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sheet]');if(!b)return;const w=b.closest('.modalBg');const act=b.dataset.sheet,ctx=CUR_SHEET;if(w&&w.__done)w.__done(null);if(!ctx)return;
  if(act==='buy')buy(ctx.k,ctx.id,priceOf(ctx.k,ctx.id));else if(act==='equip')equip(ctx.k,ctx.id);else if(act==='unequip')equip(ctx.k,'');else if(act==='gift')giftItem(ctx.k,ctx.id);});
@@ -1277,7 +1285,7 @@ $('#plans').addEventListener('click',async e=>{const b=e.target.closest('[data-p
  await withLock(async()=>{const now=coins();if(now<p.p)return;const add=pend;pend=0;const base=Math.max(Date.now(),+myP().plus||0);try{await db.doc('profiles/'+ME).update({coins:now-p.p,plus:base+p.d*864e5});toast('Welcome to Plus! ✨');confetti(120);}catch(err){pend=add;fail(err);}});});
 
 // ---------- me ----------
-function renderMe(){const p=myP();$('#meBn').className='pbn '+bnc(ME);$('#meAv').innerHTML=avatar(ME,'xl');$('#meName').innerHTML=nameHTML(ME,false)+titleHTML(ME);renderBlocked();$('#meUser').innerHTML=(p.user?'@'+esc(p.user):'No username yet · <a href="#" data-chuser>pick one</a>')+(p.status?' · '+esc(p.status):'');$('#meBio').textContent=p.bio||'';
+function renderMe(){const p=myP();$('#meBn').className='pbn '+bnc(ME);$('#meAv').innerHTML=avatar(ME,'xl');$('#meName').innerHTML=nameHTML(ME,false)+titleHTML(ME);renderBlocked();renderGiftHist();$('#meUser').innerHTML=(p.user?'@'+esc(p.user):'No username yet · <a href="#" data-chuser>pick one</a>')+(p.status?' · '+esc(p.status):'');$('#meBio').textContent=p.bio||'';
  $('#stGames').textContent=cnt(ME,'g');$('#stWins').textContent=cnt(ME,'w');$('#stFriends').textContent=friendIds().length;paintCoins();
  const plus=isPlus(ME);
  $('#skins').innerHTML=SKINS.map(k=>`<button type="button" data-skin="${k.id}" class="${k.id===PREF.skin?'on':''}" aria-label="${k.n} theme${k.plus?' (Plus)':''}" title="${k.n}" style="background:linear-gradient(135deg,${k.a} 50%,${k.b} 50%)">${k.plus&&!plus?'<span class="lock plusTag">+</span>':''}</button>`).join('');
@@ -1391,8 +1399,9 @@ function giftCard(m,me){const to=m.to,mine=to===ME,opened=!!m.gc||(mine&&GOPENED
  return `<div class="giftCard ${opened?'open':''}"><span class="gIc">${opened?'🎉':'🎁'}</span><div><b>${me?'You sent '+esc(realName(to).split(' ')[0])+' a gift':mine?'A gift for you!':esc(realName(m.by).split(' ')[0])+' sent '+esc(realName(to).split(' ')[0])+' a gift'}</b><span class="st">${what}</span>${m.msg?`<span class="st">“${esc(m.msg)}”</span>`:''}${mine&&!opened?`<button class="btn mint" type="button" data-gopen="${esc(m.id)}">Open gift</button>`:opened?'<span class="chip">Opened ✓</span>':''}</div></div>`;}
 function giftInboxHTML(){const rin=LS.get('giftin',[]),out=GIFTLOG;if(!rin.length&&!out.length)return'';return `<div class="card"><b>Gifts</b>${rin.slice(0,5).map(g=>`<div class="mis"><span class="mi">🎁</span><div class="mt"><b>${esc(giftName(g))}</b><span class="note">from ${esc(realName(g.from))}${g.msg?' · “'+esc(g.msg)+'”':''}</span></div></div>`).join('')}${out.slice(0,5).map(g=>`<div class="mis"><span class="mi">📤</span><div class="mt"><b>${esc(giftName(g))}</b><span class="note">you sent to ${esc(realName(g.to))}</span></div></div>`).join('')}</div>`;}
 
-async function giftTo(id){const r=await modal(`<h3>Send ${esc(realName(id).split(' ')[0])} a gift</h3><p class="note">Pick coins, or choose any item from the Shop and tap 🎁 on it.</p>`,{ok:'🪙 Send coins',cancel:'🛍️ Pick an item'});
- if(r){giftCoins(id);}else{GIFT_TO=id;location.hash='#shop';toast('Tap 🎁 on any item to gift it to '+realName(id).split(' ')[0]);}}
+async function giftTo(id){const wl=Object.keys(P(id).wish||{}).filter(k=>P(id).wish[k]&&!((P(id).owned||{})[k])).map(k=>{const [kk,ii]=k.split(':');const it=CAT[kk]&&CAT[kk].items.find(x=>x.id===ii);return it&&!it.plus?{k:kk,x:it}:null;}).filter(Boolean);
+ const r=await modal(`<h3>Send ${esc(realName(id).split(' ')[0])} a gift</h3>${wl.length?`<p class="note">❤️ On their wish list:</p><div class="wlist">${wl.slice(0,8).map(e=>`<button type="button" class="wli" data-wlgift="${e.k}:${e.x.id}" data-to="${esc(id)}"><span>${esc(e.x.n)}</span><small>${esc(CAT[e.k].title)} · <span class="coin">${priceOf(e.k,e.x.id).toLocaleString()}</span></small></button>`).join('')}</div>`:''}<p class="note">Or send coins, or choose any item from the Shop and tap 🎁 Gift.</p>`,{ok:'🪙 Send coins',cancel:'🛍️ Pick an item'});
+ if(r==='wl')return;if(r){giftCoins(id);}else{GIFT_TO=id;location.hash='#shop';toast('Open any item and tap 🎁 Gift to send it to '+realName(id).split(' ')[0]);}}
 let GIFT_TO=null;
 document.addEventListener('click',e=>{const g=e.target.closest('[data-giftto]');if(g){e.preventDefault();const id=g.dataset.giftto;document.querySelectorAll('.modalBg').forEach(x=>x.__done&&x.__done(null));giftTo(id);}});
 
@@ -1420,6 +1429,31 @@ async function setBlock(id,on){if(on&&!(await confirmIt('Block '+realName(id)+'?
 document.addEventListener('click',e=>{const b=e.target.closest('[data-block]');if(b){const id=b.dataset.block;document.querySelectorAll('.modalBg').forEach(x=>x.__done&&x.__done(null));setBlock(id,!isBlocked(id));return;}
  const u=e.target.closest('[data-unblock]');if(u)setBlock(u.dataset.unblock,false);});
 function renderBlocked(){const el=$('#blkBox');if(!el)return;const ids=Object.keys(myP().blk||{}).filter(k=>(myP().blk||{})[k]);el.innerHTML=ids.length?ids.map(id=>prow(id,`<button class="btn sm" data-unblock="${esc(id)}">Unblock</button>`)).join(''):'<p class="note" style="margin:0">You haven’t blocked anyone.</p>';}
+
+// ---------- try on, wish list ----------
+function tryOnHTML(k,id){const p=myP(),eq={style:p.style,frame:p.frame,bubble:p.bubble,badge:p.badge,banner:p.banner,title:p.title,[k]:id},nm=realName(ME)==='You'?'Your name':realName(ME);
+ const ok=(kk,v)=>v&&okItem(kk,v);const bdg=ok('badge',eq.badge)?`<span class="bdg bdg-${eq.badge}">${esc(CAT.badge.items.find(x=>x.id===eq.badge).n)}</span>`:'';const ttl=ok('title',eq.title)?`<div class="ptitle">✦ ${esc(CAT.title.items.find(x=>x.id===eq.title).n)} ✦</div>`:'';
+ let extra='';if(k==='kart'||k==='board'||k==='pieces')extra=`<div style="margin-top:10px;display:grid;place-items:center">${shopPv(k,CAT[k].items.find(x=>x.id===id),nm)}</div>`;
+ return `<div class="tryCard"><div class="pbn ${ok('banner',eq.banner)?'bn-'+eq.banner:'bn-none'}" style="margin:0 0 -34px;border-radius:16px 16px 0 0;height:70px"></div><span class="av a-l ${ok('frame',eq.frame)?'fr-'+eq.frame:''}" style="background:${colOf(ME)}">${esc(initials(nm))}</span>
+  <div style="font-weight:800;font-size:18px;margin-top:6px"><span class="${ok('style',eq.style)?'ns-'+eq.style:''}">${esc(nm)}</span>${bdg}</div>${ttl}
+  <div style="display:flex;justify-content:flex-end;margin-top:8px"><span class="bub ${ok('bubble',eq.bubble)?'bb-'+eq.bubble:''}" style="border-radius:18px 18px 6px 18px;background:var(--acc);color:#fff;padding:8px 12px;font-weight:700">GG! Rematch? 🔥</span></div>${extra}</div>`;}
+async function toggleWish(key){const on=!((myP().wish||{})[key]);try{await db.doc('profiles/'+ME).update({wish:{[key]:on?true:null}});toast(on?'❤️ Added to your wish list':'Removed from your wish list',on?'Friends can see it when they send you a gift':'');}catch(e){fail(e);}}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-wish]');if(w){e.preventDefault();const on=w.classList.toggle('on');w.textContent=on?'❤️':'🤍';toggleWish(w.dataset.wish);}});
+
+document.addEventListener('click',e=>{const w=e.target.closest('[data-wlgift]');if(!w)return;const [k,id]=w.dataset.wlgift.split(':');GIFT_TO=w.dataset.to;document.querySelectorAll('.modalBg').forEach(x=>x.__done&&x.__done('wl'));setTimeout(()=>giftItem(k,id),50);});
+
+// ---------- gift history + thank you ----------
+let GH={tab:'in',list:null,at:0};
+async function loadGiftHist(){if(SRV!==true||!db)return null;if(GH.list&&Date.now()-GH.at<20000)return GH.list;try{const [a,b]=await Promise.all([db.collection('giftsrv').where('to','==',ME).limit(40).get(),db.collection('giftsrv').where('from','==',ME).limit(40).get()]);
+ const L=[...a.docs.map(d=>({id:d.id,...d.data(),dir:'in'})),...b.docs.map(d=>({id:d.id,...d.data(),dir:'out'}))].sort((x,y)=>y.at-x.at);GH.list=L;GH.at=Date.now();return L;}catch(e){return null;}}
+async function renderGiftHist(){const el=$('#ghBox');if(!el)return;let L=await loadGiftHist();
+ if(!L)L=[...LS.get('giftin',[]).map(g=>({...g,dir:'in',from:g.from||g.by})),...GIFTLOG.map(g=>({...g,dir:'out'}))].sort((x,y)=>(y.at||0)-(x.at||0));
+ const th=LS.get('thanked',{}),list=L.filter(g=>g.dir===GH.tab);await resolveNames(list.map(g=>g.dir==='in'?g.from:g.to));
+ el.innerHTML=`<div class="lbWho" style="margin-bottom:8px">${[['in','📥 Received'],['out','📤 Sent']].map(([k,n])=>`<button type="button" class="chip ${GH.tab===k?'on':''}" data-ghtab="${k}">${n}</button>`).join('')}</div>
+  ${list.length?list.slice(0,15).map(g=>{const who=g.dir==='in'?g.from:g.to;return `<div class="mis"><span class="mi">${g.dir==='in'?'🎁':'📤'}</span><div class="mt"><b>${esc(giftName(g)||'A gift')}</b><span class="note">${g.dir==='in'?'from':'to'} ${esc(realName(who))} · ${esc(ago(g.at||Date.now()))}${g.msg?' · “'+esc(g.msg)+'”':''}${g.dir==='out'?(g.open?' · opened ✓':' · not opened yet'):''}</span></div>${g.dir==='in'?(th[g.id||g.at]?'<span class="chip">Thanked 🙏</span>':`<button type="button" class="btn sm" data-thank="${esc(g.id||g.at)}" data-to="${esc(who)}" data-what="${esc(giftName(g)||'gift')}">🙏 Say thanks</button>`):''}</div>`;}).join(''):`<p class="note" style="margin:0">${GH.tab==='in'?'No gifts yet. Add things to your ❤️ wish list so friends know what you’d like!':'You haven’t sent any gifts yet.'}</p>`}`;}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-ghtab]');if(t){GH.tab=t.dataset.ghtab;renderGiftHist();return;}
+ const b=e.target.closest('[data-thank]');if(!b)return;const to=b.dataset.to,cid=dmId(to);if(!CHATS.find(c=>c.id===cid)){toast('Say thanks in a chat with them');return;}
+ b.disabled=true;const ok=await send({k:'t',t:'🙏 Thank you so much for the '+b.dataset.what+'!'},cid);if(ok){const th=LS.get('thanked',{});th[b.dataset.thank]=1;LS.set('thanked',th);toast('Thank you sent to '+realName(to).split(' ')[0]+' 💜');renderGiftHist();}else b.disabled=false;});
 
 // =============== GAMES ===============
 const GI={
