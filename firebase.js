@@ -18,6 +18,7 @@ document.getElementById('signinBtn').onclick = async () => {
   catch (e) { document.getElementById('signinErr').textContent = 'Sign-in did not work: ' + (e.code || e.message); }
 };
 window.__signOut = () => signOut(auth).then(() => location.reload());
+window.__idToken = () => (auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null));
 
 // ---------- database ----------
 const ERR = { 'not-found': 'invalid_argument', 'permission-denied': 'invalid_argument', 'invalid-argument': 'invalid_argument', 'failed-precondition': 'invalid_argument', 'resource-exhausted': 'resource_exhausted', 'unavailable': 'unavailable' };

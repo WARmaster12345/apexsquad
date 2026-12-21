@@ -495,6 +495,34 @@ main{height:100dvh;overflow:hidden;position:relative}
 .annTx{flex:1;min-width:0}.annTx b{display:block;font-size:13px;color:var(--acc2);letter-spacing:.03em}
 .annTx span{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .annBar time{font-size:12px;color:var(--mute);flex:none}
+/* revise */
+.rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
+.rvHead h1{font-size:42px}
+.rvStats{display:flex;gap:6px;flex-wrap:wrap}
+.rvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.rvTile{border:0;border-radius:22px;padding:16px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:150px;box-shadow:0 10px 26px #0005;transition:transform .15s}
+.rvTile:hover{transform:translateY(-3px)}
+.rvE{font-size:38px;line-height:1;margin-bottom:auto}
+.rvTile b{font:700 20px var(--hd)}.rvTile small{opacity:.85}
+.rvBar{height:6px;border-radius:4px;background:#0004;overflow:hidden;margin-top:6px}.rvBar i{display:block;height:100%;background:#fff}
+.rvTops{display:grid;gap:8px}
+.rvTop{display:flex;gap:6px;align-items:center}
+.rvStar{border:0;background:none;font-size:22px;color:var(--mute);width:36px;height:36px;border-radius:10px}.rvStar.on{color:var(--gold)}
+.rvTopBtn{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;font-weight:700;text-align:left;color:var(--ink);min-height:48px}
+.rvTopBtn:hover{background:var(--panel2)}
+.rvQuick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rvChat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;min-height:280px;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.rvMsg{max-width:88%;padding:10px 14px;border-radius:18px;line-height:1.5;position:relative;overflow-wrap:anywhere}
+.rvMsg p{margin:0 0 6px}.rvMsg p:last-child{margin-bottom:0}.rvMsg ul{margin:4px 0 6px;padding-left:20px}
+.rvMsg.me{align-self:flex-end;background:var(--me);color:#fff;border-radius:18px 18px 6px 18px}
+.rvMsg.ai{align-self:flex-start;background:var(--panel2);border-radius:18px 18px 18px 6px;padding-right:40px}
+.rvSay{position:absolute;top:6px;right:6px;border:0;background:none;font-size:16px;opacity:.7}
+.rvForm{display:flex;gap:8px;margin-top:10px}
+.rvQuiz{padding-right:14px;width:100%;max-width:560px}.rvQuiz h3{font-size:20px;margin:6px 0 10px}
+.rvOpt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px;margin:6px 0;font-weight:700}
+.rvOpt:hover:not(:disabled){border-color:var(--acc)}.rvOpt.ok{border-color:var(--mint);background:#2ee6a822}.rvOpt.bad{border-color:var(--bad);background:#ff5c7a22}
+.rvCard{display:grid;place-items:center;width:min(420px,100%);min-height:180px;margin:8px 0;border:0;border-radius:20px;padding:18px;background:linear-gradient(135deg,var(--acc),var(--pink));color:#fff;font:700 22px var(--hd);text-align:center;box-shadow:0 10px 30px #0006;transition:transform .3s}
+.rvCard.flip{background:linear-gradient(135deg,#0d9488,#2ee6a8);color:#062018}
 
 </style>
 <script>window.__fbReady=new Promise(r=>window.__fbResolve=r);window.claude={use:n=>window.__fbReady.then(f=>f(n))};</script>
@@ -506,6 +534,7 @@ main{height:100dvh;overflow:hidden;position:relative}
  <a href="#chats" data-v="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats<span class="pip hide" id="pipChats"></span></a>
  <a href="#friends" data-v="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.5 0 4 1.6 4.8 4"/></svg>Friends<span class="pip hide" id="pipFriends"></span></a>
  <a href="#games" data-v="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/></svg>Games<span class="pip hide" id="pipGames"></span></a>
+ <a href="#revise" data-v="revise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 012-2h13v4H6a2 2 0 01-2-2zM9 7h6M9 10h4"/></svg>Revise</a>
  <a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Shop</a>
  <a href="#plus" data-v="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Plus</a>
  <span class="sp"></span>
@@ -567,6 +596,8 @@ main{height:100dvh;overflow:hidden;position:relative}
   <div style="height:40px"></div>
  </div>
 </section>
+
+<section class="view scroll" id="v-revise"><div class="wrap" id="rvBody" style="max-width:980px;padding-bottom:40px"></div></section>
 
 <section class="view scroll" id="v-shop">
  <div class="wrap">
@@ -697,11 +728,11 @@ function fail(e){if(e&&e.code==='invalid_argument'&&canWrite===null){canWrite=fa
 function applyWrite(){$('#picBtn').classList.toggle('hide',!assets);const ro=canWrite===false;for(const s of ['#msgIn','#sendBtn','#gameBtn','#newChat'])$(s).disabled=ro;if(ro)$('#msgIn').placeholder='You can read but not post. Ask the owner for Contributor access.';}
 
 // ---------- routing ----------
-const VIEWS=['chats','friends','games','shop','plus','me'];
+const VIEWS=['chats','friends','games','revise','shop','plus','me'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'chats';VIEW=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#rail a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  if(v==='chats'&&CUR)markRead(CUR);setPresence();renderView();}
 addEventListener('hashchange',route);
-function renderView(){if(VIEW==='shop')renderShop();else if(VIEW==='plus')renderPlus();else if(VIEW==='friends')renderFriends();else if(VIEW==='games')renderGamesHub();else if(VIEW==='me')renderMe();}
+function renderView(){if(VIEW==='shop')renderShop();else if(VIEW==='plus')renderPlus();else if(VIEW==='friends')renderFriends();else if(VIEW==='games')renderGamesHub();else if(VIEW==='me')renderMe();else if(VIEW==='revise')renderRevise();}
 
 // ---------- profile, coins ----------
 let profReady=false,pend=0,pendCnt={m:0,g:0,w:0},dailyDue=false,flushT=0,writing=false,creating=false;
@@ -1517,6 +1548,165 @@ GT.gpmp={n:'Grand Prix Online',d:'Race your friends wheel to wheel in Apex Grand
  update(G,el){const f=el.querySelector('.gpfin');if(!f)return;const s=G.st;f.innerHTML=plOf(G).map(id=>`<div class="prow">${avatar(id,'s')}<div class="nm"><b>${esc(nm1(id))}</b></div><span class="chip">${(s.fin||{})[id]?'Finished '+(+s.fin[id]).toFixed(1)+'s':(s.ret||{})[id]?'Out':'Racing'}</span></div>`).join('');},
  after:G=>'Times are race time from lights out.'};
 fillPicker();
+
+// =============== APEX REVISION: subjects and topics ===============
+const RSUB={
+ english:{n:'English',e:'📖',c:'#ef4444'},maths:{n:'Maths',e:'➗',c:'#3b82f6'},science:{n:'Science',e:'🔬',c:'#10b981'},history:{n:'History',e:'🏛️',c:'#b45309'},geography:{n:'Geography',e:'🌍',c:'#0d9488'},
+ computing:{n:'Computing',e:'💻',c:'#6366f1'},french:{n:'French',e:'🇫🇷',c:'#2563eb'},spanish:{n:'Spanish',e:'🇪🇸',c:'#dc2626'},german:{n:'German',e:'🇩🇪',c:'#ca8a04'},re:{n:'RE',e:'🕊️',c:'#8b5cf6'},
+ biology:{n:'Biology',e:'🧬',c:'#16a34a'},chemistry:{n:'Chemistry',e:'⚗️',c:'#0891b2'},physics:{n:'Physics',e:'⚡',c:'#7c3aed'},combined:{n:'Combined Science',e:'🧪',c:'#059669'},
+ englang:{n:'English Language',e:'✍️',c:'#e11d48'},englit:{n:'English Literature',e:'📚',c:'#be123c'},furthermaths:{n:'Further Maths',e:'∑',c:'#1d4ed8'},
+ compsci:{n:'Computer Science',e:'🖥️',c:'#4f46e5'},business:{n:'Business',e:'💼',c:'#0f766e'},economics:{n:'Economics',e:'📈',c:'#15803d'},psychology:{n:'Psychology',e:'🧠',c:'#db2777'}
+};
+const RSTAGE=y=>y<=2?'ks1':y<=4?'lks2':y<=6?'uks2':y<=9?'ks3':y<=11?'gcse':'alevel';
+const RSTAGE_N={ks1:'Key Stage 1',lks2:'Lower Key Stage 2',uks2:'Upper Key Stage 2',ks3:'Key Stage 3',gcse:'GCSE',alevel:'A-level'};
+const RT={
+ ks1:{
+  english:['Phonics and sounds','Reading tricky words','Capital letters and full stops','Nouns, verbs and adjectives','Joining words (and, but, because)','Spelling common words','Writing a short story','Question marks and exclamation marks','Past and present tense','Understanding a story'],
+  maths:['Counting to 100','Place value: tens and ones','Adding and subtracting','Number bonds to 10 and 20','Multiplying by 2, 5 and 10','Halves and quarters','Money: coins and notes','Telling the time','2D and 3D shapes','Measuring length and weight','Odd and even numbers','Tally charts and pictograms'],
+  science:['Plants: parts and growing','Animals including humans','Everyday materials','Seasons and weather','Living things and their habitats','Food chains','Our senses','Healthy eating and exercise']},
+ lks2:{
+  english:['Fronted adverbials','Inverted commas (speech marks)','Apostrophes','Paragraphs','Prefixes and suffixes','Nouns, pronouns and determiners','Conjunctions','Homophones','Reading comprehension','Persuasive writing','Poetry'],
+  maths:['Place value to 10,000','Column addition and subtraction','Times tables up to 12 x 12','Short multiplication and division','Fractions and equivalent fractions','Decimals: tenths and hundredths','Roman numerals','Perimeter and area','Angles and shapes','Time and the 24-hour clock','Bar charts and tables','Coordinates'],
+  science:['Rocks and soils','Light and shadows','Forces and magnets','Plants','Animals: skeletons and muscles','Teeth and digestion','States of matter','The water cycle','Sound','Electrical circuits'],
+  history:['The Stone Age to the Iron Age','Ancient Egypt','The Romans in Britain','Anglo-Saxons and Scots','The Vikings','Ancient Greece'],
+  geography:['Continents and oceans','The UK: countries and cities','Rivers','Mountains and volcanoes','Earthquakes','Maps, compass points and grid references','Climate zones'],
+  computing:['Algorithms','Sequence, selection and repetition','Debugging','Staying safe online','How the internet works','Making a simple game'],
+  french:['Greetings and introductions','Numbers 1 to 20','Colours','Days and months','Animals','Family','Food and drink']},
+ uks2:{
+  english:['Relative clauses','Modal verbs','Active and passive voice','Semi-colons, colons and dashes','Formal and informal writing','Synonyms and antonyms','Figurative language','Reading comprehension: inference','Spelling rules','Narrative writing','Non-fiction writing'],
+  maths:['Place value to 10 million','Long multiplication','Long division','Prime numbers, factors and multiples','Fractions: adding, subtracting and multiplying','Decimals and percentages','Ratio and proportion','Algebra basics','Area and volume','Converting units','Angles in shapes','Pie charts and line graphs','Mean averages'],
+  science:['Earth and space','Forces: gravity, friction and air resistance','Properties and changes of materials','Life cycles','Human growth and development','Classification of living things','Evolution and inheritance','The heart and circulation','Light','Electricity'],
+  history:['The Maya civilisation','Early Islamic civilisation','The Shang Dynasty','Benin Kingdom','Crime and punishment through time','World War Two','Local history'],
+  geography:['Biomes','Settlements and land use','Trade and economics','Latitude, longitude and time zones','The water cycle and rivers','Natural resources','Fieldwork skills'],
+  computing:['Variables in programming','Spreadsheets','Networks','Searching the web well','Online safety','Data and databases','3D modelling and design'],
+  french:['Telling the time','Weather','My school','Hobbies','My town','Clothes','Simple sentences with verbs']},
+ ks3:{
+  english:['Shakespeare','Poetry analysis','Reading a novel','Language techniques','Structure in texts','Persuasive writing','Descriptive writing','Writing to argue','Grammar and punctuation','Analysing non-fiction'],
+  maths:['Number: negative numbers and powers','Fractions, decimals and percentages','Ratio and proportion','Algebraic expressions','Solving equations','Sequences','Straight-line graphs','Angles and polygons','Area, perimeter and volume','Pythagoras theorem','Probability','Statistics and averages','Transformations'],
+  science:['Cells','Body systems','Reproduction','Ecosystems','Particles and states of matter','Atoms, elements and compounds','Acids and alkalis','Chemical reactions','The periodic table','Forces and motion','Energy','Electricity and magnetism','Waves: light and sound','Space'],
+  history:['The Norman Conquest','Medieval life','The Tudors','The English Civil War','The Industrial Revolution','The British Empire','The Transatlantic Slave Trade','World War One','World War Two','The Holocaust','The Cold War'],
+  geography:['Map skills','Weather and climate','Rivers and flooding','Coasts','Tectonics','Population','Urbanisation','Development','Climate change','Ecosystems and biomes'],
+  french:['Myself and my family','School','Free time','Food and drink','Holidays','Where I live','Present tense','Past tense (passé composé)','Future tense'],
+  spanish:['Myself and my family','School','Free time','Food and drink','Holidays','Where I live','Present tense','Preterite tense','Future tense'],
+  computing:['Computational thinking','Python programming basics','Data representation: binary','Computer hardware','Networks and the internet','Cyber security','Algorithms: searching and sorting'],
+  re:['Christianity: beliefs','Islam: beliefs','Judaism','Hinduism','Sikhism','Buddhism','Ethics and morality','Places of worship']},
+ gcse:{
+  maths:['Number','Algebra: expressions and equations','Quadratics','Simultaneous equations','Inequalities','Sequences','Graphs','Ratio, proportion and rates of change','Percentages and compound interest','Geometry: angles and shapes','Pythagoras and trigonometry','Circle theorems','Vectors','Transformations','Probability','Statistics'],
+  biology:['Cell biology','Organisation','Infection and response','Bioenergetics','Homeostasis and response','Inheritance, variation and evolution','Ecology'],
+  chemistry:['Atomic structure and the periodic table','Bonding, structure and properties of matter','Quantitative chemistry','Chemical changes','Energy changes','Rates of reaction and equilibrium','Organic chemistry','Chemical analysis','Chemistry of the atmosphere','Using resources'],
+  physics:['Energy','Electricity','Particle model of matter','Atomic structure','Forces','Waves','Magnetism and electromagnetism','Space physics'],
+  combined:['Cell biology','Organisation','Infection and response','Bioenergetics','Homeostasis','Inheritance and evolution','Ecology','Atomic structure','Bonding','Quantitative chemistry','Chemical changes','Energy changes','Rates of reaction','Organic chemistry','Chemical analysis','The atmosphere','Using resources','Energy (physics)','Electricity','Particle model','Atomic structure (physics)','Forces','Waves','Magnetism'],
+  englang:['Reading: information retrieval','Language analysis','Structure analysis','Evaluating a text','Creative writing: description','Creative writing: narrative','Comparing viewpoints','Writing to persuade or argue','Spoken language'],
+  englit:['Macbeth','Romeo and Juliet','An Inspector Calls','A Christmas Carol','Jekyll and Hyde','Power and Conflict poetry','Love and Relationships poetry','Unseen poetry','Context and themes'],
+  history:['Germany 1890 to 1945','Conflict and tension 1918 to 1939','Cold War 1945 to 1972','Health and the people','Power and the people','Norman England','Elizabethan England','America 1920 to 1973'],
+  geography:['Natural hazards','Tectonic hazards','Weather hazards and climate change','Ecosystems and rainforests','Hot deserts','Cold environments','Coasts','Rivers','Urban issues and challenges','The changing economic world','Resource management','Fieldwork'],
+  compsci:['Algorithms','Programming fundamentals','Data representation','Computer systems','Networks','Cyber security','Databases and SQL','Ethical, legal and environmental impacts'],
+  business:['Business in the real world','Influences on business','Business operations','Human resources','Marketing','Finance'],
+  economics:['How markets work','How the economy works','Supply and demand','Market failure','Government and the economy','International trade'],
+  psychology:['Memory','Perception','Development','Research methods','Social influence','Language, thought and communication','Brain and neuropsychology','Psychological problems'],
+  french:['Identity and culture','Local area, holidays and travel','School','Future aspirations and work','International and global dimension','Grammar: tenses','Speaking practice','Writing practice'],
+  spanish:['Identity and culture','Local area, holidays and travel','School','Future aspirations and work','International and global dimension','Grammar: tenses','Speaking practice','Writing practice'],
+  german:['Identity and culture','Local area, holidays and travel','School','Future aspirations and work','International and global dimension','Grammar: cases and word order','Speaking practice','Writing practice'],
+  re:['Christianity: beliefs and practices','Islam: beliefs and practices','Relationships and families','Religion and life','Peace and conflict','Crime and punishment','Human rights and social justice'],
+  furthermaths:['Algebra and functions','Coordinate geometry','Calculus','Matrices','Geometry and trigonometry']},
+ alevel:{
+  maths:['Proof','Algebra and functions','Coordinate geometry','Sequences and series','Trigonometry','Exponentials and logarithms','Differentiation','Integration','Numerical methods','Vectors','Statistical sampling','Probability','Statistical distributions','Hypothesis testing','Kinematics','Forces and Newton\'s laws','Moments'],
+  furthermaths:['Complex numbers','Matrices','Further algebra and functions','Further calculus','Polar coordinates','Hyperbolic functions','Differential equations','Further vectors'],
+  biology:['Biological molecules','Cells','Exchange with the environment','Genetic information and variation','Energy transfers in and between organisms','Responses to stimuli','Genetics, populations and ecosystems','Control of gene expression'],
+  chemistry:['Atomic structure','Amount of substance','Bonding','Energetics','Kinetics','Equilibria','Redox','Periodicity','Group 2 and Group 7','Organic chemistry: alkanes to alcohols','Organic analysis','Thermodynamics','Acids and bases','Transition metals','Aromatic chemistry','Amines, polymers and amino acids'],
+  physics:['Measurements and errors','Particles and radiation','Waves','Mechanics and materials','Electricity','Further mechanics','Thermal physics','Fields','Nuclear physics','Astrophysics'],
+  englang:['Language levels and frameworks','Language and gender','Language and power','Child language acquisition','Language change','Language diversity','Original writing'],
+  englit:['Tragedy','Comedy','Poetry analysis','Prose: the novel','Critical perspectives','Unseen texts','Context'],
+  history:['The Tudors 1485 to 1603','Russia 1855 to 1964','The USA 1865 to 1975','The British Empire','Democracy and Nazism','The Cold War','Historical interpretations'],
+  geography:['Water and carbon cycles','Coastal systems','Glaciated landscapes','Hazards','Global systems and governance','Changing places','Population and the environment','Fieldwork investigation'],
+  compsci:['Programming','Data structures','Algorithms','Theory of computation','Data representation','Computer systems and architecture','Networks','Databases','Big data','Functional programming'],
+  business:['Business objectives','Decision making and management','Marketing','Operations','Finance','Human resources','Strategy','Change management'],
+  economics:['Markets and market failure','Individual economic decision making','Business economics','The labour market','Macroeconomic objectives','Monetary and fiscal policy','The financial sector','International economics'],
+  psychology:['Social influence','Memory','Attachment','Psychopathology','Approaches in psychology','Biopsychology','Research methods','Issues and debates','Relationships','Schizophrenia','Aggression'],
+  french:['Changes in society','Culture and the arts','Politics','Grammar','Film and literature','Essay writing'],
+  spanish:['Changes in society','Culture and the arts','Politics','Grammar','Film and literature','Essay writing'],
+  german:['Changes in society','Culture and the arts','Politics','Grammar','Film and literature','Essay writing'],
+  re:['Philosophy of religion','Ethics','Christianity','Islam','Buddhism','Religious language']}
+};
+const RSUBS=st=>Object.keys(RT[st]);
+
+// =============== REVISE (Apex Revision inside ApexSquad) ===============
+const RV={subj:null,topic:null,chat:[],busy:false,quiz:null,cards:null,q:''};
+const rvP=()=>myP().rev||{};
+const rvKey=(s,t)=>(s+'|'+t).replace(/[^A-Za-z0-9|]+/g,'_').slice(0,120);
+const rvScore=(s,t)=>((rvP().sc||{})[rvKey(s,t)]);
+const rvDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+const rvYest=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+const RV_DAILY=80;
+function rvMd(t){let h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+ const lines=h.split('\n');let out='',inL=false;for(const l of lines){const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);if(m){if(!inL){out+='<ul>';inL=true;}out+='<li>'+m[1]+'</li>';}else{if(inL){out+='</ul>';inL=false;}out+=l.trim()?'<p>'+l+'</p>':'';}}if(inL)out+='</ul>';return out;}
+async function rvSave(patch){if(!PROF[ME])return;await withLock(async()=>{try{await db.doc('profiles/'+ME).update({rev:patch});}catch(e){fail(e);}});}
+function rvTouch(){const p=rvP(),d=rvDay();if(p.last===d)return;const streak=p.last===rvYest()?(+p.streak||0)+1:1;rvSave({last:d,streak});if(streak>1)toast('🔥 '+streak+'-day revision streak!');}
+function rvBadges(){const p=rvP(),sc=Object.values(p.sc||{}),b=[];if((+p.streak||0)>=5)b.push('🔥 5-day streak');if((+p.streak||0)>=30)b.push('🏅 30-day streak');if(sc.some(v=>v>=100))b.push('⭐ Topic master');if((+p.quizzes||0)>=10)b.push('🧠 Quiz whiz');if(Object.keys(p.sc||{}).length>=20)b.push('📚 Explorer');return b;}
+function renderRevise(){const el=$('#rvBody');if(!el)return;const p=rvP();
+ if(!PROF[ME]){el.innerHTML='<p class="note">Loading…</p>';return;}
+ if(!p.year){el.innerHTML=`<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:54px">📚</div><h2 style="font-size:30px">Welcome to Revise</h2><p class="note">Pick your school year and get an AI tutor for every subject and topic, from Year 1 to Year 13.</p>
+  <label class="lb" for="rvY">School year</label><select id="rvY" class="field">${Array.from({length:13},(_,i)=>`<option value="${i+1}">Year ${i+1}</option>`).join('')}</select>
+  <div id="rvBoardBox" class="hide"><label class="lb" for="rvB">Exam board</label><select id="rvB" class="field">${['AQA','Edexcel','OCR','WJEC/Eduqas','CIE'].map(b=>`<option>${b}</option>`).join('')}</select></div>
+  <button class="btn pri" id="rvGo" style="width:100%;margin-top:16px">Start revising</button></div>`;
+  const y=$('#rvY');y.value='9';const sb=()=>$('#rvBoardBox').classList.toggle('hide',+y.value<10);y.onchange=sb;sb();
+  $('#rvGo').onclick=()=>rvSave({year:+y.value,board:+y.value>=10?$('#rvB').value:''});return;}
+ const st=RSTAGE(p.year);
+ const head=`<div class="rvHead"><div><h1>Revise</h1><span class="note">Year ${p.year} · ${RSTAGE_N[st]}${p.board?' · '+esc(p.board):''} · <a href="#" data-rvchange>change</a></span></div><div class="rvStats"><span class="chip">🔥 ${+p.streak||0}-day streak</span>${rvBadges().map(b=>`<span class="chip">${b}</span>`).join('')}</div></div>`;
+ if(RV.topic){el.innerHTML=head+rvTopicHTML();rvPaintChat();return;}
+ if(RV.subj){const s=RSUB[RV.subj],tops=(RT[st][RV.subj]||[]),fav=p.fav||{},q=RV.q.toLowerCase();
+  const list=tops.filter(t=>!q||t.toLowerCase().includes(q)).sort((a,b)=>(fav[rvKey(RV.subj,b)]?1:0)-(fav[rvKey(RV.subj,a)]?1:0));
+  const weak=tops.filter(t=>rvScore(RV.subj,t)!=null&&rvScore(RV.subj,t)<70).sort((a,b)=>rvScore(RV.subj,a)-rvScore(RV.subj,b)).slice(0,4);
+  el.innerHTML=head+`<button class="btn sm ghost" data-rvback>← All subjects</button><h2 style="font-size:30px;margin:12px 0">${s.e} ${esc(s.n)}</h2>
+   ${weak.length?`<div class="card" style="margin-bottom:12px"><b>Topics to work on</b><div class="rvTops" style="margin-top:8px">${weak.map(t=>rvTopicBtn(RV.subj,t,fav)).join('')}</div></div>`:''}
+   <input class="field" id="rvSearch" type="search" placeholder="Search topics" value="${esc(RV.q)}" aria-label="Search topics" style="margin-bottom:10px">
+   <div class="rvTops">${list.map(t=>rvTopicBtn(RV.subj,t,fav)).join('')||'<p class="note">No topics match.</p>'}</div>`;
+  const si=$('#rvSearch');si.oninput=()=>{RV.q=si.value;renderRevise();const n=$('#rvSearch');n.focus();n.setSelectionRange(n.value.length,n.value.length);};return;}
+ el.innerHTML=head+`<div class="rvGrid">${RSUBS(st).map(k=>{const s=RSUB[k],tops=RT[st][k],done=tops.map(t=>rvScore(k,t)).filter(v=>v!=null),avg=done.length?Math.round(done.reduce((a,b)=>a+b,0)/tops.length):0;
+  return `<button class="rvTile" data-rvs="${k}" style="background:linear-gradient(150deg,${s.c},color-mix(in srgb,${s.c} 45%,#000))"><span class="rvE">${s.e}</span><b>${esc(s.n)}</b><small>${tops.length} topics</small><span class="rvBar"><i style="width:${avg}%"></i></span></button>`;}).join('')}</div>`;}
+function rvTopicBtn(s,t,fav){const sc=rvScore(s,t),k=rvKey(s,t);return `<div class="rvTop"><button class="rvStar ${fav[k]?'on':''}" data-rvfav="${esc(t)}" aria-label="Star ${esc(t)}">${fav[k]?'★':'☆'}</button><button class="rvTopBtn" data-rvt="${esc(t)}"><span>${esc(t)}</span>${sc!=null?`<span class="chip" style="${sc>=80?'background:#2ee6a822;color:var(--mint)':sc<50?'background:#ff5c7a22;color:var(--bad)':''}">${sc}%</span>`:''}</button></div>`;}
+function rvTopicHTML(){const p=rvP(),s=RSUB[RV.subj],y=p.year,exam=y>=10;
+ const qb=[['explain','💡 Explain it simply'],['example','✏️ Give me an example'],['quiz','❓ Quiz me (5 questions)'],['flash','🃏 Make flashcards'],...(exam?[['exam','📝 Exam-style question']]:[]),['need','✅ What do I need to know?']];
+ return `<button class="btn sm ghost" data-rvback2>← ${esc(s.n)}</button><h2 style="font-size:26px;margin:10px 0 4px">${s.e} ${esc(RV.topic)}</h2><p class="note" style="margin:0 0 10px">Year ${y} ${esc(s.n)}${rvScore(RV.subj,RV.topic)!=null?' · best quiz score '+rvScore(RV.subj,RV.topic)+'%':''}</p>
+  <div class="rvQuick">${qb.map(([m,l])=>`<button class="btn sm" data-rvm="${m}">${l}</button>`).join('')}</div>
+  <div class="rvChat" id="rvChat"></div>
+  <form id="rvForm" class="rvForm"><input class="field" id="rvIn" maxlength="600" placeholder="Ask anything about ${esc(RV.topic)}…" autocomplete="off" aria-label="Ask the tutor"><button class="btn pri">Ask</button></form>
+  <p class="note" style="margin-top:6px">The AI tutor can make mistakes. Check important things with your teacher.</p>`;}
+function rvPaintChat(){const box=$('#rvChat');if(!box)return;let h='';
+ if(!RV.chat.length&&!RV.quiz&&!RV.cards)h='<div class="rvMsg ai"><p>Hi! 👋 Pick a button above, or ask me anything about this topic.</p></div>';
+ for(const [i,m] of RV.chat.entries())h+=m.role==='user'?`<div class="rvMsg me">${esc(m.content)}</div>`:`<div class="rvMsg ai">${rvMd(m.content)}<button class="rvSay" data-rvsay="${i}" aria-label="Read aloud">🔊</button></div>`;
+ if(RV.quiz)h+=rvQuizHTML();if(RV.cards)h+=rvCardsHTML();if(RV.busy)h+='<div class="rvMsg ai"><span class="dots"><i></i><i></i><i></i></span></div>';
+ box.innerHTML=h;box.scrollTop=box.scrollHeight;}
+function rvQuizHTML(){const Q=RV.quiz;const qs=Q.questions;if(Q.i>=qs.length){const pct=Math.round(100*Q.right/qs.length);return `<div class="rvMsg ai rvQuiz"><h3>Quiz done: ${Q.right}/${qs.length} (${pct}%)</h3><p>${pct===100?'Perfect! ⭐':pct>=60?'Nice work! 💪':'Keep going, you\'ll get there! 🌱'}</p><button class="btn sm pri" data-rvm="quiz">Another quiz</button></div>`;}
+ const q=qs[Q.i];return `<div class="rvMsg ai rvQuiz"><span class="note">Question ${Q.i+1} of ${qs.length}</span><h3>${esc(q.q)}</h3>${q.options.map((o,j)=>`<button class="rvOpt ${Q.pick!=null?(j===q.answer?'ok':j===Q.pick?'bad':''):''}" data-rvopt="${j}" ${Q.pick!=null?'disabled':''}>${esc(o)}</button>`).join('')}${Q.pick!=null?`<p>${Q.pick===q.answer?'✅ Correct!':'❌ Not quite.'} ${esc(q.why||'')}</p><button class="btn sm pri" data-rvnext>${Q.i+1<qs.length?'Next question':'See score'}</button>`:''}</div>`;}
+function rvCardsHTML(){const C=RV.cards,c=C.cards[C.i];return `<div class="rvMsg ai"><span class="note">Card ${C.i+1} of ${C.cards.length} · tap to flip</span><button class="rvCard ${C.flip?'flip':''}" data-rvflip><span>${esc(C.flip?c.back:c.front)}</span></button><div style="display:flex;gap:8px;justify-content:space-between"><button class="btn sm" data-rvcard="-1" ${C.i?'':'disabled'}>← Back</button><button class="btn sm" data-rvcard="1" ${C.i<C.cards.length-1?'':'disabled'}>Next →</button></div></div>`;}
+async function rvAsk(mode,text){if(RV.busy)return;const st=LS.get('rvday',{});const d=rvDay();if(st.d!==d){st.d=d;st.n=0;}if(st.n>=RV_DAILY){toast('That\'s a lot of revision today! 🎉','Come back tomorrow for more tutor help.');return;}
+ const tok=window.__idToken?await window.__idToken().catch(()=>null):null;if(!tok){toast('The tutor only works on the ApexSquad website');return;}
+ st.n++;LS.set('rvday',st);const p=rvP();
+ if(mode==='chat')RV.chat.push({role:'user',content:text});else if(mode!=='quiz'&&mode!=='flash')RV.chat.push({role:'user',content:({explain:'Explain it simply',example:'Give me an example',need:'What do I need to know?',exam:'Exam-style question'})[mode]});
+ if(mode==='quiz')RV.quiz=null;if(mode==='flash')RV.cards=null;RV.busy=true;rvPaintChat();
+ try{const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({year:p.year,board:p.board||'',subject:RSUB[RV.subj].n,topic:RV.topic,mode,messages:mode==='chat'?RV.chat.slice(-12):RV.chat.slice(-6)})});
+  const j=await r.json().catch(()=>({error:'The tutor is not reachable right now.'}));
+  if(!r.ok||j.error){RV.chat.push({role:'assistant',content:'⚠️ '+(j.error||'Something went wrong.')});}
+  else if(mode==='quiz'){const qs=((j.data||{}).questions||[]).filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length>=2&&q.answer>=0&&q.answer<q.options.length).slice(0,5);if(qs.length)RV.quiz={questions:qs,i:0,right:0,pick:null};else RV.chat.push({role:'assistant',content:'⚠️ I couldn\'t make a quiz this time. Try again!'});}
+  else if(mode==='flash'){const cs=((j.data||{}).cards||[]).filter(c=>c&&c.front&&c.back).slice(0,12);if(cs.length)RV.cards={cards:cs,i:0,flip:false};else RV.chat.push({role:'assistant',content:'⚠️ I couldn\'t make flashcards this time. Try again!'});}
+  else RV.chat.push({role:'assistant',content:j.text||''});
+  rvTouch();}catch(e){RV.chat.push({role:'assistant',content:'⚠️ The tutor is not reachable right now.'});}
+ RV.busy=false;rvPaintChat();}
+$('#v-revise').addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('[data-rvchange]')){e.preventDefault();rvSave({year:0});RV.subj=null;RV.topic=null;return;}
+ const s=t.closest('[data-rvs]');if(s){RV.subj=s.dataset.rvs;RV.q='';renderRevise();$('#v-revise').scrollTop=0;return;}
+ if(t.closest('[data-rvback]')){RV.subj=null;renderRevise();return;}
+ if(t.closest('[data-rvback2]')){RV.topic=null;RV.chat=[];RV.quiz=null;RV.cards=null;renderRevise();return;}
+ const f=t.closest('[data-rvfav]');if(f){const k=rvKey(RV.subj,f.dataset.rvfav);rvSave({fav:{[k]:!(rvP().fav||{})[k]}});return;}
+ const tp=t.closest('[data-rvt]');if(tp){RV.topic=tp.dataset.rvt;RV.chat=[];RV.quiz=null;RV.cards=null;renderRevise();$('#v-revise').scrollTop=0;return;}
+ const m=t.closest('[data-rvm]');if(m){rvAsk(m.dataset.rvm);return;}
+ const o=t.closest('[data-rvopt]');if(o&&RV.quiz&&RV.quiz.pick==null){const Q=RV.quiz;Q.pick=+o.dataset.rvopt;if(Q.pick===Q.questions[Q.i].answer){Q.right++;ding(true);}rvPaintChat();return;}
+ if(t.closest('[data-rvnext]')&&RV.quiz){const Q=RV.quiz;Q.i++;Q.pick=null;if(Q.i>=Q.questions.length){const pct=Math.round(100*Q.right/Q.questions.length),k=rvKey(RV.subj,RV.topic),prev=rvScore(RV.subj,RV.topic);rvSave({sc:{[k]:Math.max(pct,prev||0)},quizzes:(+rvP().quizzes||0)+1});if(pct===100)confetti(60);if(Q.right>=4)earn(5);}rvPaintChat();return;}
+ if(t.closest('[data-rvflip]')&&RV.cards){RV.cards.flip=!RV.cards.flip;rvPaintChat();return;}
+ const c=t.closest('[data-rvcard]');if(c&&RV.cards){RV.cards.i=Math.max(0,Math.min(RV.cards.cards.length-1,RV.cards.i+ +c.dataset.rvcard));RV.cards.flip=false;rvPaintChat();return;}
+ const say=t.closest('[data-rvsay]');if(say&&window.speechSynthesis){const m2=RV.chat[+say.dataset.rvsay];if(m2){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m2.content.replace(/[*`#]/g,''));u.lang='en-GB';u.rate=(rvP().year||9)<=6?0.9:1;speechSynthesis.speak(u);}}});
+$('#v-revise').addEventListener('submit',e=>{if(e.target.id!=='rvForm')return;e.preventDefault();const i=$('#rvIn');const v=i.value.trim();if(!v)return;i.value='';rvAsk('chat',v);});
 
 // =============== START ===============
 applySkin();route();
