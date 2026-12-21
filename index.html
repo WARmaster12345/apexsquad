@@ -1052,8 +1052,10 @@ function renderGV(){const G=GAMES[GV];if(!G){$('#gvBody').innerHTML='<p class="n
 function renderLobby(G,el){const g=GT[G.type],pl=plOf(G),host=G.host===ME,me=isPl(G);
  el.innerHTML=`<div class="lobby">${gIcon(G.type)}<h2>${esc(g.n)}</h2><p class="note">${esc(g.d)}</p><div class="seats">${Array.from({length:Math.max(g.min,Math.min(g.max,pl.length+1))},(_,i)=>pl[i]?`<div class="seat">${avatar(pl[i],'l')}<span>${esc(nm1(pl[i]))}${pl[i]===G.host?' 👑':''}</span></div>`:`<div class="seat"><span class="empty-seat">+</span><span class="note">Open</span></div>`).join('')}</div>
   <p class="note">${pl.length}/${g.max} players · needs ${g.min}${g.min===g.max?'':' or more'}</p>
+  ${g.lobbyExtra?g.lobbyExtra(G,host):''}
   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">${!me&&pl.length<g.max?'<button class="btn pri" data-gjoin>Join game</button>':''}${host?`<button class="btn mint" data-gstart ${pl.length<g.min?'disabled':''}>Start game</button>`:me?'<span class="chip">Waiting for the host to start</span>':''}</div>
   ${G.chat?'<p class="note" style="margin-top:14px">Everyone in the chat can tap the game card to join.</p>':''}</div>`;}
+$('#gvBody').addEventListener('change',e=>{const G=GAMES[GV];const s=e.target.closest('[data-gopt]');if(!G||!s||G.host!==ME||G.status!=='lobby')return;gwrite(G.id,{opt:{[s.dataset.gopt]:+s.value}});});
 $('#gvBody').addEventListener('click',e=>{const G=GAMES[GV];if(!G)return;if(e.target.closest('[data-gjoin]'))joinGame(G);if(e.target.closest('[data-gstart]'))startGame(G);if(e.target.closest('[data-rematch]'))createGame(G.type,G.chat);if(e.target.closest('[data-tochat]')){closeGame();if(G.chat)openChat(G.chat);}});
 function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const order=[...win,...pl.filter(x=>!win.includes(x))];
  el.innerHTML=`<div class="result">${gIcon(G.type)}<h2>${win.includes(ME)?'You won! 🏆':win.length?esc(win.map(nm1).join(' & '))+' won':'Game over'}</h2><p class="note">${esc(G.sum||'')}</p>
@@ -1484,6 +1486,36 @@ GT.liftoff={n:'Liftoff',d:'A rocket climbs and the multiplier rises. Cash out be
 };
 GT.cricket={local:'games/cricket/index.html',n:'Cricket',d:'Apex Cricket: bat, bowl and chase targets in T20s, Tests and a career.',pp:'Solo',solo:1,c:'#0f7a3d',c2:'#05220f'};
 GT.fc={local:'games/fc/index.html',n:'FC',d:'Apex FC: leagues, cups and a pro career as your own player.',pp:'Solo',solo:1,c:'#1d4ed8',c2:'#06123a'};
+fillPicker();
+
+// =============== GRAND PRIX ONLINE (website only) ===============
+const GPT=['Monza','Spielberg','Silverstone','Spa-Francorchamps','Monte Carlo','Yas Marina','Interlagos','Sakhir','Jeddah','Albert Park','Montreal','Zandvoort','Marina Bay','Baku','Austin','Hungaroring','Barcelona','Suzuka','Imola','Las Vegas'];
+GI.gpmp=GI.gp;
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let GPL={room:null,gid:'',frame:null,tick:0,peers:{},sentFin:false};
+function gpStop(){clearInterval(GPL.tick);if(GPL.room)GPL.room.leave().catch(()=>{});GPL={room:null,gid:'',frame:null,tick:0,peers:{},sentFin:false};}
+addEventListener('message',e=>{const d=e.data;if(!d||!d.gpmp||!GPL.gid)return;const G=GAMES[GPL.gid];if(!G||!GPL.frame||e.source!==GPL.frame.contentWindow)return;
+ if(GPL.room){const {gpmp,...st}=d;GPL.room.presence({uid:ME,...st}).catch(()=>{});}
+ if(d.fin&&!GPL.sentFin&&!((G.st.fin||{})[ME])){GPL.sentFin=true;gwrite(G.id,{st:{fin:{[ME]:d.fin}}});}
+ if(d.ret&&!((G.st.ret||{})[ME])&&!GPL.sentRet){GPL.sentRet=true;gwrite(G.id,{st:{ret:{[ME]:1}}});}});
+GT.gpmp={n:'Grand Prix Online',d:'Race your friends wheel to wheel in Apex Grand Prix. The host picks the circuit and laps.',pp:'2–8 players',min:2,max:8,c:'#e10600',c2:'#450a0a',live:1,
+ init(pl,G){const o=G.opt||{};return {track:o.track>=0?o.track:Math.floor(Math.random()*GPT.length),laps:o.laps||3,start:Date.now()+25000,fin:{},ret:{}};},turn:()=>null,
+ lobbyExtra(G,host){const o=G.opt||{};const tr=o.track>=0?o.track:-1,lp=o.laps||3;
+  return host?`<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0"><label class="lb" style="margin:0">Circuit <select class="field" data-gopt="track" style="margin-top:4px"><option value="-1" ${tr<0?'selected':''}>Random</option>${GPT.map((n,i)=>`<option value="${i}" ${tr===i?'selected':''}>${n}</option>`).join('')}</select></label><label class="lb" style="margin:0">Laps <select class="field" data-gopt="laps" style="margin-top:4px">${[1,2,3,5,10].map(n=>`<option value="${n}" ${lp===n?'selected':''}>${n}</option>`).join('')}</select></label></div>`
+   :`<p class="note">Circuit: <b>${tr<0?'Random':GPT[tr]}</b> · ${lp} lap${lp>1?'s':''}</p>`;},
+ mount(G,el){gpStop();GPL.gid=G.id;const st=G.st,pl=plOf(G);
+  if(!isPl(G)){el.innerHTML=`<div class="lobby"><h2>Race in progress</h2><p class="note">${esc(GPT[st.track]||'')} · ${st.laps} laps</p><div class="gpfin plist" style="text-align:left"></div></div>`;GT.gpmp.update(G,el);return;}
+  const mp={me:ME,track:st.track,laps:st.laps,start:st.start,players:pl.map(id=>({id,name:realName(id).split(' ')[0].slice(0,14)}))};
+  el.innerHTML=`<iframe src="games/gp/index.html#mp=${b64u(JSON.stringify(mp))}" title="Grand Prix Online" allow="fullscreen; autoplay; gamepad" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe>`;
+  GPL.frame=el.querySelector('iframe');setTimeout(()=>{try{GPL.frame.focus();}catch(e){}},500);
+  (async()=>{if(!room)return;try{GPL.room=await room.join('gp-'+G.id.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,40));GPL.room.onPeers(ch=>{const m={};for(const p of ch.peers){if(p.isMe)continue;const id=p.by||(p.presence||{}).uid;if(id&&p.presence&&typeof p.presence.x==='number')m[id]=p.presence;}GPL.peers=m;},()=>{});}catch(e){}})();
+  GPL.tick=setInterval(()=>{const G=GAMES[GPL.gid];if(!G)return;try{GPL.frame&&GPL.frame.contentWindow.postMessage({gpPeers:GPL.peers},'*');}catch(e){}
+   if(G.host===ME&&G.status==='playing'){const s=G.st,done=pl.every(p=>(s.fin||{})[p]||(s.ret||{})[p]);const tooLong=Date.now()-s.start>(s.laps*240000+180000);
+    if(done||tooLong){const order=pl.filter(p=>(s.fin||{})[p]).sort((a,b)=>s.fin[a]-s.fin[b]);const fm=t=>{const m=Math.floor(t/60),x=(t-m*60).toFixed(1);return m+':'+(x<10?'0':'')+x;};
+     gfinish(G,order.slice(0,1),'Grand Prix at '+(GPT[s.track]||'?')+': '+(order.length?order.map((p,i)=>(i+1)+'. '+nm1(p)+' '+fm(s.fin[p])).join(', '):'nobody finished'));}}},100);},
+ stop(){gpStop();},
+ update(G,el){const f=el.querySelector('.gpfin');if(!f)return;const s=G.st;f.innerHTML=plOf(G).map(id=>`<div class="prow">${avatar(id,'s')}<div class="nm"><b>${esc(nm1(id))}</b></div><span class="chip">${(s.fin||{})[id]?'Finished '+(+s.fin[id]).toFixed(1)+'s':(s.ret||{})[id]?'Out':'Racing'}</span></div>`).join('');},
+ after:G=>'Times are race time from lights out.'};
 fillPicker();
 
 // =============== START ===============

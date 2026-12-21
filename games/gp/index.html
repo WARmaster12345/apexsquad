@@ -845,7 +845,24 @@ function standings(){if(!SEASON)return[];return Object.entries(SEASON.pts).sort(
 function teamStandings(){if(!SEASON)return[];return Object.entries(SEASON.tpts).sort((a,b)=>b[1]-a[1]);}
 function teamOfCode(code){if(code==='YOU')return SEASON?SEASON.team:S.team;return TEAMS.findIndex(t=>t.d.some(d=>d[1]===code));}
 function playerName(){return PROFILE?PROFILE.name:'You';}
-function saveS(){try{const o=DAILY_BAK?Object.assign(JSON.parse(JSON.stringify(DAILY_BAK)),{cam:S.cam,line:S.line}):S;localStorage.setItem('apexgp3d.settings',JSON.stringify(o));}catch(e){}}
+// ===== ApexSquad online multiplayer =====
+const MP=(()=>{try{const m=location.hash.match(/mp=([^&]+)/);if(!m)return null;return JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));}catch(e){return null;}})();
+if(MP){const me=MP.players.findIndex(p=>p.id===MP.me);S.mode='quick';S.track=Math.max(0,Math.min(NBASE-1,MP.track|0));S.laps=MP.laps||3;S.quali='off';S.weather='dry';S.sc='off';S.pens='off';S.players='1';S.wknd='race';S.field=String(MP.players.length);S.grid='front';S.team=Math.max(0,me)%TEAMS.length;}
+window.__mp={get cars(){try{return cars;}catch(e){return null;}},get race(){try{return race;}catch(e){return null;}}};
+function mpCode(n){return (String(n||'').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase())||'DRV';}
+function netCar(c,h){const n=c.net;if(!n){c.vx=0;c.vy=0;locate(c);return;}const age=Math.min(0.35,(performance.now()-n.at)/1000);
+ const px=n.x+n.vx*age,py=n.y+n.vy*age,k=Math.min(1,h*10);
+ if(Math.hypot(px-c.x,py-c.y)>300){c.x=px;c.y=py;}else{c.x+=(px-c.x)*k;c.y+=(py-c.y)*k;}
+ let da=n.a-c.a;da=Math.atan2(Math.sin(da),Math.cos(da));c.a+=da*k;c.vx=n.vx;c.vy=n.vy;c.vf=n.vf;c.steer=n.st||0;c.thr=n.th||0;c.brk=n.br||0;
+ if(n.ret&&!c.ret){c.ret=1;toast(c.name+' is out','#ffd21f',2);}
+ if(performance.now()-n.at>20000&&race.phase==='go'&&!c.finished&&!c.ret){c.ret=1;toast(c.name+' lost connection','#ffd21f',2);}
+ locate(c);}
+let mpLast=0;
+function mpSend(){const t=performance.now();if(t-mpLast<66||!player)return;mpLast=t;const p=player;
+ try{parent.postMessage({gpmp:1,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,a:+p.a.toFixed(3),vx:Math.round(p.vx),vy:Math.round(p.vy),vf:Math.round(p.vf||0),st:+(p.steer||0).toFixed(2),th:+(p.thr||0).toFixed(2),br:+(p.brk||0).toFixed(2),lap:p.lap,fin:p.finished?+(p.finishT+(p.pen||0)).toFixed(3):0,ret:p.ret?1:0},'*');}catch(e){}}
+if(MP)addEventListener('message',e=>{const d=e.data;if(!d||!d.gpPeers||typeof cars==='undefined'||!cars)return;const now=performance.now();
+ for(const id in d.gpPeers){const c=cars.find(x=>x.remote===id);const v=d.gpPeers[id];if(!c||!v||typeof v.x!=='number')continue;if(!c.net||c.net._t!==v._t)c.net={...v,at:now};}});
+function saveS(){if(MP)return;try{const o=DAILY_BAK?Object.assign(JSON.parse(JSON.stringify(DAILY_BAK)),{cam:S.cam,line:S.line}):S;localStorage.setItem('apexgp3d.settings',JSON.stringify(o));}catch(e){}}
 let WK=null,DAILY_BAK=null;
 function getBest(id){try{const v=localStorage.getItem('apexgp3d.best.'+id);return v?+v:null;}catch(e){return null;}}
 function setBest(id,t){try{localStorage.setItem('apexgp3d.best.'+id,String(t));}catch(e){}}
@@ -897,6 +914,7 @@ function startRace(qOrder){
  if(S.mode==='tt'){startTT();return;}
  if(CH&&CH.kind==='lap'&&!CH.target)CH.target=qualiTimes([{t:0,s:1,sk:DIFF[S.diff].pace}])[0]*1.03;
  const D=DIFF[S.diff],NC=+S.field,two=S.players==='2'&&S.mode==='quick';let grid;
+ if(MP&&!qOrder)qOrder=MP.players.map((p,i)=>p.id===MP.me?{player:true}:{remote:p.id,name:p.name,t:i%TEAMS.length,s:Math.floor(i/TEAMS.length)%2});
  if(qOrder)grid=qOrder;
  else{
   const seats=[];
@@ -914,12 +932,15 @@ function startRace(qOrder){
  cars=[];
  grid.forEach((a,slot)=>{let c;
   if(a.player)c=mkPlayer();
+  else if(a.remote){c=makeCar(a.t,a.s,false);c.remote=a.remote;c.name=a.name||'Driver';c.code=mpCode(a.name);c.comp='M';c.fuel=100;c.skill=1;}
   else if(a.p2){c=makeCar(S.team,1,false);c.p2=true;c.name='Player 2';c.code='P2';c.comp=S.tyre;c.fuel=100;}
   else{c=makeCar(a.t,a.s,false);c.skill=a.sk;aiEdge(c);c.fuel=100+Math.random()*2;c.comp=Math.random()<0.55?'S':'M';if(S.laps>=10&&Math.random()<0.3)c.comp='H';}
-  placeOnGrid(c,slot);if(!c.player)givePersonality(c);cars.push(c);});
+  placeOnGrid(c,slot);if(!c.player&&!c.remote)givePersonality(c);cars.push(c);});
+ if(MP){const mine=MP.players.find(p=>p.id===MP.me);const pl=cars.find(c=>c.player);if(pl&&mine){pl.name=mine.name||pl.name;pl.code=mpCode(mine.name);}}
  player=cars.find(c=>c.player);P2c=cars.find(c=>c.p2)||null;ranked=cars.slice();posFx.last=0;posFx.t=0;radioQ=[];radioCur=null;
  radio(seaMode()?'Round '+(SEASON.round+1)+' of '+SEASON.order.length+', '+TRACKS[S.track].name+'. Starting P'+(cars.indexOf(player)+1)+'. Let\'s get some points today.':'Radio check, '+playerName().split(' ')[0]+'. Starting P'+(cars.indexOf(player)+1)+'. Good luck.');
  race={phase:'lights',lt:0,on:0,outAt:4.0+0.3+Math.random()*1.3,t:0,laps,cp:[],fast:{t:Infinity,c:null},resT:-1,flag:false,season:seaMode(),scored:false,qOrder,wx:makeWx(laps,false),fb:97/laps/(TR.L*0.94),sprint,ch:CH,ovt:0};
+ if(MP){race.outAt=4.3;}
  if(rivalCode()){const rv=cars.find(c=>c.code===rivalCode());if(rv)radio('Your rival '+sur(rv)+' starts P'+(cars.indexOf(rv)+1)+'.');}
  if(sprint)radio('Sprint race. '+laps+' lap'+(laps>1?'s':'')+', points for the top eight.');
  if(CH)radio('Daily challenge: '+CH.label+(CH.kind==='lap'?'. Target: '+fmt(CH.target):'')+'.');
@@ -1597,7 +1618,8 @@ function hullHit(a,b){
  if(!n){let ma=-1e9,pa=null,mb=1e9,pb=null;for(const v of A){const d=v[0]*bx+v[1]*by;if(d>ma){ma=d;pa=v;}}for(const v of B){const d=v[0]*bx+v[1]*by;if(d<mb){mb=d;pb=v;}}sx=(pa[0]+pb[0])/2;sy=(pa[1]+pb[1])/2;n=1;}
  return {nx:bx,ny:by,depth:best,px:sx/n,py:sy/n};
 }
-function collide(){
+function collide(){const RS=cars.filter(c=>c.remote).map(c=>[c,{x:c.x,y:c.y,vx:c.vx,vy:c.vy,spin:c.spin,hopV:c.hopV,hop:c.hop,dmg:c.dmg,ret:c.ret,susp:c.susp,flipV:c.flipV,loose:c.loose,rdmg:c.rdmg,smk:c.smk,punct:c.punct,engD:c.engD}]);collide0();for(const [c,s] of RS)Object.assign(c,s);}
+function collide0(){
  const live=race.phase==='go'&&race.t>8;
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
   const a=cars[i],b=cars[j];if(a.inPit||b.inPit||a.pitState||b.pitState||a.ret===2||b.ret===2)continue;if(ELV.bz&&Math.abs(liftC(a)-liftC(b))>20)continue;
@@ -1865,17 +1887,17 @@ function resetPlayer(auto,c=player){
 }
 function step(h){
  const R=race;
- if(R.phase==='lights'){R.lt+=h;const on=Math.min(5,Math.floor(R.lt/0.8));if(on>R.on){R.on=on;beep(520,0.16);}
+ if(R.phase==='lights'){R.lt+=h;if(MP&&!R.q)R.lt=R.outAt-(MP.start-Date.now())/1000;const on=Math.min(5,Math.floor(R.lt/0.8));if(on>R.on){R.on=on;beep(520,0.16);}
   const Pj=player;if(Pj&&!Pj.jump&&!Pj.auto&&Math.hypot(Pj.x-Pj.gx,Pj.y-Pj.gy)>6){Pj.jump=true;toast('JUMP START','#ff1e2d',2);}
   if(R.lt>=R.outAt){R.phase='go';R.on=0;toast('GO!','#2bd46a',1.2);beep(1050,0.3);evt('start',cars[0],'Lights out');
    if(Pj&&Pj.jump){if(S.pens!=='off')penalize(Pj,S.pens==='strict'?10:5,'a jump start');else radio('That was a jump start. No penalties today, you got lucky.');}}}
- else R.t+=h;
+ else{R.t+=h;if(MP&&!R.q)R.t=Math.max(R.t-h,(Date.now()-MP.start)/1000);}
  if(REC.on){REC.clk+=h;if(REC.clk>=REC.next){recFrame();REC.next+=0.1;}}
  updateWx(h);
  if(R.fp&&!R.qDone&&R.t>=R.fpEnd)endQuali();
- for(const c of cars){if(c.player&&!c.auto)playerInput(c,h);else if(c.p2&&!c.auto)playerInput(c,h,keys2);else aiDrive(c,h);}
+ for(const c of cars){if(c.remote)continue;if(c.player&&!c.auto)playerInput(c,h);else if(c.p2&&!c.auto)playerInput(c,h,keys2);else aiDrive(c,h);}
  computeTow();
- for(const c of cars)physics(c,h);
+ for(const c of cars){if(c.remote)netCar(c,h);else physics(c,h);}
  collide();
  ranked.sort(cmpRank);
  raceControl(h);commPasses();
@@ -1884,7 +1906,7 @@ function step(h){
   if(c.flipV){c.flip=(c.flip||0)+c.flipV*h;if(c.hop<=0&&c.hopV<=0){const tgt=Math.round(c.flip/(Math.PI*2))*Math.PI*2;c.flip+=(tgt-c.flip)*Math.min(1,h*14);if(Math.abs(tgt-c.flip)<0.02){c.flip=0;c.flipV=0;}}}
   if(c.smk>0)c.smk-=h*(c.ret||c.susp?0.15:1);}
  stepLoose(h);
- trackPos();
+ trackPos();if(MP)mpSend();
  if(R.resT>0&&R.t>=R.resT&&state==='race'){if(R.sprint||player.ret)showResults();else showPodium('race');}
 }
 
@@ -3657,7 +3679,8 @@ $('#tbSave').onclick=()=>{const ck=tbCheck();if(ck.issues.length)return;
 $('#tbRemove').onclick=()=>{if(!TB.id)return;const b=$('#tbRemove');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete circuit';},2500);return;}
  const all=loadMyTracks().filter(x=>x.id!==TB.id);localStorage.setItem(MYT_KEY,JSON.stringify(all));S.track=0;saveS();location.reload();};
 resize();buildMenu();refreshMenu();paintMute();
-if(!PROFILE)openCreator();
+if(!PROFILE&&!MP)openCreator();
+if(MP)setTimeout(()=>{startRace();},350);
 requestAnimationFrame(frame);
 // test hook for automated checks
 window.__apex={get ELV(){return ELV;},get TB(){return TB;},hullOf,hullHit,wallLim,HULL,design,carGeo,get DS3(){return DS3;},deploySC,get REC(){return REC;},get RP(){return RP;},get PH(){return PH;},get P2c(){return P2c;},keys2,openReplay,exitReplay,enterPhoto,exitPhoto,rpCam,rpHL,get CAREER(){return CAREER;},get SEASON(){return SEASON;},closeSeason,signFor,livery,drawLiveryPrev,dailyChallenge,dailyCheck,loadStats,openStats,get WK(){return WK;},endQuali,deployVSC,ruleOn,ruleOK,get COMM(){return COMM;},idealTyre,makeWx,qualiTimes,shift,fuelLaps,setupFactors,SPRE,get debris(){return debris_;},wallHit,collide,showPodium,get PROFILE(){return PROFILE;},keys,get state(){return state;},get cars(){return cars;},get race(){return race;},step,startRace,S,TRACKS,buildFull,get R3(){return R3;}};
