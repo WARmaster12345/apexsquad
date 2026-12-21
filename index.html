@@ -575,6 +575,12 @@ html{-webkit-tap-highlight-color:transparent}
 .result .pod:nth-child(1){order:2}.result .pod:nth-child(2){order:1}.result .pod:nth-child(3){order:3}
 .result .trophy{font-size:96px;line-height:1;filter:drop-shadow(0 10px 30px #ffd34d88);animation:trophy 1s cubic-bezier(.2,.9,.3,1.4) both}
 @keyframes trophy{0%{transform:translateY(-60px) scale(.3) rotate(-20deg);opacity:0}60%{transform:translateY(6px) scale(1.1) rotate(6deg);opacity:1}100%{transform:none}}
+.tourCard{display:flex;gap:14px;align-items:center;width:100%;text-align:left;color:var(--ink);cursor:pointer;padding:10px}
+.tourCard img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:14px}
+.tourCard span{display:flex;flex-direction:column;gap:3px}.tourCard small{color:var(--mut,#a9a2c7);font-weight:700}
+.tourBg{place-items:center!important}
+.tourBox{width:min(1000px,100%);display:flex;flex-direction:column;gap:10px;align-items:center}
+.tourBox video{width:100%;border-radius:20px;background:#000;box-shadow:0 30px 80px #000c;max-height:80dvh}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -612,7 +618,7 @@ html{-webkit-tap-highlight-color:transparent}
 @media (max-width:760px){.rvSubs{padding-left:6px;grid-template-columns:1fr}}
 
 </style>
-<script>window.__fbReady=new Promise(r=>window.__fbResolve=r);window.claude={use:n=>window.__fbReady.then(f=>f(n))};</script>
+<script>window.__tour=function(){var b=document.createElement('div');b.className='modalBg tourBg';b.style.zIndex=200;b.innerHTML='<div class=\'tourBox\'><video src=\'tour.mp4\' poster=\'tour.jpg\' controls autoplay playsinline></video><button class=\'btn\' type=\'button\'>Close</button></div>';function x(){var v=b.querySelector('video');v.pause();b.remove();}b.onclick=function(e){if(e.target===b||e.target.tagName==='BUTTON')x();};document.body.appendChild(b);};window.__fbReady=new Promise(r=>window.__fbResolve=r);window.claude={use:n=>window.__fbReady.then(f=>f(n))};</script>
 </head>
 <body>
 <div id="app">
@@ -715,6 +721,8 @@ html{-webkit-tap-highlight-color:transparent}
   <div id="wallBox"><div class="sec"><h2>Chat wallpaper</h2><span class="plusTag">PLUS</span></div><div class="skins" id="walls"></div></div>
   <div class="sec"><h2>Notifications</h2></div>
   <div class="card" id="ntBox"></div>
+  <div class="sec"><h2>App tour</h2></div>
+  <button class="card tourCard" type="button" onclick="__tour()"><img src="tour.jpg" alt="" loading="lazy"><span><b>▶ Watch the ApexSquad tour</b><small>Every feature in about a minute</small></span></button>
   <div class="sec"><h2>Settings</h2></div>
   <div class="card">
    <label class="swl"><input type="checkbox" id="soundOn" checked> Sound for new messages and your turn</label>
@@ -743,6 +751,7 @@ html{-webkit-tap-highlight-color:transparent}
   <h1 style="font-size:44px;margin:12px 0 4px">ApexSquad</h1>
   <p class="note" style="font-size:16px">Chat with friends and play Chess, Kart, Draw &amp; Guess and more, right inside your chats. Free, no ads.</p>
   <button class="btn pri" id="signinBtn" style="width:100%;margin-top:14px;min-height:52px;font-size:17px">Sign in with Google</button>
+  <button class="btn ghost" type="button" onclick="__tour()" style="width:100%;margin-top:8px">▶ Watch the 1-minute tour</button>
   <p id="signinErr" style="color:var(--bad);font-weight:700"></p>
   <p class="note" style="margin-top:12px">For ages 13 and up. Be kind: messages can be reported.</p>
  </div></div>
