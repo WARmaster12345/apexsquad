@@ -82,5 +82,9 @@
   {
     "id": "2026-12-21-safety",
     "t": "🛡️ Safety update: you can now 🚫 Block someone from their profile. You won’t see their messages, they can’t gift you or DM you, and you can unblock them in Me → Blocked people. Swear words are hidden in chats (turn it off in Me → Settings), and there’s a speed limit to stop spam."
+  },
+  {
+    "id": "2026-12-21-kart-chess",
+    "t": "🏎️ Kart: new ⏱ Time trial mode! Race alone against a 👻 ghost of your best lap, and there’s a proper results table with everyone’s times and best laps after every race. ♟️ Chess: the host can add a chess clock (3, 5 or 10 minutes each; run out and you lose on time), and there’s now a list of every move under the board."
   }
 ]
