@@ -1193,7 +1193,7 @@ $('#brkCard').onclick=()=>openCard(0);
 
 /* result */
 function matchOver(){const r=result(),you=M.human,k=M.cfg.kind;$('#hud').classList.add('hide');show('resOv');REC.played++;
- const won=r&&!r.tie&&!r.draw&&r.win===you;if(won)REC.wins++;
+ const won=r&&!r.tie&&!r.draw&&r.win===you;if(won)REC.wins++;try{if(parent!==window)parent.postMessage({apexScore:{game:'cricket',win:!!won,runs:Math.max(0,...M.inns.filter(I=>!I.dummy&&I.bat===you).map(I=>I.runs))}},'*');}catch(e){}
  // records
  M.inns.forEach(I=>{if(I.dummy)return;if(I.bat===you){REC.hs=Math.max(REC.hs,I.runs);I.bats.forEach((b,i)=>{if(b.runs>REC.hi){REC.hi=b.runs;REC.hiName=M.T[you].sq[i].name;}});}});saveRec();
  const pom=playerOfMatch();

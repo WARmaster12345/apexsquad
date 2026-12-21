@@ -717,6 +717,10 @@ html{-webkit-tap-highlight-color:transparent}
 
 .kfin{text-align:center;margin:auto;padding:20px;width:min(560px,100%)}.kres{display:grid;gap:6px;margin:16px 0}.krow{display:grid;grid-template-columns:48px 1fr auto auto;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left;animation:podIn .4s both}.krow.me{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.krow:nth-child(2){animation-delay:.1s}.krow:nth-child(3){animation-delay:.2s}.krow:nth-child(4){animation-delay:.3s}
 .kpos{font:900 22px var(--hd);text-align:center}.kpos.p1{color:#fde047}.kpos.p2{color:#e5e7eb}.kpos.p3{color:#f59e0b}.knm{display:flex;align-items:center;gap:8px;min-width:0}.knm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kt{font:800 16px var(--hd);font-variant-numeric:tabular-nums}.kl{font-size:12px}
+
+.lbHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.lbHead select{flex:1;min-width:220px}.lbWho{display:flex;gap:6px}.lbWho .chip{cursor:pointer;border:0}.lbWho .chip.on{background:var(--acc);color:#fff}
+.lbList{display:grid;gap:4px}.lbRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;cursor:pointer}.lbRow:hover{background:var(--panel2)}.lbRow.me{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.lbPos{width:30px;text-align:center;font:800 16px var(--hd)}.lbNm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lbV{font:800 16px var(--hd);font-variant-numeric:tabular-nums}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -820,6 +824,8 @@ html{-webkit-tap-highlight-color:transparent}
  <div class="wrap">
   <div class="head"><h1>Games</h1><span class="note" style="max-width:420px">Start any game from a chat with the controller button, and everyone in that chat can join. You earn coins every time you play.</span></div>
   <div id="liveBox" class="hide"><div class="sec"><h2>Your games</h2></div><div class="plist" id="liveList"></div></div>
+  <div class="sec"><h2>🏆 Leaderboards</h2></div>
+  <div class="card" id="lbBox"></div>
   <div class="sec"><h2>All games</h2></div>
   <div class="ggrid" id="ggrid"></div>
   <div style="height:40px"></div>
@@ -1516,7 +1522,7 @@ function onGames(){for(const G of Object.values(GAMES)){const g=GT[G.type];if(!g
  gamesReady=true;
  const mine=Object.values(GAMES).filter(G=>isPl(G)&&G.status!=='done');const myTurn=mine.filter(G=>G.status==='playing'&&GT[G.type].turn&&GT[G.type].turn(G)===ME).length;
  $('#pipGames').textContent=myTurn;$('#pipGames').classList.toggle('hide',!myTurn);if(VIEW==='games')renderGamesHub();}
-function renderGamesHub(){$('#ggrid').innerHTML=Object.entries(GT).map(([k,g])=>`<button type="button" class="gtile" data-hub="${k}" style="background:linear-gradient(150deg,${g.c},${g.c2})">${gIcon(k)}<h3>${esc(g.n)}</h3><p>${esc(g.d)}</p><span class="meta"><span>${esc(g.pp)}</span>${g.live?'<span>Live</span>':''}${g.solo?'<span>Solo</span>':''}</span></button>`).join('');
+function renderGamesHub(){try{renderLB();}catch(e){}$('#ggrid').innerHTML=Object.entries(GT).map(([k,g])=>`<button type="button" class="gtile" data-hub="${k}" style="background:linear-gradient(150deg,${g.c},${g.c2})">${gIcon(k)}<h3>${esc(g.n)}</h3><p>${esc(g.d)}</p><span class="meta"><span>${esc(g.pp)}</span>${g.live?'<span>Live</span>':''}${g.solo?'<span>Solo</span>':''}</span></button>`).join('');
  const mine=Object.values(GAMES).filter(G=>isPl(G)&&G.status!=='done').sort((a,b)=>b.at-a.at);$('#liveBox').classList.toggle('hide',!mine.length);
  $('#liveList').innerHTML=mine.map(G=>{const g=GT[G.type],t=g.turn&&G.status==='playing'?g.turn(G):null;const c=CHATS.find(x=>x.id===G.chat);return `<div class="prow">${gIcon(G.type)}<div class="nm"><b>${esc(g.n)}</b><small>${esc((c?chatName(c)+' · ':'')+(G.status==='lobby'?'Waiting for players':t===ME?'Your turn!':t?nm1(t)+"'s turn":'In progress'))}</small></div><button class="btn sm ${t===ME?'mint':'pri'}" data-open="${esc(G.id)}">${t===ME?'Play':'Open'}</button></div>`;}).join('');}
 $('#v-games').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){openGame(o.dataset.open);return;}const b=e.target.closest('[data-hub]');if(!b)return;const k=b.dataset.hub;if(GT[k].solo){openEmbed(k);return;}
@@ -2226,6 +2232,30 @@ GT.cricket={local:'games/cricket/index.html',n:'Cricket',d:'Apex Cricket: bat, b
 GT.fc={local:'games/fc/index.html',n:'FC',d:'Apex FC: leagues, cups and a pro career as your own player.',pp:'Solo',solo:1,c:'#1d4ed8',c2:'#06123a'};
 fillPicker();
 
+// =============== LEADERBOARDS ===============
+const wkKey=()=>{const d=new Date(),day=(d.getDay()+6)%7,m=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()-day));return m.toISOString().slice(0,10);};
+const ct=(p,t,k)=>+(((p.cntT||{})[t]||{})[k])||0;
+const fmtLap=ms=>{const s=ms/1000,m=Math.floor(s/60),x=(s-m*60).toFixed(2);return (m?m+':':'')+(m&&x<10?'0':'')+x+'s';};
+const LBS=[
+ {k:'week',n:'🔥 Wins this week',v:p=>p.wk&&p.wk.k===wkKey()?+p.wk.w||0:0},{k:'wins',n:'👑 All-time wins',v:p=>+((p.cnt||{}).w)||0},{k:'games',n:'🎮 Games played',v:p=>+((p.cnt||{}).g)||0},
+ {k:'gpmp',n:'🏁 Grand Prix Online wins',v:p=>ct(p,'gpmp','w')},{k:'gpsolo',n:'🏎️ Grand Prix podiums (solo)',v:p=>+((p.lb||{}).gpPod)||0},
+ {k:'kart',n:'🏎️ Kart wins',v:p=>ct(p,'kart','w')},...KTRACKS.map((t,i)=>({k:'kl'+i,n:'⏱ Kart fastest lap · '+t.n,v:p=>+((p.lb||{})['kart'+i])||0,low:1,fmt:fmtLap})),
+ {k:'chess',n:'♟️ Chess wins',v:p=>ct(p,'chess','w')},{k:'cricket',n:'🏏 Cricket highest score',v:p=>+((p.lb||{}).cricket)||0,fmt:v=>v+' runs'},{k:'crw',n:'🏏 Cricket wins',v:p=>ct(p,'cricket','w')},
+ {k:'fc',n:'⚽ FC wins',v:p=>ct(p,'fc','w')},{k:'fcg',n:'⚽ FC most goals in a match',v:p=>+((p.lb||{}).fcGoals)||0,fmt:v=>v+' goals'},
+ {k:'golf18',n:'⛳ Golf best 18-hole round',v:p=>(p.lb||{}).golf18,low:1,has:p=>(p.lb||{}).golf18!=null,fmt:v=>v===0?'E':(v>0?'+':'')+v},{k:'golf9',n:'⛳ Golf best 9-hole round',v:p=>(p.lb||{}).golf9,low:1,has:p=>(p.lb||{}).golf9!=null,fmt:v=>v===0?'E':(v>0?'+':'')+v},
+ ...['c4','bs','wild','draw','imp','type','lava','tag'].filter(t=>GT[t]).map(t=>({k:t,n:'🏆 '+GT[t].n+' wins',v:p=>ct(p,t,'w')})),
+ {k:'streak',n:'🔥 Login streak',v:p=>+p.dstreak||0,fmt:v=>v+' days'}];
+let LB={k:'week',who:'all'};
+function renderLB(){const el=$('#lbBox');if(!el||!PROF[ME])return;const b=LBS.find(x=>x.k===LB.k)||LBS[0];
+ let ids=Object.keys(PROF).filter(id=>!BANNED[id]&&(LB.who==='all'||id===ME||(typeof mutual==='function'&&mutual(id))));
+ const has=b.has||(p=>{const v=b.v(p);return v!=null&&v>0;});ids=ids.filter(id=>has(P(id)));
+ ids.sort((a,c)=>b.low?b.v(P(a))-b.v(P(c)):b.v(P(c))-b.v(P(a)));const me=ids.indexOf(ME),top=ids.slice(0,20),f=b.fmt||(v=>v.toLocaleString());
+ el.innerHTML=`<div class="lbHead"><select class="field" id="lbSel" aria-label="Leaderboard">${LBS.map(x=>`<option value="${x.k}" ${x.k===b.k?'selected':''}>${esc(x.n)}</option>`).join('')}</select><div class="lbWho">${[['all','Everyone'],['fr','Friends']].map(([k,n])=>`<button type="button" class="chip ${LB.who===k?'on':''}" data-lbwho="${k}">${n}</button>`).join('')}</div></div>
+  ${top.length?`<div class="lbList">${top.map((id,i)=>`<div class="lbRow ${id===ME?'me':''}" data-prof="${esc(id)}"><span class="lbPos p${i+1}">${i<3?['🥇','🥈','🥉'][i]:i+1}</span>${avatar(id,'s',{dot:false})}<span class="lbNm">${nameHTML(id,false)}</span><b class="lbV">${esc(f(b.v(P(id))))}</b></div>`).join('')}</div>${me>=20?`<p class="note">You’re #${me+1} with ${esc(f(b.v(myP())))}.</p>`:me<0?'<p class="note">You’re not on this board yet. Play to get on it!</p>':''}`:'<p class="note">Nobody is on this board yet. Be the first!</p>'}
+  ${b.k==='week'?`<p class="note" style="margin-top:6px">Resets every Monday.</p>`:''}`;}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='lbSel'){LB.k=e.target.value;renderLB();}});
+document.addEventListener('click',e=>{const w=e.target.closest('[data-lbwho]');if(w){LB.who=w.dataset.lbwho;renderLB();}});
+
 // =============== GRAND PRIX ONLINE (website only) ===============
 const GPT=['Monza','Spielberg','Silverstone','Spa-Francorchamps','Monte Carlo','Yas Marina','Interlagos','Sakhir','Jeddah','Albert Park','Montreal','Zandvoort','Marina Bay','Baku','Austin','Hungaroring','Barcelona','Suzuka','Imola','Las Vegas'];
 GI.gpmp=GI.gp;
@@ -2255,6 +2285,10 @@ GT.gpmp={n:'Grand Prix Online',d:'Race your friends wheel to wheel in Apex Grand
  update(G,el){const f=el.querySelector('.gpfin');if(!f)return;const s=G.st;f.innerHTML=plOf(G).map(id=>`<div class="prow">${avatar(id,'s')}<div class="nm"><b>${esc(nm1(id))}</b></div><span class="chip">${(s.fin||{})[id]?'Finished '+(+s.fin[id]).toFixed(1)+'s':(s.ret||{})[id]?'Out':'Racing'}</span></div>`).join('');},
  after:G=>'Times are race time from lights out.'};
 fillPicker();
+
+// solo games (Grand Prix, Golf, FC, Cricket) report their results here for the leaderboards
+addEventListener('message',e=>{const d=e.data;if(!d||!d.apexScore||typeof GV!=='string'||!GV.startsWith('solo-'))return;const f=document.querySelector('#gvBody iframe');if(!f||e.source!==f.contentWindow)return;
+ const sc=d.apexScore;if(sc.game==='gp'&&sc.mp)return;srv('score',sc).then(r=>{if(r&&r.ok)toast('🏆 Result saved to the leaderboards');});if(sc.win)misBump('w');});
 
 // =============== APEX REVISION: subjects and topics ===============
 const RSUB={

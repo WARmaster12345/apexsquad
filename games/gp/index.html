@@ -3042,7 +3042,7 @@ function showResults(){
  state='results';$('#podium').classList.add('hide');$('#pit').classList.add('hide');$('#touch').classList.add('hide');$('#tbar').classList.remove('hide');
  const L=TR.L,N=race.laps;
  const rows=classify();
- const win=rows[0],me=rows.findIndex(r=>r.c===player)+1,fast=race.fast.c;
+ const win=rows[0],me=rows.findIndex(r=>r.c===player)+1,fast=race.fast.c;try{if(parent!==window)parent.postMessage({apexScore:{game:'gp',pos:player.ret?99:me,win:me===1&&!player.ret,mp:!!(typeof MP!=='undefined'&&MP)}},'*');}catch(e){}
  $('#resTitle').textContent=player.ret?'DNF — retired':race.sprint?(me===1?'Sprint win':'Sprint: P'+me):me===1?'Victory':'P'+me+' at the flag';
  $('#resSub').textContent=`${race.sprint?'Sprint, ':''}${TR.name}, ${TR.place}. ${N} lap${N>1?'s':''} against ${S.diff} opponents, driving for ${player.t.n}.`;
  const rec=getBest(TR.id);

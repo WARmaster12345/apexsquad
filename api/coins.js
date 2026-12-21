@@ -84,8 +84,21 @@ module.exports = async (req, res) => {
           up.cnt = { ...c0, g: (+c0.g || 0) + 1, w: (+c0.w || 0) + (win ? 1 : 0) };
           up.cntT = { ...ct, [t]: { g: ((ct[t] || {}).g || 0) + 1, w: ((ct[t] || {}).w || 0) + (win ? 1 : 0) } };
           up.wk = { k: wk, g: w0.g + 1, w: w0.w + (win ? 1 : 0) };
-          if (t === 'kart' && G.st && G.st.lap && +G.st.lap[uid] > 0) { const best = +G.st.lap[uid], lb = p.lb || {}; if (!lb.kart || best < lb.kart) up.lb = { ...lb, kart: best }; }
+          if (t === 'kart' && G.st && G.st.lap && +G.st.lap[uid] > 0) { const best = Math.max(3000, +G.st.lap[uid]), lb = p.lb || {}, key = 'kart' + (+G.st.tr || 0); if (!lb[key] || best < lb[key]) up.lb = { ...lb, [key]: best }; }
           return done({ amt, win });
+        }
+        case 'score': {
+          const g = String(b.game || ''); if (!['cricket', 'golf', 'fc', 'gp'].includes(g)) throw new E('Unknown game');
+          day.sc = (day.sc || 0) + 1; if (day.sc > 60) return done({ ok: false });
+          const lb = { ...(p.lb || {}) }, ct = p.cntT || {}, win = !!b.win;
+          if (g === 'cricket') { const r = Math.floor(+b.runs); if (r >= 0 && r <= 1500 && r > (lb.cricket || 0)) lb.cricket = r; }
+          if (g === 'golf') { const tp = Math.round(+b.toPar), h = +b.holes === 18 ? 18 : 9, k = 'golf' + h; if (tp >= -30 && tp <= 150 && (lb[k] == null || tp < lb[k])) lb[k] = tp; }
+          if (g === 'fc') { const gl = Math.floor(+b.goals); if (gl >= 0 && gl <= 40 && gl > (lb.fcGoals || 0)) lb.fcGoals = gl; }
+          if (g === 'gp') { if (b.mp) return done({ ok: false }); const pos = Math.floor(+b.pos); if (pos >= 1 && pos <= 3) lb.gpPod = (lb.gpPod || 0) + 1; }
+          const key = g === 'gp' ? 'gpsolo' : g;
+          up.lb = lb; up.cntT = { ...ct, [key]: { g: ((ct[key] || {}).g || 0) + 1, w: ((ct[key] || {}).w || 0) + (win ? 1 : 0) } };
+          if (win) { const wk = weekKey(now, tz), w0 = p.wk && p.wk.k === wk ? p.wk : { k: wk, g: 0, w: 0 }; up.wk = { k: wk, g: w0.g + 1, w: w0.w + 1 }; }
+          return done({ ok: true });
         }
         case 'spin': {
           if (p.spin === dk) throw new E('Come back tomorrow for another spin');

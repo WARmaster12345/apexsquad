@@ -1626,6 +1626,7 @@ HUD.fullTime=()=>{const cfg=M.cfg,u=M.human,sc=M.score;
  if(cfg.ko&&draw){btns.push(['Penalty shootout',()=>{$('#ht').classList.add('hide');shootoutStart(cfg.home,cfg.away,u,(w,txt)=>{cfg.onEnd&&cfg.onEnd({score:sc.slice(),pens:w,pensTxt:txt});});},'pri']);}
  else if(cfg.onEnd)btns.push(['Continue',()=>{$('#ht').classList.add('hide');cfg.onEnd({score:sc.slice()});},'pri']);
  else{btns.push(['Rematch',()=>{$('#ht').classList.add('hide');launch(cfg);},'pri']);btns.push(['Menu',toMenu]);}
+ if(u>=0){try{if(parent!==window)parent.postMessage({apexScore:{game:'fc',win:sc[u]>sc[1-u],goals:sc[u],against:sc[1-u]}},'*');}catch(e){}}
  let title='Full time';if(u>=0)title=sc[u]>sc[1-u]?'You win!':sc[u]<sc[1-u]?'Full time — defeat':(cfg.ko?'Level — penalties!':'Full time — a draw');showStats(title,btns);};
 function showStats(title,btns){showHUD(false);const s=M.stats,T=M.teams,poss=s.poss[0]+s.poss[1]||1;
  $('#htT').textContent=title;$('#htH').textContent=T[0].club.short;$('#htA').textContent=T[1].club.short;$('#htS').textContent=`${M.score[0]} – ${M.score[1]}`;
