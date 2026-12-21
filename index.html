@@ -728,6 +728,10 @@ html{-webkit-tap-highlight-color:transparent}
 
 .rqCard{display:flex;gap:12px;align-items:flex-start;min-width:230px}.rqCard .gIc{font-size:40px;line-height:1}.rqCard b{display:block;font-family:var(--hd);font-size:17px}.rqCard .st{display:block;opacity:.9;margin:2px 0}.rqCard .btn{margin-top:8px}
 .rqSc{display:flex;flex-direction:column;gap:2px;margin:6px 0;font-size:14px}.rqQ{background:var(--panel2);border-radius:14px;padding:10px 12px;margin:8px 0}.rqQ p{margin:6px 0 0}.rqO{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;cursor:pointer}.rqO input{margin-top:3px;accent-color:var(--acc)}
+
+#offBar{position:fixed;top:0;left:0;right:0;z-index:90;background:#b45309;color:#fff;text-align:center;font-weight:800;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font-size:14px}
+.draft{color:#f87171;font-weight:800}
+#privBox .lb:first-child{margin-top:0}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -870,6 +874,8 @@ html{-webkit-tap-highlight-color:transparent}
   <div id="wallBox"><div class="sec"><h2>Chat wallpaper</h2><span class="plusTag">PLUS</span></div><div class="skins" id="walls"></div></div>
   <div class="sec"><h2>🎁 Gifts</h2></div>
   <div class="card" id="ghBox"></div>
+  <div class="sec"><h2>🔒 Privacy</h2></div>
+  <div class="card" id="privBox"></div>
   <div class="sec"><h2>Blocked people</h2></div>
   <div class="card" id="blkBox"></div>
   <div class="sec"><h2>Notifications</h2></div>
@@ -978,7 +984,7 @@ const badgeHTML=id=>{const b=P(id).badge;if(!okItem('badge',b))return'';const it
 const SKINS=[{id:'',n:'Grape',a:'#8b5cff',b:'#1c1730'},{id:'midnight',n:'Midnight',a:'#4f7cff',b:'#101831'},{id:'mint',n:'Mint',a:'#10b981',b:'#0f241d'},{id:'sunset',n:'Sunset',a:'#ff5c7a',b:'#2b141b'},{id:'light',n:'Light',a:'#8b5cff',b:'#ffffff'},{id:'aurora',n:'Aurora',a:'#22d3ee',b:'#a855f7',plus:1},{id:'gold',n:'Gold',a:'#ffd34d',b:'#221a0a',plus:1}];
 const WALLS=[{id:'',n:'None',bg:'var(--bg)'},{id:'dots',n:'Dots',bg:'radial-gradient(#8b5cff 2px,#1c1730 2.5px) 0 0/12px 12px'},{id:'waves',n:'Waves',bg:'repeating-radial-gradient(circle at 0 100%,#1c1730 0 6px,#8b5cff55 6px 8px)'},{id:'stars',n:'Stars',bg:'radial-gradient(#fff 1px,#0b1026 1.5px) 0 0/10px 10px'},{id:'grad',n:'Glow',bg:'linear-gradient(135deg,#8b5cff,#ff5ca8)'}];
 const plusTag='<span class="plusTag">PLUS</span>';
-function avatar(id,size='',opts={}){const nm=realName(id);return `<span role="button" tabindex="0" class="av ${size?'a-'+size:''} ${frc(id)} ${opts.dot!==false&&ONLINE.has(id)?'on':''}" data-prof="${esc(id)}" style="background:${colOf(id)}" aria-label="${esc(nm)}'s profile">${esc(initials(nm))}</span>`;}
+function avatar(id,size='',opts={}){const nm=realName(id);return `<span role="button" tabindex="0" class="av ${size?'a-'+size:''} ${frc(id)} ${opts.dot!==false&&ONLINE.has(id)&&canSeeStatus(id)?'on':''}" data-prof="${esc(id)}" style="background:${colOf(id)}" aria-label="${esc(nm)}'s profile">${esc(initials(nm))}</span>`;}
 const nameHTML=(id,you=true)=>`<span class="${nsc(id)}">${esc(you?nameOf(id):realName(id))}</span>${typeof isBday==='function'&&isBday(id)?' 🎂':''}${badgeHTML(id)}${isAdmin(id)?'<span class="plusTag" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff);color:#fff">ADMIN</span>':isPlus(id)?plusTag:''}`;
 
 // ---------- toasts, dialogs ----------
@@ -1004,6 +1010,8 @@ function renderView(){if(VIEW==='shop')renderShop();else if(VIEW==='plus')render
 let dailyAsked=false,dStreak=0,profReady=false,pend=0,pendCnt={m:0,g:0,w:0},dailyDue=false,flushT=0,writing=false,creating=false;
 const myP=()=>P(ME);
 const isBlocked=id=>!!((myP().blk||{})[id]);
+const privOf=id=>P(id).priv||{};
+const canSeeStatus=id=>{if(id===ME)return true;const v=privOf(id).status||'all';return v==='all'||(v==='friends'&&typeof mutual==='function'&&mutual(id));};
 const BADW=['fuck','fucking','fucker','fck','fuk','shit','shitty','bitch','bastard','asshole','arsehole','dick','dickhead','cunt','piss','pissed','wanker','twat','prick','slut','whore','motherfucker','bollocks','crap','damn','dumbass','jackass','retard','retarded','nigga','nigger','faggot','fag','spastic','tranny','kys'];
 const BADRE=new RegExp('\\b('+BADW.map(w=>w.split('').map(ch=>({a:'[a@4]',i:'[i1!]',o:'[o0]',e:'[e3]',s:'[s$5]',u:'[u*]'})[ch]||ch).join('+')+'+').join('|')+')\\b','gi');
 const cleanTxt=t=>PREF.clean===false?t:String(t).replace(BADRE,w=>w[0]+'*'.repeat(Math.max(2,w.length-1)));
@@ -1072,7 +1080,7 @@ $('#annBar').addEventListener('click',()=>{const a=CHATS.find(x=>x.data.ann);if(
 $('#annBar').addEventListener('keydown',e=>{if(e.key==='Enter'){const a=CHATS.find(x=>x.data.ann);if(a)openChat(a.id);}});
 function renderChats(){renderAnnBar();const L=$('#chatList'),q=$('#chatSearch').value.trim().toLowerCase();const list=CHATS.filter(c=>!q||chatName(c).toLowerCase().includes(q));
  if(!CHATS.length)L.innerHTML='<div class="empty" style="padding:30px 10px"><p>No chats yet. Add a friend, then start a chat with + New.</p><a class="btn sm pri" href="#friends">Find friends</a></div>';
- else L.innerHTML=list.map(c=>{const l=c.data.last||{},u=unread(c)&&c.id!==CUR;return `<div role="button" tabindex="0" class="ci ${c.id===CUR?'on':''} ${u?'unread':''}" data-c="${esc(c.id)}">${chatAv(c)}<span class="tx"><b class="${c.data.dm?nsc(other(c)):''}">${esc(chatName(c))}</b><small>${esc(cleanTxt(lastLine(c)))}</small></span><span class="rt">${l.at?`<time>${esc(ago(l.at))}</time>`:''}${u?'<span class="ub"></span>':''}</span></div>`;}).join('')||'<p class="note" style="padding:10px">No chats match.</p>';
+ else L.innerHTML=list.map(c=>{const l=c.data.last||{},u=unread(c)&&c.id!==CUR;return `<div role="button" tabindex="0" class="ci ${c.id===CUR?'on':''} ${u?'unread':''}" data-c="${esc(c.id)}">${chatAv(c)}<span class="tx"><b class="${c.data.dm?nsc(other(c)):''}">${esc(chatName(c))}</b><small>${typeof DRAFTS!=='undefined'&&DRAFTS[c.id]&&c.id!==CUR?'<span class="draft">Draft:</span> '+esc(DRAFTS[c.id].slice(0,60)):esc(cleanTxt(lastLine(c)))}</small></span><span class="rt">${l.at?`<time>${esc(ago(l.at))}</time>`:''}${u?'<span class="ub"></span>':''}</span></div>`;}).join('')||'<p class="note" style="padding:10px">No chats match.</p>';
  const n=CHATS.filter(c=>unread(c)&&!(c.id===CUR&&VIEW==='chats')).length;$('#pipChats').textContent=n;$('#pipChats').classList.toggle('hide',!n);document.title=(n?'('+n+') ':'')+'ApexSquad';}
 $('#chatSearch').addEventListener('input',renderChats);
 $('#chatList').addEventListener('click',e=>{if(e.target.closest('[data-prof]'))return;const b=e.target.closest('.ci');if(b)openChat(b.dataset.c);});
@@ -1080,7 +1088,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.
 $('#back').onclick=()=>{$('#v-chats').classList.remove('open');};
 function markRead(id){const c=CHATS.find(x=>x.id===id);LR[id]=Math.max(Date.now(),(c&&c.data.last&&c.data.last.at)||0);LS.set('lastRead',LR);renderChats();}
 let unsubMsgs=null,firstRender=true;
-function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){location.hash='#chats';VIEW='chats';}CUR=id;LS.set('chat',id);cancelCtx();
+function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){location.hash='#chats';VIEW='chats';}if(CUR&&CUR!==id){const v=$('#msgIn').value;if(v.trim()){DRAFTS[CUR]=v.slice(0,2000);LS.set('drafts',DRAFTS);}}CUR=id;LS.set('chat',id);cancelCtx();setTimeout(()=>loadDraft(id),0);
  $('#v-chats').classList.add('open');$('#composeBar').classList.remove('hide');paintHead();if(VIEW==='chats')markRead(id);setPresence();renderTyping();applyWall();
  if(unsubMsgs)unsubMsgs();BUCKETS={};firstRender=true;$('#msgs').innerHTML='<p class="note" style="margin:auto">Loading messages…</p>';
  const t=setTimeout(()=>{if(!Object.keys(BUCKETS).length&&CUR===id)$('#msgs').innerHTML="<div class=\"empty\"><p>Messages can't be reached right now. They'll appear when the connection comes back.</p></div>";},10000);
@@ -1144,9 +1152,9 @@ async function send(msg,cid){cid=cid||CUR;if(!db||!cid)return false;const at=Dat
  LR[cid]=at;LS.set('lastRead',LR);if(m.k==='t'||m.k==='img')bumpMsg();if(typeof ntPush==='function')ntPush(cid,m);return true;}
 $('#sendBtn').onclick=async()=>{const v=$('#msgIn').value.trim();if(!v)return;if(!spamOk())return;
  if(editing){const m=editing;cancelCtx();$('#msgIn').value='';grow();setPresence();if(v!==m.t)await patchMsg(m,{t:v.slice(0,2000),ed:true});return;}
- const re=replyTo;$('#msgIn').value='';cancelCtx();grow();setPresence();const msg={k:'t',t:v.slice(0,2000)};if(re)msg.re=re;if(!(await send(msg)))$('#msgIn').value=v;};
+ const re=replyTo;$('#msgIn').value='';clearDraft(CUR);cancelCtx();grow();setPresence();const msg={k:'t',t:v.slice(0,2000)};if(re)msg.re=re;if(!(await send(msg)))$('#msgIn').value=v;};
 $('#msgIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#sendBtn').click();}else if(e.key==='Escape')cancelCtx();else if(e.key==='ArrowUp'&&!$('#msgIn').value){const mine=Object.values(MSG).filter(m=>m.by===ME&&m.k==='t').sort((a,b)=>b.at-a.at)[0];if(mine){e.preventDefault();startEdit(mine);}}});
-const grow=()=>{const t=$('#msgIn');t.style.height='auto';t.style.height=Math.min(140,Math.max(46,t.scrollHeight))+'px';};$('#msgIn').addEventListener('input',()=>{grow();setPresence();});
+const grow=()=>{const t=$('#msgIn');t.style.height='auto';t.style.height=Math.min(140,Math.max(46,t.scrollHeight))+'px';};$('#msgIn').addEventListener('input',()=>{grow();setPresence();saveDraft();});
 $('#emojiPop').innerHTML=EMOJI.map(e=>`<button type="button">${e}</button>`).join('');
 const closePops=except=>['#gamePick','#emojiPop'].forEach(p=>{if(p!==except)$(p).classList.add('hide');});
 $('#emojiBtn').onclick=e=>{e.stopPropagation();closePops('#emojiPop');$('#emojiPop').classList.toggle('hide');};
@@ -1183,8 +1191,8 @@ function notifyNew(){const now={};for(const c of CHATS)now[c.id]=(c.data.last||{
 // ---------- live typing & presence ----------
 let lastPres='';
 function setPresence(){if(!room)return;const v=$('#msgIn').value,typing=!!v.trim()&&!!CUR&&VIEW==='chats'&&!editing;
- const p={uid:ME,view:VIEW,game:GV&&GAMES[GV]?GAMES[GV].type:null,chat:typing?CUR:null,draft:typing&&PREF.live&&isPlus(ME)?v.slice(-280):null};const k=JSON.stringify(p);if(k===lastPres)return;lastPres=k;room.presence(p).catch(()=>{});}
-function statusText(id){const pr=ONLINE.get(id);if(pr&&pr.game&&GT[pr.game])return'Playing '+GT[pr.game].n;const s=P(id).status;if(pr)return s||'Online';return'';}
+ const hide=(myP().priv||{}).status==='nobody';const p={uid:ME,view:hide?'':VIEW,game:!hide&&GV&&GAMES[GV]?GAMES[GV].type:null,chat:typing?CUR:null,draft:typing&&PREF.live&&isPlus(ME)?v.slice(-280):null};const k=JSON.stringify(p);if(k===lastPres)return;lastPres=k;room.presence(p).catch(()=>{});}
+function statusText(id){if(!canSeeStatus(id))return'';const pr=ONLINE.get(id);if(pr&&pr.game&&GT[pr.game])return'Playing '+GT[pr.game].n;const s=P(id).status;if(pr)return s||'Online';return'';}
 async function renderTyping(){const box=$('#typing');if(!room||!CUR){box.innerHTML='';return;}
  const ps=room.peers().filter(p=>!p.isMe&&p.presence&&p.presence.chat===CUR);const seen=new Set();let h='';
  for(const p of ps){const id=p.by||String(p.presence.uid||'');if(!id||seen.has(id)||id===ME)continue;seen.add(id);const d=typeof p.presence.draft==='string'&&isPlus(id)?p.presence.draft:'';
@@ -1198,7 +1206,7 @@ function onPeers(){ONLINE.clear();for(const p of room.peers())if(!p.isMe){const 
 async function showProfile(id){await resolveNames([id]);const p=P(id);
  const html=`<div style="text-align:center"><div class="pbn ${bnc(id)}"></div>${avatar(id,'xl')}<h3 style="margin-top:12px">${nameHTML(id,false)}</h3>${titleHTML(id)}<div class="note">${uname(id)?'@'+esc(uname(id))+' · ':''}${esc(statusText(id)||'Offline')}</div>${p.bio?`<p style="overflow-wrap:anywhere">${esc(p.bio)}</p>`:''}
   <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${cnt(id,'g')}</b><span>games</span></div><div><b>${cnt(id,'w')}</b><span>wins</span></div><div><b>${friendCount(id)}</b><span>friends</span></div></div>
-  <div class="row" style="justify-content:center;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">${id===ME?'<button type="button" class="btn pri" data-edit>Edit profile</button>':(mutual(id)?`<button type="button" class="btn pri" data-pdm>Message</button><button type="button" class="btn" data-giftto="${esc(id)}">🎁 Gift</button>`:friendBtns(id))}${id!==ME&&!isAdmin(id)?`<button type="button" class="btn ghost" data-block="${esc(id)}">${isBlocked(id)?'Unblock':'🚫 Block'}</button>`:''}<button type="button" class="btn ghost" data-x>Close</button></div></div>`;
+  <div class="row" style="justify-content:center;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">${id===ME?'<button type="button" class="btn pri" data-edit>Edit profile</button>':(mutual(id)?`<button type="button" class="btn pri" data-pdm>Message</button>${privOf(id).gifts==='off'?'':`<button type="button" class="btn" data-giftto="${esc(id)}">🎁 Gift</button>`}`:friendBtns(id))}${id!==ME&&!isAdmin(id)?`<button type="button" class="btn ghost" data-block="${esc(id)}">${isBlocked(id)?'Unblock':'🚫 Block'}</button>`:''}<button type="button" class="btn ghost" data-x>Close</button></div></div>`;
  const pr=modal(html,{noBtns:true});const bg=$$('.modalBg').pop();bg.addEventListener('click',e=>{if(e.target.closest('[data-pdm]')){bg.__done(null);dmWith(id);}if(e.target.closest('[data-edit]')){bg.__done(null);editProfile();}if(e.target.closest('[data-add],[data-unf]'))bg.__done(null);});await pr;}
 const friendCount=id=>Object.keys(PROF).filter(o=>o!==id&&(P(id).friends||{})[o]&&(P(o).friends||{})[id]).length;
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.av[data-prof]')){e.preventDefault();showProfile(e.target.dataset.prof);}});
@@ -1290,7 +1298,7 @@ $('#plans').addEventListener('click',async e=>{const b=e.target.closest('[data-p
  await withLock(async()=>{const now=coins();if(now<p.p)return;const add=pend;pend=0;const base=Math.max(Date.now(),+myP().plus||0);try{await db.doc('profiles/'+ME).update({coins:now-p.p,plus:base+p.d*864e5});toast('Welcome to Plus! ✨');confetti(120);}catch(err){pend=add;fail(err);}});});
 
 // ---------- me ----------
-function renderMe(){const p=myP();$('#meBn').className='pbn '+bnc(ME);$('#meAv').innerHTML=avatar(ME,'xl');$('#meName').innerHTML=nameHTML(ME,false)+titleHTML(ME);renderBlocked();renderGiftHist();$('#meUser').innerHTML=(p.user?'@'+esc(p.user):'No username yet · <a href="#" data-chuser>pick one</a>')+(p.status?' · '+esc(p.status):'');$('#meBio').textContent=p.bio||'';
+function renderMe(){const p=myP();$('#meBn').className='pbn '+bnc(ME);$('#meAv').innerHTML=avatar(ME,'xl');$('#meName').innerHTML=nameHTML(ME,false)+titleHTML(ME);renderBlocked();renderGiftHist();renderPriv();$('#meUser').innerHTML=(p.user?'@'+esc(p.user):'No username yet · <a href="#" data-chuser>pick one</a>')+(p.status?' · '+esc(p.status):'');$('#meBio').textContent=p.bio||'';
  $('#stGames').textContent=cnt(ME,'g');$('#stWins').textContent=cnt(ME,'w');$('#stFriends').textContent=friendIds().length;paintCoins();
  const plus=isPlus(ME);
  $('#skins').innerHTML=SKINS.map(k=>`<button type="button" data-skin="${k.id}" class="${k.id===PREF.skin?'on':''}" aria-label="${k.n} theme${k.plus?' (Plus)':''}" title="${k.n}" style="background:linear-gradient(135deg,${k.a} 50%,${k.b} 50%)">${k.plus&&!plus?'<span class="lock plusTag">+</span>':''}</button>`).join('');
@@ -1414,7 +1422,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-giftto]');
 // ---------- birthday (asked once, kept private on the server) ----------
 let bdayBusy=false,bdayGiftAsked=false;
 const todayMD=()=>{const d=new Date();return String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-const isBday=id=>!!P(id).bdmd&&P(id).bdmd===todayMD();
+const isBday=id=>!!P(id).bdmd&&P(id).bdmd===todayMD()&&(id===ME||privOf(id).bday!=='off');
 function bdayCheck(){setTimeout(bdayRun,2500);}
 async function bdayRun(){if(bdayBusy||!PROF[ME]||ME==='anon')return;if(!myP().user||document.querySelector('.modalBg')){setTimeout(bdayRun,3000);return;}if(SRV===null)await srv('hello');if(SRV!==true)return;const p=myP();
  if(p.ageg==='u13'&&!OWNER){bdayBlock();return;}
@@ -1471,6 +1479,18 @@ async function takeRQuiz(m){if(!m||!Array.isArray(m.qs))return;const qs=m.qs.sli
  if(!r)return;let right=0;qs.forEach((q,i)=>{if(+r['q'+i]===q.answer&&r['q'+i]!=null)right++;});
  const ok=await patchMsg(m,{sc:{[ME]:right}});if(!ok)return;misBump('q');if(right===qs.length)confetti(80);
  modal(`<div style="text-align:center"><div style="font-size:56px">${right===qs.length?'🏆':right>=qs.length/2?'💪':'🌱'}</div><h3>You got ${right}/${qs.length}</h3></div>${qs.map((q,i)=>{const pick=r['q'+i]!=null?+r['q'+i]:-1,good=pick===q.answer;return `<div class="rqQ"><b>${good?'✅':'❌'} ${esc(q.q)}</b>${good?'':`<p>Answer: <b>${esc(q.options[q.answer]||'')}</b></p>`}${q.why?`<p class="note">${esc(q.why)}</p>`:''}</div>`;}).join('')}`,{ok:'Nice',cancel:''});}
+
+// ---------- drafts, offline, privacy ----------
+let DRAFTS=LS.get('drafts',{}),draftT=0;
+function saveDraft(){if(!CUR||editing)return;clearTimeout(draftT);draftT=setTimeout(()=>{const v=$('#msgIn').value;if(v.trim())DRAFTS[CUR]=v.slice(0,2000);else delete DRAFTS[CUR];LS.set('drafts',DRAFTS);},300);}
+function loadDraft(cid){const t=$('#msgIn');if(!t||editing)return;t.value=DRAFTS[cid]||'';try{grow();}catch(e){}}
+function clearDraft(cid){delete DRAFTS[cid];LS.set('drafts',DRAFTS);}
+function netBar(){let b=$('#offBar');if(navigator.onLine){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='offBar';b.textContent='📡 You’re offline. Your messages will send when you’re back online.';document.body.appendChild(b);}}
+addEventListener('online',()=>{netBar();toast('Back online ✅');});addEventListener('offline',netBar);setTimeout(netBar,1500);
+if('serviceWorker' in navigator&&location.protocol==='https:')setTimeout(()=>navigator.serviceWorker.register('/firebase-messaging-sw.js').catch(()=>{}),4000);
+const PRIVS=[['status','Who can see when I’m online and what I’m playing',[['all','Everyone'],['friends','Friends only'],['nobody','Nobody']]],['gifts','Gifts',[['on','Friends can send me gifts'],['off','Turn gifts off']]],['bday','Show 🎂 on my birthday',[['on','Yes'],['off','No']]],['lb','Leaderboards',[['on','Show me on leaderboards'],['off','Hide me']]]];
+function renderPriv(){const el=$('#privBox');if(!el)return;const pv=myP().priv||{};el.innerHTML=PRIVS.map(([k,n,opts])=>`<label class="lb" for="pv-${k}">${n}</label><select class="field" id="pv-${k}" data-priv="${k}">${opts.map(([v,t])=>`<option value="${v}" ${(pv[k]||opts[0][0])===v?'selected':''}>${t}</option>`).join('')}</select>`).join('');}
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-priv]');if(!s)return;try{await db.doc('profiles/'+ME).update({priv:{[s.dataset.priv]:s.value}});toast('Privacy updated 🔒');lastPres='';setPresence();}catch(err){fail(err);}});
 
 // =============== GAMES ===============
 const GI={
@@ -2298,7 +2318,7 @@ const LBS=[
  {k:'streak',n:'🔥 Login streak',v:p=>+p.dstreak||0,fmt:v=>v+' days'}];
 let LB={k:'week',who:'all'};
 function renderLB(){const el=$('#lbBox');if(!el||!PROF[ME])return;const b=LBS.find(x=>x.k===LB.k)||LBS[0];
- let ids=Object.keys(PROF).filter(id=>!BANNED[id]&&(LB.who==='all'||id===ME||(typeof mutual==='function'&&mutual(id))));
+ let ids=Object.keys(PROF).filter(id=>!BANNED[id]&&(id===ME||((P(id).priv||{}).lb!=='off'))&&(LB.who==='all'||id===ME||(typeof mutual==='function'&&mutual(id))));
  const has=b.has||(p=>{const v=b.v(p);return v!=null&&v>0;});ids=ids.filter(id=>has(P(id)));
  ids.sort((a,c)=>b.low?b.v(P(a))-b.v(P(c)):b.v(P(c))-b.v(P(a)));const me=ids.indexOf(ME),top=ids.slice(0,20),f=b.fmt||(v=>v.toLocaleString());
  el.innerHTML=`<div class="lbHead"><select class="field" id="lbSel" aria-label="Leaderboard">${LBS.map(x=>`<option value="${x.k}" ${x.k===b.k?'selected':''}>${esc(x.n)}</option>`).join('')}</select><div class="lbWho">${[['all','Everyone'],['fr','Friends']].map(([k,n])=>`<button type="button" class="chip ${LB.who===k?'on':''}" data-lbwho="${k}">${n}</button>`).join('')}</div></div>
