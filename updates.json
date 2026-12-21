@@ -26,5 +26,17 @@
   {
     "id": "2026-12-21-notifications",
     "t": "🔔 NEW: Notifications! Get a pop-up on your laptop or phone for new messages and when it's your turn in a game, just like WhatsApp. Turn them on in Me → Notifications. On iPhone, add ApexSquad to your Home Screen first (Share → Add to Home Screen)."
+  },
+  {
+    "id": "2026-12-21-kart-v2",
+    "t": "🏎️ NEW: Kart 2.0! 4 tracks (Sunny Circuit, Desert Dunes, icy Frosty Peaks and Neon City), drifting with mini-turbo boosts, boost pads, item boxes with 🍌 bananas, 🔴 homing shells, 🍄 boosts and 🛡️ shields, CPU racers to fill the grid, a minimap and lap times. The host picks the track, laps and how many CPU racers."
+  },
+  {
+    "id": "2026-12-21-revise-years",
+    "t": "📚 Revise update: every year group now has its own subjects and topics, from Year 1 phonics to Year 13 A-level. Change your year in Revise to see them."
+  },
+  {
+    "id": "2026-12-21-mobile",
+    "t": "📱 ApexSquad looks better on phones: a floating rounded menu bar that hides while you chat or play, rounded chat bars and bottom-sheet pop-ups."
   }
 ]

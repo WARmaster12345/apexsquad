@@ -499,6 +499,60 @@ main{height:100dvh;overflow:hidden;position:relative}
 .annTx{flex:1;min-width:0}.annTx b{display:block;font-size:13px;color:var(--acc2);letter-spacing:.03em}
 .annTx span{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .annBar time{font-size:12px;color:var(--mute);flex:none}
+
+.kpad div:last-child{display:grid;grid-template-columns:repeat(2,auto);gap:10px}
+.kpad button{width:62px;height:62px}
+.kpad .kdr{font:800 12px var(--hd);letter-spacing:.5px;background:#3b82f655}
+.kpad .kit{background:#facc1544}
+@media(max-width:600px){.kpad button{width:56px;height:56px;font-size:22px}}
+
+/* ===== Phone polish: rounded, floating, thumb-friendly ===== */
+html{-webkit-tap-highlight-color:transparent}
+.btn:active,.ci:active,.gtile:active,.prow:active,.item:active,#rail a:active,.ib:active{transform:scale(.96)}
+@media (max-width:760px){
+ #app{grid-template-rows:minmax(0,1fr)}
+ main{height:100dvh}
+ #rail{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:6px 4px;border-radius:26px;background:color-mix(in srgb,var(--rail) 88%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 34px #000a,inset 0 0 0 1px #ffffff14;z-index:40;transition:transform .25s,opacity .25s}
+ #rail a{border-radius:20px;padding:7px 0 5px;font-size:10px;gap:2px}
+ #rail a svg{width:22px;height:22px}
+ #rail a.on{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+ #rail a .pip{top:1px}
+ #app:has(#v-chats.on.open) #rail,#app:has(#gv:not(.hide)) #rail{transform:translateY(140%);opacity:0;pointer-events:none}
+ .view.scroll,.scroll{padding-bottom:calc(96px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+ #chatList{padding:0 10px calc(96px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+ .ci{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:11px 12px}
+ .head,#side header{padding-top:calc(14px + env(safe-area-inset-top))}
+ #chatSearch,.field{border-radius:18px}
+ #chatSearch{border-radius:999px}
+ .btn{border-radius:999px}
+ .btn.sm{border-radius:999px}
+ .ib{border-radius:50%}
+ .card,.pcard,.perk,.plan,.item,.gcard{border-radius:24px}
+ .gtile{border-radius:28px}
+ .annBar{border-radius:24px!important;margin-left:10px!important;margin-right:10px!important}
+ /* chat: floating rounded header and message box */
+ #convHead{margin:calc(8px + env(safe-area-inset-top)) 8px 0;border:1px solid var(--line);border-radius:24px;min-height:62px;padding:8px 10px;box-shadow:0 8px 24px #0005;position:relative;z-index:3}
+ #msgs{padding-bottom:12px}
+ #composeBar{margin:0 8px calc(8px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:28px;box-shadow:0 -4px 24px #0004}
+ #compose{padding:8px 8px 8px 10px}
+ #ctx{border-radius:22px 22px 0 0}
+ #msgIn{border-radius:22px}
+ .bub{border-radius:22px}
+ .pop{border-radius:26px;left:0!important;right:0;margin:0 auto;width:calc(100% - 4px)!important}
+ /* games: floating rounded header, full screen */
+ #gvHead{margin:calc(8px + env(safe-area-inset-top)) 8px 8px;border:1px solid var(--line);border-radius:24px;box-shadow:0 8px 24px #0005}
+ #gvBody{border-radius:24px 24px 0 0}
+ /* pop-ups become rounded bottom sheets */
+ .modalBg{place-items:end center;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+ .modal{border-radius:30px;max-height:86dvh;animation:sheet .28s cubic-bezier(.2,.9,.3,1.1);position:relative;padding-top:28px}
+ .modal::before{content:'';position:absolute;top:10px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:5px;background:var(--line)}
+ #toasts{top:calc(10px + env(safe-area-inset-top))}
+ .toast{border-radius:22px}
+ .tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.tabs::-webkit-scrollbar{display:none}
+ .tabs button{border-radius:999px;white-space:nowrap;flex-shrink:0}
+ .view>.wrap:last-child,.view .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+}
+@keyframes sheet{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -816,7 +870,7 @@ function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){l
  const t=setTimeout(()=>{if(!Object.keys(BUCKETS).length&&CUR===id)$('#msgs').innerHTML="<div class=\"empty\"><p>Messages can't be reached right now. They'll appear when the connection comes back.</p></div>";},10000);
  unsubMsgs=db.collection('chats/'+id+'/days').orderBy('day','desc').limit(7).onSnapshot(s=>{clearTimeout(t);if(CUR!==id)return;BUCKETS={};for(const d of s.docs)BUCKETS[d.id]=d.data();renderMsgs();if(VIEW==='chats')markRead(id);},()=>{clearTimeout(t);$('#msgs').innerHTML="<div class=\"empty\"><p>Couldn't load this chat.</p></div>";});
  if(nav&&innerWidth>760)setTimeout(()=>$('#msgIn').focus(),60);}
-function paintHead(){const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=c.data.ann&&!OWNER;$('#compose').classList.toggle('hide',annRO);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
+function paintHead(){const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=!!(c.data.ann&&!OWNER);$('#compose').classList.toggle('hide',annRO);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
  const mem=c.data.members||[];$('#convSub').textContent=c.data.dm?(ONLINE.has(other(c))?(statusText(other(c))||'Online'):(uname(other(c))?'@'+uname(other(c)):'Direct message')):(mem.length+' members'+(mem.filter(m=>ONLINE.has(m)).length?' · '+mem.filter(m=>ONLINE.has(m)).length+' online':''));
  $('#addPeople').classList.toggle('hide',!!c.data.dm||!!c.data.ann||!!c.data.self);if(c.data.self)$('#convSub').textContent='Only you can see this: jot down anything';if(c.data.ann)$('#convSub').textContent=OWNER?'Your announcement channel · everyone sees it, only you can post':'Announcements from the admin · only the admin can post';$('#chatMenu').classList.remove('hide');}
 function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
@@ -1128,7 +1182,7 @@ GT.c4={n:'Connect 4',d:'Drop discs and line up four in a row before your friend 
  mount(G,el){el.innerHTML='<div class="gpad"><div class="c4st"></div><div class="c4"></div></div>';el.querySelector('.c4').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(b)GT.c4.move(GAMES[GV],+b.dataset.col);});},
  update(G,el){const st=G.st,pl=plOf(G),my=st.t===ME&&isPl(G);const w=st.last>=0?GT.c4.line(st.b,st.last):null;
   el.querySelector('.c4st').innerHTML=statusLine(my?'Your turn: pick a column':nm1(st.t)+"'s turn",my)+`<p class="note" style="text-align:center;margin-top:-6px"><span style="color:#ff2a55">●</span> ${esc(nm1(pl[0]))} vs <span style="color:#ffc53d">●</span> ${esc(nm1(pl[1]))}</p>`;
-  const bd=el.querySelector('.c4');bd.classList.toggle('can',my);bd.innerHTML=[...st.b].map((v,i)=>`<button type="button" data-col="${i%7}" class="${v==='r'?'r':v==='y'?'y':''} ${i===st.last?'lastm':''} ${w&&w.includes(i)?'w':''}" aria-label="Column ${i%7+1}"></button>`).join('');},
+  const bd=el.querySelector('.c4');bd.classList.toggle('can',!!my);bd.innerHTML=[...st.b].map((v,i)=>`<button type="button" data-col="${i%7}" class="${v==='r'?'r':v==='y'?'y':''} ${i===st.last?'lastm':''} ${w&&w.includes(i)?'w':''}" aria-label="Column ${i%7+1}"></button>`).join('');},
  move(G,c){const st=G.st;if(G.status!=='playing'||st.t!==ME)return;const pl=plOf(G);let r=5;while(r>=0&&st.b[r*7+c]!=='.')r--;if(r<0)return;const i=r*7+c,p=pl[0]===ME?'r':'y';const b=st.b.slice(0,i)+p+st.b.slice(i+1);const oth=pl.find(x=>x!==ME);
   const nst={b,t:oth,last:i,mv:st.mv+1};if(GT.c4.line(b,i))gfinish(G,[ME],nm1(ME)+' won Connect 4 against '+nm1(oth),{st:nst});else if(nst.mv>=42)gfinish(G,[],'Connect 4 ended in a draw',{st:nst});else gwrite(G.id,{st:nst});}};
 
@@ -1398,46 +1452,242 @@ function bindPad(el){el.querySelectorAll('[data-k]').forEach(b=>{const k=b.datas
 function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}return d;}
 
 // =============== KART ===============
-const KT=(()=>{const C=[[400,1150],[300,700],[500,300],[1000,220],[1300,450],[1700,300],[2100,450],[2150,900],[1800,1150],[1400,1000],[1100,1250],[700,1350]];const pts=[];const n=C.length;
- for(let i=0;i<n;i++){const p0=C[(i-1+n)%n],p1=C[i],p2=C[(i+1)%n],p3=C[(i+2)%n];for(let t=0;t<1;t+=1/40){const t2=t*t,t3=t2*t;pts.push([.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);}}
- return {pts,W:150,N:pts.length};})();
-function ktNear(x,y,hint){let best=1e9,bi=0;const N=KT.N;const rng=hint==null?[0,N]:[hint-25,hint+25];for(let k=rng[0];k<rng[1];k++){const i=(k%N+N)%N;const p=KT.pts[i];const d=(p[0]-x)**2+(p[1]-y)**2;if(d<best){best=d;bi=i;}}return [bi,Math.sqrt(best)];}
-GT.kart={n:'Kart',d:'Live 3-lap race around the track against your friends. Stay off the grass!',pp:'1–8 players',min:1,max:8,c:'#22c55e',c2:'#166534',live:1,
- init:pl=>({start:Date.now()+7000,laps:3,fin:{}}),turn:()=>null,
- mount(G,el){el.innerHTML=`<div class="cv"><canvas></canvas><div class="hud"><span class="hl"></span><span class="hr"></span></div><div class="big3"></div>${isPl(G)?padHTML('kart'):''}</div>`;bindPad(el);liveJoin(G);
-  const pl=plOf(G),idx=Math.max(0,pl.indexOf(ME)),p0=KT.pts[0],p1=KT.pts[3];const ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);const back=-60-Math.floor(idx/2)*55,side=(idx%2?1:-1)*35;
-  live.me={x:p0[0]+Math.cos(ang)*back-Math.sin(ang)*side,y:p0[1]+Math.sin(ang)*back+Math.cos(ang)*side,a:ang,v:0,lap:0,ti:KT.N-8,half:false,done:false};
+const KTRACKS=[
+ {n:'Sunny Circuit',W:150,grip:1,C:[[400,1150],[300,700],[500,300],[1000,220],[1300,450],[1700,300],[2100,450],[2150,900],[1800,1150],[1400,1000],[1100,1250],[700,1350]],
+  th:{bg:'#3f9b4b',bg2:'#47a654',road:'#3b3f47',k1:'#ef4444',k2:'#f3f4f6',line:'#ffffff55',deco:'tree'},pads:[.3,.62],boxes:[.15,.47,.8]},
+ {n:'Desert Dunes',W:160,grip:.85,C:[[300,800],[350,350],[800,200],[1150,450],[1400,250],[1900,200],[2250,500],[2000,800],[2300,1150],[1900,1400],[1300,1250],[900,1450],[450,1300]],
+  th:{bg:'#d9b26f',bg2:'#d2a962',road:'#6e5136',k1:'#f97316',k2:'#fde68a',line:'#ffffff44',deco:'cactus'},pads:[.22,.55,.83],boxes:[.1,.4,.7]},
+ {n:'Frosty Peaks',W:165,grip:.42,C:[[400,400],[1000,300],[1500,500],[2000,300],[2300,700],[1900,1000],[1500,850],[1200,1100],[1500,1400],[900,1450],[500,1200],[700,800]],
+  th:{bg:'#e6eff7',bg2:'#dce8f2',road:'#5f7389',k1:'#3b82f6',k2:'#ffffff',line:'#ffffff66',deco:'pine'},pads:[.12,.5],boxes:[.25,.6,.9]},
+ {n:'Neon City',W:145,grip:1,C:[[300,300],[1200,250],[1300,600],[1700,650],[1800,250],[2300,300],[2300,1300],[1700,1350],[1600,950],[1100,950],[1000,1350],[300,1300]],
+  th:{bg:'#070b18',bg2:'#0b1124',road:'#1a2033',k1:'#ec4899',k2:'#22d3ee',line:'#22d3ee77',deco:'tower',night:1},pads:[.08,.38,.68],boxes:[.2,.52,.85]}];
+const KBOT=['Turbo','Blaze','Nova','Ziggy','Rocket','Pixel','Comet'],KBC=['#f59e0b','#a855f7','#06b6d4','#84cc16','#f43f5e','#eab308','#14b8a6'];
+const KITEM={boost:'🍄',boost3:'🍄🍄🍄',banana:'🍌',shell:'🔴',shield:'🛡️'};
+function ktPrep(i){const T=KTRACKS[i]||KTRACKS[0];if(T.pts)return T;const C=T.C,n=C.length,pts=[];
+ for(let i=0;i<n;i++){const p0=C[(i-1+n)%n],p1=C[i],p2=C[(i+1)%n],p3=C[(i+2)%n];for(let t=0;t<1;t+=1/40){const t2=t*t,t3=t2*t;const f=k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);pts.push([f(0),f(1)]);}}
+ const N=pts.length,tg=pts.map((p,i)=>{const q=pts[(i+1)%N],r=pts[(i-1+N)%N];const a=Math.atan2(q[1]-r[1],q[0]-r[0]);return [Math.cos(a),Math.sin(a),a];});
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+ let s=7+i*13;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const deco=[];
+ for(let k=0;k<900&&deco.length<110;k++){const x=x0-450+rnd()*(x1-x0+900),y=y0-450+rnd()*(y1-y0+900);let d=1e9;for(const p of pts)d=Math.min(d,(p[0]-x)**2+(p[1]-y)**2);if(Math.sqrt(d)>T.W/2+75)deco.push([x,y,.7+rnd()*.7,rnd()]);}
+ const box=[];T.boxes.forEach((f,j)=>{const i=Math.floor(f*N),p=pts[i],t=tg[i];[-.3,0,.3].forEach((o,q)=>box.push({id:j*3+q,x:p[0]-t[1]*o*T.W,y:p[1]+t[0]*o*T.W}));});
+ Object.assign(T,{pts,tg,N,deco,box,bb:[x0,y0,x1,y1],padI:T.pads.map(f=>Math.floor(f*N))});
+ const path=new Path2D();pts.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));path.closePath();T.path=path;return T;}
+function ktNear(T,x,y,hint){let best=1e9,bi=0;const N=T.N;const rng=hint==null?[0,N]:[hint-25,hint+25];for(let k=rng[0];k<rng[1];k++){const i=(k%N+N)%N;const p=T.pts[i];const d=(p[0]-x)**2+(p[1]-y)**2;if(d<best){best=d;bi=i;}}return [bi,Math.sqrt(best)];}
+const ktWrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function ktSnd(f1,f2,dur,type,vol){if(!PREF.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+function ktEngine(on,speed){const K=live.k;if(!K)return;try{if(!on||!PREF.sound){if(K.eng){K.eng.g.gain.value=0;K.eng.o.stop();K.eng=null;}return;}
+ if(!K.eng){actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),f=actx.createBiquadFilter(),g=actx.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=700;g.gain.value=0;o.connect(f);f.connect(g);g.connect(actx.destination);o.start();K.eng={o,g};}
+ K.eng.o.frequency.value=55+Math.abs(speed)*.22;K.eng.g.gain.value=.018+Math.min(.02,Math.abs(speed)/30000);}catch(e){}}
+function ktNewKart(id,T,slot){const p0=T.pts[0],t=T.tg[0];const back=-70-Math.floor(slot/2)*60,side=(slot%2?1:-1)*T.W*.24;const x=p0[0]+t[0]*back-t[1]*side,y=p0[1]+t[1]*back+t[0]*side;
+ return {id,x,y,a:t[2],vx:0,vy:0,lap:-1,half:true,ti:ktNear(T,x,y)[0],done:false,drift:0,dc:0,boost:0,spin:0,shield:0,item:null,itemN:0,steer:0,lapT0:0,best:0,off:false,cap:1};}
+function ktProg(T,k){return k?(k.lap*T.N+k.ti):-1e9;}
+// One physics step for any kart (you, or a CPU racer on the host)
+function ktPhys(k,inp,dt,T,started,now){const fx=Math.cos(k.a),fy=Math.sin(k.a);let fwd=k.vx*fx+k.vy*fy,lat=-k.vx*fy+k.vy*fx;
+ const [ti,dist]=ktNear(T,k.x,k.y,k.ti);k.off=dist>T.W/2+8;let turn=0;k.steer+=((inp.steer||0)-k.steer)*Math.min(1,dt*12);
+ if(k.spin>0){k.spin-=dt;turn=13;fwd*=Math.pow(.12,dt);lat*=Math.pow(.12,dt);k.drift=0;}
+ else if(started&&!k.done){if(k.boost>0)k.boost-=dt;const bo=k.boost>0;const max=(bo?820:560)*(k.off&&!bo?.4:1)*k.cap;
+  if(inp.up)fwd+=(bo?950:540)*dt;if(inp.down)fwd-=(fwd>0?950:380)*dt;if(bo)fwd+=650*dt;
+  fwd-=fwd*(k.off?1.6:.42)*dt;if(fwd>max)fwd-=(fwd-max)*Math.min(1,(k.off?4:2.5)*dt);fwd=Math.max(-170,fwd);
+  const sp=Math.min(1,Math.abs(fwd)/150)*(fwd<0?-1:1);const st=k.steer;
+  if(inp.drift&&!k.drift&&Math.abs(st)>.3&&fwd>260&&!k.off){k.drift=Math.sign(st);k.dc=0;ktSnd(300,180,.08,'triangle',.03);}
+  if(k.drift){if(!inp.drift||fwd<170||k.off){const lvl=k.dc>1.35?2:k.dc>.7?1:0;if(lvl){k.boost=Math.max(k.boost,lvl===2?1:.5);k.fl=lvl;if(k.me)ktSnd(200,900,.35,'sawtooth',.05);}k.drift=0;k.dc=0;}
+   else{turn=k.drift*(1.55+1.05*st*k.drift)*sp;k.dc+=dt*(st*k.drift>0?1.3:.8);}}
+  if(!k.drift)turn=st*2.75*sp;}
+ else{fwd*=Math.pow(.25,dt);}
+ const g=(k.drift?2.2:9)*T.grip*(k.off?.85:1);lat*=Math.exp(-g*dt);
+ k.vx=fx*fwd-fy*lat;k.vy=fy*fwd+fx*lat;k.a+=turn*dt;k.x+=k.vx*dt;k.y+=k.vy*dt;
+ // invisible fence keeps you from cutting across the infield
+ const p=T.pts[ti],lim=T.W/2+230;if(dist>lim){const dx=k.x-p[0],dy=k.y-p[1];k.x=p[0]+dx/dist*lim;k.y=p[1]+dy/dist*lim;k.vx*=.5;k.vy*=.5;}
+ // boost pads
+ if(!k.off)for(const pi of T.padI){let di=ti-pi;if(di>T.N/2)di-=T.N;if(di<-T.N/2)di+=T.N;if(di>=0&&di<5){const t=T.tg[pi],q=T.pts[pi];const o=(k.x-q[0])*-t[1]+(k.y-q[1])*t[0];if(Math.abs(o)<T.W*.26){if(k.boost<.8&&k.me)ktSnd(250,1100,.3,'sawtooth',.04);k.boost=Math.max(k.boost,1);}}}
+ // laps
+ if(k.ti>T.N*.4&&k.ti<T.N*.6)k.half=true;
+ if(k.ti>T.N*.85&&ti<T.N*.15&&k.half&&started){k.lap++;k.half=false;if(k.lap>=1){const lt=now-k.lapT0;k.best=k.best?Math.min(k.best,lt):lt;k.last=lt;}k.lapT0=now;k.lapEv=now;}
+ if(k.ti<T.N*.15&&ti>T.N*.85&&!k.half){k.lap--;k.half=true;}
+ k.ti=ti;return Math.hypot(k.vx,k.vy);}
+function ktUseItem(k,K,T,now){const it=k.item;if(!it)return;const fx=Math.cos(k.a),fy=Math.sin(k.a);
+ if(it==='boost'||it==='boost3'){k.boost=Math.max(k.boost,1.15);if(k.me)ktSnd(220,1200,.4,'sawtooth',.06);if(it==='boost3'&&--k.itemN>0)return;}
+ else if(it==='banana'){K.objs.push({id:K.pre+(K.seq++),t:'b',x:k.x-fx*40,y:k.y-fy*40,a:0,own:k.id,born:now,life:45});if(k.me)ktSnd(500,300,.12,'triangle',.05);}
+ else if(it==='shell'){K.objs.push({id:K.pre+(K.seq++),t:'s',x:k.x+fx*42,y:k.y+fy*42,a:k.a,v:Math.max(900,Math.hypot(k.vx,k.vy)+380),own:k.id,born:now,life:5.5,ti:k.ti,tgt:null});if(k.me)ktSnd(900,400,.2,'square',.05);}
+ else if(it==='shield'){k.shield=7;if(k.me)ktSnd(600,1200,.25,'sine',.06);}
+ k.item=null;k.itemN=0;}
+function ktGiveItem(k,rank,total){const r=Math.random(),back=total>1?rank/(total-1):0;let it;
+ if(back>.6)it=r<.35?'boost3':r<.65?'shell':r<.85?'boost':'shield';else if(back>.25)it=r<.3?'shell':r<.55?'boost':r<.75?'banana':r<.9?'shield':'boost3';else it=r<.5?'banana':r<.75?'boost':r<.9?'shield':'shell';
+ k.item=it;k.itemN=it==='boost3'?3:1;}
+GT.kart={n:'Kart',d:'Drift, boost and throw bananas in a live race against friends and CPU racers. 4 tracks!',pp:'1–8 players',min:1,max:8,c:'#22c55e',c2:'#166534',live:1,
+ init(pl,G){const o=(G&&G.opt)||{};const nb=Math.max(0,Math.min(8-pl.length,o.bots!=null?o.bots:3));return {start:Date.now()+8000,laps:o.laps||3,tr:o.track>=0?o.track:Math.floor(Math.random()*KTRACKS.length),bots:nb,fin:{}};},turn:()=>null,
+ lobbyExtra(G,host){const o=G.opt||{};const tr=o.track>=0?o.track:-1,lp=o.laps||3,nb=o.bots!=null?o.bots:3;
+  return host?`<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0"><label class="lb" style="margin:0">Track <select class="field" data-gopt="track" style="margin-top:4px"><option value="-1" ${tr<0?'selected':''}>Random</option>${KTRACKS.map((t,i)=>`<option value="${i}" ${tr===i?'selected':''}>${t.n}</option>`).join('')}</select></label><label class="lb" style="margin:0">Laps <select class="field" data-gopt="laps" style="margin-top:4px">${[1,2,3,5].map(n=>`<option value="${n}" ${lp===n?'selected':''}>${n}</option>`).join('')}</select></label><label class="lb" style="margin:0">CPU racers <select class="field" data-gopt="bots" style="margin-top:4px">${[0,1,2,3,4,5,6,7].map(n=>`<option value="${n}" ${nb===n?'selected':''}>${n}</option>`).join('')}</select></label></div>`
+   :`<p class="note">Track: <b>${tr<0?'Random':KTRACKS[tr].n}</b> · ${lp} lap${lp>1?'s':''} · ${nb} CPU racer${nb===1?'':'s'}</p>`;},
+ mount(G,el){const st=G.st,T=ktPrep(st.tr||0),touch=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+  const pad=isPl(G)?`<div class="pad kpad"><div><button data-k="arrowleft" aria-label="Steer left">◀</button><button data-k="arrowright" aria-label="Steer right">▶</button></div><div><button data-k="x" aria-label="Use item" class="kit">🎁</button><button data-k=" " aria-label="Drift" class="kdr">DRIFT</button><button data-k="arrowdown" aria-label="Brake">⏹</button>${touch?'':'<button data-k="arrowup" aria-label="Accelerate">▲</button>'}</div></div>`:'';
+  el.innerHTML=`<div class="cv"><canvas></canvas><div class="hud"><span class="hl"></span><span class="hr"></span></div><div class="big3"></div>${pad}</div>`;bindPad(el);liveJoin(G);
+  const pl=plOf(G),bots=Array.from({length:st.bots||0},(_,i)=>'cpu'+i),slots=[...pl,...bots];
+  live.k={T,touch,objs:[],skid:[],parts:[],boxT:{},hitSeen:new Set(),hits:[],seq:0,pre:String(ME).slice(-4)+'-',cam:null,bots:[],rb:{},flash:null,wrong:0,lastKey:{},beep:-1};
+  if(isPl(G)){live.me=ktNewKart(ME,T,slots.indexOf(ME));live.me.me=true;live.me.lapT0=st.start;}else live.me=null;
+  if(G.host===ME)live.k.bots=bots.map((id,i)=>Object.assign(ktNewKart(id,T,slots.indexOf(id)),{lapT0:st.start,skill:.86+((i*37)%11)/100,lane:((i*53)%7-3)/3*T.W*.22,useT:0}));
   const cv=el.querySelector('canvas');let last=performance.now();
-  const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const G=GAMES[live.gid];if(!G||G.status!=='playing'){return;}GT.kart.step(G,dt);GT.kart.draw(G,cv,el);live.raf=requestAnimationFrame(loop);};live.raf=requestAnimationFrame(loop);},
- stop(){liveStop();},
- step(G,dt){const st=G.st,m=live.me,K=live.keys;if(!isPl(G)||!m)return;const started=Date.now()>=st.start;
-  const [ti,dist]=ktNear(m.x,m.y,m.ti);const off=dist>KT.W/2;
-  if(started&&!m.done){const acc=K['arrowup']||K['w']?520:0,brk=K['arrowdown']||K['s']?700:0;m.v+=(acc-brk)*dt;const max=off?210:560;m.v-=m.v*(off?2.2:.55)*dt;m.v=Math.max(-120,Math.min(max,m.v));
-   const steer=(K['arrowleft']||K['a']?-1:0)+(K['arrowright']||K['d']?1:0);m.a+=steer*2.7*dt*Math.min(1,Math.abs(m.v)/160)*(m.v<0?-1:1);}
-  else m.v*=Math.pow(.2,dt);
-  m.x+=Math.cos(m.a)*m.v*dt;m.y+=Math.sin(m.a)*m.v*dt;
-  if(m.ti>KT.N*.4&&m.ti<KT.N*.6)m.half=true;if(m.ti>KT.N*.85&&ti<KT.N*.15&&m.half&&started){m.lap++;m.half=false;if(m.lap>=st.laps&&!m.done){m.done=true;const ms=Date.now()-st.start;gwrite(G.id,{st:{fin:{[ME]:ms}}});toast('Finished in '+(ms/1000).toFixed(1)+'s!');}}
-  if(m.ti<KT.N*.15&&ti>KT.N*.85&&started&&m.lap>0&&!m.half){m.lap--;m.half=true;}
-  m.ti=ti;
-  if(live.room)live.room.presence({uid:ME,x:Math.round(m.x),y:Math.round(m.y),a:+m.a.toFixed(2),lap:m.lap,ti}).catch(()=>{});
-  if(G.host===ME){const pl=plOf(G),fin=st.fin||{};if(pl.every(p=>fin[p])||Date.now()-st.start>240000){const order=pl.filter(p=>fin[p]).sort((a,b)=>fin[a]-fin[b]);gfinish(G,order.slice(0,1),order.length?'Kart: '+order.map((p,i)=>(i+1)+'. '+nm1(p)+' '+(fin[p]/1000).toFixed(1)+'s').join(', '):'Nobody finished the Kart race');}}},
- draw(G,cv,el){const st=G.st,d=fitCanvas(cv),c=cv.getContext('2d'),W=cv.width,H=cv.height;const m=live.me;const pl=plOf(G);
-  for(const id in live.peers){const p=live.peers[id];p.rx+=(p.x-p.rx)*.35;p.ry+=(p.y-p.ry)*.35;let da=(p.a||0)-p.ra;da=Math.atan2(Math.sin(da),Math.cos(da));p.ra+=da*.35;}
-  const fx=isPl(G)&&m?m.x:(Object.values(live.peers)[0]||{rx:1200}).rx,fy=isPl(G)&&m?m.y:(Object.values(live.peers)[0]||{ry:800}).ry;
-  const sc=Math.min(W,H)/900;c.setTransform(1,0,0,1,0,0);c.fillStyle='#3f9b4b';c.fillRect(0,0,W,H);c.setTransform(sc,0,0,sc,W/2-fx*sc,H/2-fy*sc);
-  c.fillStyle='#4aab57';for(let ix=-3;ix<24;ix++)for(let iy=-3;iy<16;iy++)if((ix+iy)%2===0)c.fillRect(ix*120,iy*120,120,120);
-  const path=new Path2D();KT.pts.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));path.closePath();
-  c.lineJoin='round';c.strokeStyle='#e5e7eb';c.lineWidth=KT.W+24;c.stroke(path);c.setLineDash([22,22]);c.strokeStyle='#ef4444';c.lineWidth=KT.W+24;c.stroke(path);c.setLineDash([]);c.strokeStyle='#3b3f47';c.lineWidth=KT.W;c.stroke(path);
-  c.setLineDash([30,30]);c.strokeStyle='#ffffff55';c.lineWidth=4;c.stroke(path);c.setLineDash([]);
-  const p0=KT.pts[0],p1=KT.pts[2],an=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]);c.save();c.translate(p0[0],p0[1]);c.rotate(an);for(let i=-6;i<6;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#fff':'#111';c.fillRect(j*12-12,i*12.5,12,12.5);}c.restore();
-  const car=(x,y,a,col,label,me)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#0006';c.fillRect(-20,-11,44,26);c.fillStyle=col;c.beginPath();c.roundRect(-22,-13,44,26,8);c.fill();c.fillStyle='#ffffffcc';c.fillRect(2,-8,10,16);c.fillStyle='#111';c.fillRect(-18,-16,10,5);c.fillRect(-18,11,10,5);c.fillRect(10,-16,10,5);c.fillRect(10,11,10,5);if(me){c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(-22,-13,44,26);}c.restore();
-   c.font='bold 20px Nunito,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='#000a';c.lineWidth=4;c.strokeText(label,x,y-26);c.fillText(label,x,y-26);};
-  for(const id in live.peers){const p=live.peers[id];car(p.rx,p.ry,p.ra,colOf(id),nm1(id),false);}
-  if(isPl(G)&&m)car(m.x,m.y,m.a,colOf(ME),'You',true);
-  const left=st.start-Date.now();el.querySelector('.big3').textContent=left>0?(left>3000?'Ready':Math.ceil(left/1000)):left>-800?'GO!':'';
-  if(isPl(G)&&m){el.querySelector('.hl').textContent=m.done?'Finished!':'Lap '+Math.min(st.laps,m.lap+1)+'/'+st.laps;
-   const prog=id=>{if(id===ME)return m.lap*KT.N+m.ti;const p=live.peers[id];return p?(p.lap||0)*KT.N+(p.ti||0):-1;};const fin=st.fin||{};const order=pl.slice().sort((a,b)=>(fin[a]&&fin[b])?fin[a]-fin[b]:fin[a]?-1:fin[b]?1:prog(b)-prog(a));el.querySelector('.hr').textContent='Position '+(order.indexOf(ME)+1)+'/'+pl.length;}
-  else{el.querySelector('.hl').textContent='Watching';el.querySelector('.hr').textContent='';}},
+  const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const G=GAMES[live.gid];if(!G||G.status!=='playing'||!live.k){ktEngine(false);return;}GT.kart.step(G,dt);GT.kart.draw(G,cv,el);live.raf=requestAnimationFrame(loop);};live.raf=requestAnimationFrame(loop);},
+ stop(){ktEngine(false);liveStop();live.k=null;},
+ // everyone the local client can see, with progress for positions
+ karts(G){const K=live.k,T=K.T,out=[];if(live.me)out.push({id:ME,k:live.me,x:live.me.x,y:live.me.y,a:live.me.a,prog:ktProg(T,live.me),mine:1});
+  for(const id in live.peers){const p=live.peers[id];out.push({id,x:p.rx,y:p.ry,a:p.ra,prog:(p.lap!=null?p.lap:-1)*T.N+(p.ti||0),p});}
+  if(G.host===ME)for(const b of K.bots)out.push({id:b.id,k:b,x:b.x,y:b.y,a:b.a,prog:ktProg(T,b),mine:1,bot:1});
+  else{const hp=live.peers[G.host];if(hp&&hp.b)hp.b.forEach((b,i)=>{const id='cpu'+i,r=K.rb[id]||(K.rb[id]={rx:b[0],ry:b[1],ra:b[2]});r.x=b[0];r.y=b[1];r.a=b[2];out.push({id,x:r.rx,y:r.ry,a:r.ra,prog:b[3]*T.N+b[4],bot:1,fl:b[5]});});}
+  return out;},
+ step(G,dt){const st=G.st,K=live.k,T=K.T,keys=live.keys,now=Date.now(),started=now>=st.start;const m=live.me;
+  const left=st.start-now;const sec=Math.ceil(left/1000);if(left>0&&sec<=3&&sec!==K.beep){K.beep=sec;ktSnd(440,440,.15,'square',.05);}if(left<=0&&K.beep!==0){K.beep=0;ktSnd(880,880,.35,'square',.06);}
+  const edge=k=>{const v=!!keys[k],was=K.lastKey[k];K.lastKey[k]=v;return v&&!was;};
+  let all=GT.kart.karts(G);const fin=st.fin||{};
+  const rankOf=id=>{const s=all.slice().sort((a,b)=>(fin[a.id]&&fin[b.id])?fin[a.id]-fin[b.id]:fin[a.id]?-1:fin[b.id]?1:b.prog-a.prog);return s.findIndex(x=>x.id===id);};
+  let spd=0;
+  if(m){const inp={up:K.touch?!(keys['arrowdown']||keys['s']):(keys['arrowup']||keys['w']),down:keys['arrowdown']||keys['s'],steer:(keys['arrowleft']||keys['a']?-1:0)+(keys['arrowright']||keys['d']?1:0),drift:keys[' ']||keys['shift']};
+   if(live.joy)inp.steer=Math.max(-1,Math.min(1,live.joy[0]*1.4));
+   const wasDone=m.done;spd=ktPhys(m,inp,dt,T,started,now);
+   if((edge('x')||edge('e'))&&started&&!m.done&&m.spin<=0)ktUseItem(m,K,T,now/1000);
+   if(m.lap>=st.laps&&!m.done){m.done=true;const ms=now-st.start;gwrite(G.id,{st:{fin:{[ME]:ms}}});toast('🏁 Finished in '+(ms/1000).toFixed(1)+'s!');ktSnd(523,1046,.5,'square',.06);}
+   if(m.lapEv&&now-m.lapEv<50&&m.lap>=1&&m.lap<st.laps){K.flash={t:now,txt:m.lap===st.laps-1?'FINAL LAP!':'Lap '+(m.lap+1)};ktSnd(660,990,.25,'square',.05);}
+   const tg=T.tg[m.ti];if(started&&!m.done&&spd>120&&(Math.cos(m.a)*tg[0]+Math.sin(m.a)*tg[1])<-.4)K.wrong+=dt;else K.wrong=0;}
+  if(m&&m.shield>0)m.shield-=dt;
+  // CPU racers (simulated by the host, everyone else sees them through the host's updates)
+  if(G.host===ME){const hum=all.filter(x=>!x.bot).map(x=>x.prog),lead=hum.length?Math.max(...hum):0;
+   for(const b of K.bots){if(b.shield>0)b.shield-=dt;const sp=Math.hypot(b.vx,b.vy),look=Math.floor(9+sp/45),ti=(b.ti+look)%T.N,p=T.pts[ti],tg=T.tg[ti];
+    const lane=b.lane+Math.sin(now/2300+b.skill*40)*T.W*.12;const tx=p[0]-tg[1]*lane,ty=p[1]+tg[0]*lane;const da=ktWrap(Math.atan2(ty-b.y,tx-b.x)-b.a);
+    const ta=T.tg[(b.ti+28)%T.N][2],curv=Math.abs(ktWrap(ta-T.tg[b.ti][2]));const tgt=560*b.skill*(1-Math.min(.42,curv*.42));
+    const gap=ktProg(T,b)-lead;b.cap=hum.length?(gap<-T.N*.25?1.1:gap>T.N*.3?.9:1):1;
+    ktPhys(b,{up:sp<tgt,down:sp>tgt+90,steer:Math.max(-1,Math.min(1,da*2.6))},dt,T,started,now);
+    if(b.item){b.useT-=dt;if(b.useT<=0)ktUseItem(b,K,T,now/1000);}
+    if(b.lap>=st.laps&&!b.done){b.done=true;gwrite(G.id,{st:{fin:{[b.id]:now-st.start}}});}}}
+  // item boxes
+  const mineK=all.filter(x=>x.mine);
+  for(const bx of T.box){if((K.boxT[bx.id]||0)>now)continue;for(const x of mineK){if((x.k.x-bx.x)**2+(x.k.y-bx.y)**2<34*34){K.boxT[bx.id]=now+3000;if(!x.k.item&&!x.k.done){ktGiveItem(x.k,rankOf(x.id),all.length);if(x.k.me)ktSnd(700,1400,.18,'triangle',.06);else x.k.useT=1+Math.random()*3;}break;}}}
+  // my objects (bananas, shells)
+  const nowS=now/1000;all=GT.kart.karts(G);
+  for(const o of K.objs){o.life-=dt;if(o.t==='s'){const own=all.find(x=>x.id===o.own),op=own?own.prog:0;
+    if(!o.tgt||!all.find(x=>x.id===o.tgt)){let best=null;for(const x of all){if(x.id===o.own)continue;const d=x.prog-op;if(d>0&&(!best||d<best.d))best={id:x.id,d};}o.tgt=best?best.id:'-';}
+    const t=all.find(x=>x.id===o.tgt);const [ti]=ktNear(T,o.x,o.y,o.ti);o.ti=ti;let tx,ty;if(t&&Math.hypot(t.x-o.x,t.y-o.y)<420){tx=t.x;ty=t.y;}else{const q=T.pts[(ti+12)%T.N];tx=q[0];ty=q[1];}
+    const da=ktWrap(Math.atan2(ty-o.y,tx-o.x)-o.a);o.a+=Math.max(-5*dt,Math.min(5*dt,da));o.x+=Math.cos(o.a)*o.v*dt;o.y+=Math.sin(o.a)*o.v*dt;}}
+  for(const id in live.peers){const h=live.peers[id].h;if(h)K.objs=K.objs.filter(o=>!h.includes(o.id));}
+  K.objs=K.objs.filter(o=>o.life>0);
+  // hits: I decide hits on my own kart (and the CPU racers if I'm host)
+  const objs=[...K.objs.map(o=>({...o,local:1}))];for(const id in live.peers){const p=live.peers[id];(p.o||[]).forEach(o=>objs.push({id:o[0],t:o[1],x:o[2],y:o[3],own:o[4],born:0}));}
+  for(const x of mineK){const k=x.k;for(const o of objs){if(K.hitSeen.has(o.id+'|'+k.id))continue;if(o.own===k.id&&nowS-o.born<(o.t==='b'?.8:.5))continue;
+    if((k.x-o.x)**2+(k.y-o.y)**2<(o.t==='b'?28:30)**2){K.hitSeen.add(o.id+'|'+k.id);if(o.local)K.objs=K.objs.filter(q=>q.id!==o.id);else K.hits.push(o.id);
+     if(k.shield>0){k.shield=0;if(k.me)ktSnd(900,300,.2,'sine',.06);}else{k.spin=1.1;k.drift=0;if(k.me){ktSnd(300,60,.45,'sawtooth',.07);try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}}}}}}
+  // bumping into each other
+  for(const x of mineK){for(const y of all){if(y.id===x.id)continue;const dx=x.k.x-y.x,dy=x.k.y-y.y,d=Math.hypot(dx,dy);if(d>0&&d<42){const push=(42-d)*(y.mine?.5:1);x.k.x+=dx/d*push;x.k.y+=dy/d*push;const vn=x.k.vx*dx/d+x.k.vy*dy/d;if(vn<0){x.k.vx-=dx/d*vn*1.2;x.k.vy-=dy/d*vn*1.2;}}}}
+  for(const p of K.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;}K.parts=K.parts.filter(p=>p.l>0);
+  // effects for my kart
+  if(m)GT.kart.fx(m,dt,spd,T);
+  for(const b of K.bots)GT.kart.fx(b,dt,Math.hypot(b.vx,b.vy),T);
+  ktEngine(!!m&&!m.done,spd);
+  if(K.hits.length>15)K.hits=K.hits.slice(-15);
+  if(live.room&&m){const pr={uid:ME,x:Math.round(m.x),y:Math.round(m.y),a:+m.a.toFixed(2),lap:m.lap,ti:m.ti,f:(m.drift?(m.dc>1.35?3:m.dc>.7?2:1):0)|(m.boost>0?4:0)|(m.spin>0?8:0)|(m.shield>0?16:0),o:K.objs.map(o=>[o.id,o.t,Math.round(o.x),Math.round(o.y),o.own]),h:K.hits};
+   if(G.host===ME)pr.b=K.bots.map(b=>[Math.round(b.x),Math.round(b.y),+b.a.toFixed(2),b.lap,b.ti,(b.boost>0?4:0)|(b.spin>0?8:0)|(b.shield>0?16:0)]);live.room.presence(pr).catch(()=>{});}
+  if(G.host===ME){const pl=plOf(G),ids=[...pl,...K.bots.map(b=>b.id)];const allHum=pl.every(p=>fin[p]);
+   if(allHum||now-st.start>st.laps*100000+60000){const byP={};for(const x of all)byP[x.id]=x.prog;const order=ids.slice().sort((a,b)=>(fin[a]&&fin[b])?fin[a]-fin[b]:fin[a]?-1:fin[b]?1:(byP[b]||-1e9)-(byP[a]||-1e9));
+    const nmK=id=>id.startsWith('cpu')?KBOT[+id.slice(3)]+' (CPU)':nm1(id);
+    gfinish(G,order[0]&&!order[0].startsWith('cpu')?[order[0]]:[],'Kart at '+T.n+': '+order.map((p,i)=>(i+1)+'. '+nmK(p)+' '+(fin[p]?(fin[p]/1000).toFixed(1)+'s':'DNF')).join(', '));}}},
+ fx(k,dt,spd,T){const K=live.k,fx=Math.cos(k.a),fy=Math.sin(k.a);
+  if((k.drift||k.spin>0)&&spd>80){for(const s of [-1,1]){const wx=k.x-fx*16-fy*s*12,wy=k.y-fy*16+fx*s*12;if(k['w'+s])K.skid.push([k['w'+s][0],k['w'+s][1],wx,wy]);k['w'+s]=[wx,wy];}}else{k['w-1']=k.w1=null;}
+  if(K.skid.length>700)K.skid.splice(0,K.skid.length-700);
+  if(K.parts.length<320){if(k.drift&&k.dc>.7&&Math.random()<.8)for(const s of [-1,1])K.parts.push({x:k.x-fx*20-fy*s*13,y:k.y-fy*20+fx*s*13,vx:-fx*60+(Math.random()-.5)*120,vy:-fy*60+(Math.random()-.5)*120,l:.3,m:.3,c:k.dc>1.35?'#fb923c':'#60a5fa',s:4});
+   if(k.boost>0)K.parts.push({x:k.x-fx*28,y:k.y-fy*28,vx:-fx*200+(Math.random()-.5)*60,vy:-fy*200+(Math.random()-.5)*60,l:.25,m:.25,c:Math.random()<.5?'#fde047':'#f97316',s:7});
+   if(k.off&&spd>150&&Math.random()<.6)K.parts.push({x:k.x-fx*22,y:k.y-fy*22,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,l:.6,m:.6,c:T.th.deco==='pine'?'#ffffffcc':T.th.deco==='cactus'?'#b4884acc':'#7c5a2ecc',s:9});}},
+ draw(G,cv,el){const st=G.st,K=live.k,T=K.T,th=T.th,d=fitCanvas(cv),c=cv.getContext('2d'),W=cv.width,H=cv.height,now=Date.now(),m=live.me;
+  const all=GT.kart.karts(G),fin=st.fin||{};
+  for(const id in live.peers){const p=live.peers[id];p.rx+=(p.x-p.rx)*.35;p.ry+=(p.y-p.ry)*.35;p.ra+=ktWrap((p.a||0)-p.ra)*.35;}
+  for(const id in K.rb){const r=K.rb[id];if(r.x==null)continue;r.rx+=(r.x-r.rx)*.35;r.ry+=(r.y-r.ry)*.35;r.ra+=ktWrap(r.a-r.ra)*.35;}
+  // camera: chase view behind your kart (or the leader if you're watching)
+  const order=all.slice().sort((a,b)=>(fin[a.id]&&fin[b.id])?fin[a.id]-fin[b.id]:fin[a.id]?-1:fin[b.id]?1:b.prog-a.prog);
+  const foc=m?{x:m.x,y:m.y,a:m.spin>0?(K.cam?K.cam.a:m.a):m.a,v:Math.hypot(m.vx,m.vy)}:order[0]?{x:order[0].x,y:order[0].y,a:order[0].a,v:300}:{x:T.pts[0][0],y:T.pts[0][1],a:T.tg[0][2],v:0};
+  if(!K.cam)K.cam={x:foc.x,y:foc.y,a:foc.a,z:1};const cam=K.cam;cam.a+=ktWrap(foc.a-cam.a)*.08;const la=Math.min(160,foc.v*.22);cam.x+=(foc.x+Math.cos(foc.a)*la-cam.x)*.18;cam.y+=(foc.y+Math.sin(foc.a)*la-cam.y)*.18;cam.z+=((1.12-Math.min(.32,foc.v/2600))-cam.z)*.05;
+  const sc=Math.min(W,H)/900*cam.z*(W<H?1.15:1),cy=H*.6,rot=-Math.PI/2-cam.a,cr=Math.cos(rot),sr=Math.sin(rot);
+  const proj=(x,y)=>{const dx=(x-cam.x)*sc,dy=(y-cam.y)*sc;return [W/2+dx*cr-dy*sr,cy+dx*sr+dy*cr];};
+  c.setTransform(1,0,0,1,0,0);c.fillStyle=th.bg;c.fillRect(0,0,W,H);c.translate(W/2,cy);c.rotate(rot);c.scale(sc,sc);c.translate(-cam.x,-cam.y);
+  const [x0,y0,x1,y1]=T.bb;
+  if(!T.pat){try{const pc=document.createElement('canvas');pc.width=pc.height=240;const q=pc.getContext('2d');q.fillStyle=th.bg;q.fillRect(0,0,240,240);q.fillStyle=th.bg2;q.fillRect(0,0,120,120);q.fillRect(120,120,120,120);T.pat=c.createPattern(pc,'repeat')||th.bg;}catch(e){T.pat=th.bg;}}
+  c.fillStyle=T.pat;c.fillRect(x0-1600,y0-1600,x1-x0+3200,y1-y0+3200);
+  if(th.night){c.strokeStyle='#ffffff08';c.lineWidth=2;for(let gx=Math.floor((x0-1600)/100)*100;gx<x1+1600;gx+=100){c.beginPath();c.moveTo(gx,y0-1600);c.lineTo(gx,y1+1600);c.stroke();}for(let gy=Math.floor((y0-1600)/100)*100;gy<y1+1600;gy+=100){c.beginPath();c.moveTo(x0-1600,gy);c.lineTo(x1+1600,gy);c.stroke();}}
+  // track
+  c.lineJoin='round';c.lineCap='round';if(!th.night){c.strokeStyle='#0000002a';c.lineWidth=T.W+50;c.stroke(T.path);}
+  c.strokeStyle=th.k2;c.lineWidth=T.W+26;c.stroke(T.path);c.setLineDash([24,24]);c.strokeStyle=th.k1;c.stroke(T.path);c.setLineDash([]);
+  if(th.night){c.shadowColor=th.k2;c.shadowBlur=30;}c.strokeStyle=th.road;c.lineWidth=T.W;c.stroke(T.path);c.shadowBlur=0;
+  c.setLineDash([34,30]);c.strokeStyle=th.line;c.lineWidth=4;c.stroke(T.path);c.setLineDash([]);
+  // skid marks
+  c.strokeStyle=th.night?'#ffffff14':'#0000002e';c.lineWidth=6;c.beginPath();for(const s of K.skid){c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3]);}c.stroke();
+  // start line and grid
+  {const p=T.pts[0],t=T.tg[0];c.save();c.translate(p[0],p[1]);c.rotate(t[2]);const hw=T.W/2,n=Math.ceil(T.W/12.5);for(let i=0;i<n;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#fff':'#111';c.fillRect(j*12-12,-hw+i*12.5,12,12.5);}
+   c.strokeStyle='#ffffff88';c.lineWidth=3;for(let s=0;s<8;s++){const bk=-70-Math.floor(s/2)*60,sd=(s%2?1:-1)*T.W*.24;c.beginPath();c.moveTo(bk+24,sd-16);c.lineTo(bk+30,sd-16);c.lineTo(bk+30,sd+16);c.lineTo(bk+24,sd+16);c.stroke();}c.restore();}
+  // boost pads
+  for(const pi of T.padI){const p=T.pts[pi],t=T.tg[pi];c.save();c.translate(p[0],p[1]);c.rotate(t[2]);const w=T.W*.5,pulse=(now/120)%3;c.fillStyle='#f97316';c.globalAlpha=.85;c.fillRect(0,-w/2,62,w);c.globalAlpha=1;
+   for(let i=0;i<3;i++){c.fillStyle=Math.floor(pulse)===i?'#fff':'#fde047';c.beginPath();c.moveTo(8+i*18,-w/2+8);c.lineTo(20+i*18,0);c.lineTo(8+i*18,w/2-8);c.lineTo(2+i*18,w/2-8);c.lineTo(14+i*18,0);c.lineTo(2+i*18,-w/2+8);c.fill();}c.restore();}
+  // item boxes
+  for(const bx of T.box){if((K.boxT[bx.id]||0)>now)continue;c.save();c.translate(bx.x,bx.y);c.rotate(now/600+bx.id);const hue=(now/8+bx.id*40)%360;c.fillStyle=`hsla(${hue},90%,60%,.85)`;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.roundRect(-15,-15,30,30,6);c.fill();c.stroke();c.rotate(-(now/600+bx.id)-rot);c.fillStyle='#fff';c.font='bold 22px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('?',0,1);c.restore();}
+  // scenery
+  for(const [x,y,s,r] of T.deco){c.save();c.translate(x,y);c.scale(s,s);
+   if(th.deco==='tree'){c.fillStyle='#00000033';c.beginPath();c.arc(8,8,30,0,7);c.fill();c.fillStyle='#166534';c.beginPath();c.arc(0,0,30,0,7);c.fill();c.fillStyle='#22863a';c.beginPath();c.arc(-6,-6,19,0,7);c.fill();}
+   else if(th.deco==='cactus'){if(r<.45){c.fillStyle='#00000026';c.beginPath();c.ellipse(6,6,26,18,r*6,0,7);c.fill();c.fillStyle='#a8865a';c.beginPath();c.ellipse(0,0,26,18,r*6,0,7);c.fill();c.fillStyle='#c4a174';c.beginPath();c.ellipse(-5,-4,14,9,r*6,0,7);c.fill();}
+    else{c.fillStyle='#00000026';c.beginPath();c.arc(6,6,15,0,7);c.fill();c.fillStyle='#3f7d3a';for(const [ax,ay,ar] of [[0,0,15],[-18,4,9],[17,-5,9]]){c.beginPath();c.arc(ax,ay,ar,0,7);c.fill();}c.fillStyle='#5aa152';c.beginPath();c.arc(-3,-3,8,0,7);c.fill();}}
+   else if(th.deco==='pine'){c.fillStyle='#0000001c';c.beginPath();c.arc(8,8,28,0,7);c.fill();c.fillStyle='#14532d';c.beginPath();for(let i=0;i<16;i++){const rr=i%2?16:30,aa=i*Math.PI/8;c.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr);}c.fill();c.fillStyle='#ffffffd0';c.beginPath();c.arc(-5,-5,10,0,7);c.fill();}
+   else{const w=60+r*50,h=60+((r*7)%1)*50;c.fillStyle='#111833';c.strokeStyle=['#ec4899','#22d3ee','#a855f7','#facc15'][Math.floor(r*4)];c.lineWidth=3;c.shadowColor=c.strokeStyle;c.shadowBlur=18;c.fillRect(-w/2,-h/2,w,h);c.strokeRect(-w/2,-h/2,w,h);c.shadowBlur=0;c.fillStyle='#fde68a55';for(let i=-w/2+10;i<w/2-8;i+=16)for(let j=-h/2+10;j<h/2-8;j+=16)if(((i*7+j*3+r*100)|0)%3)c.fillRect(i,j,6,6);}
+   c.restore();}
+  // bananas and shells
+  const objs=[...K.objs.map(o=>[o.id,o.t,o.x,o.y])];for(const id in live.peers)(live.peers[id].o||[]).forEach(o=>objs.push(o));
+  for(const o of objs){c.save();c.translate(o[2],o[3]);c.fillStyle='#00000040';c.beginPath();c.arc(4,4,12,0,7);c.fill();
+   if(o[1]==='b'){c.rotate(now/900);c.fillStyle='#facc15';c.strokeStyle='#a16207';c.lineWidth=2;c.beginPath();c.arc(0,0,14,.4,Math.PI*1.3);c.arc(-4,-3,9,Math.PI*1.3,.4,true);c.closePath();c.fill();c.stroke();}
+   else{c.fillStyle='#dc2626';c.beginPath();c.arc(0,0,13,0,7);c.fill();c.fillStyle='#fff';c.fillRect(-13,-3,26,6);c.fillStyle='#fecaca';c.beginPath();c.arc(-4,-5,4,0,7);c.fill();}c.restore();}
+  // particles
+  for(const p of K.parts){c.globalAlpha=Math.max(0,p.l/p.m);c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.s*(.5+p.l/p.m*.5),0,7);c.fill();}c.globalAlpha=1;
+  // karts
+  const kart=(x,y,a,col,f,steer)=>{c.save();c.translate(x,y);c.rotate(a);if(f&8)c.rotate(now/40);
+   c.fillStyle='#00000055';c.beginPath();c.roundRect(-21,-12,48,28,9);c.fill();
+   c.fillStyle='#111';for(const [wx,wy,fr] of [[-14,-16,0],[-14,16,0],[13,-16,1],[13,16,1]]){c.save();c.translate(wx,wy);if(fr)c.rotate((steer||0)*.45);c.fillRect(-7,-4,14,8);c.restore();}
+   c.fillStyle='#1f2937';c.fillRect(-28,-15,7,30);
+   c.fillStyle=col;c.beginPath();c.moveTo(-23,-12);c.lineTo(10,-11);c.lineTo(26,-5);c.lineTo(26,5);c.lineTo(10,11);c.lineTo(-23,12);c.closePath();c.fill();
+   c.fillStyle='#00000030';c.fillRect(-20,-12,26,5);c.fillRect(-20,7,26,5);c.fillStyle='#ffffff55';c.fillRect(12,-3,13,6);
+   c.fillStyle='#f9fafb';c.beginPath();c.arc(-5,0,8.5,0,7);c.fill();c.fillStyle=col;c.fillRect(-12,-2,10,4);c.fillStyle='#111827';c.beginPath();c.arc(-5,0,8.5,-.9,.9);c.lineTo(-5,0);c.fill();
+   if(f&4){c.fillStyle=Math.random()<.5?'#f97316':'#fde047';c.beginPath();c.moveTo(-28,-8);c.lineTo(-44-Math.random()*14,0);c.lineTo(-28,8);c.fill();}
+   if(f&3){c.fillStyle=(f&3)===3?'#fb923c':(f&3)===2?'#60a5fa':'#ffffff';for(const s of [-1,1]){c.beginPath();c.arc(-18,s*17,3+Math.random()*3,0,7);c.fill();}}
+   if(f&16){c.strokeStyle='#67e8f9';c.lineWidth=3;c.globalAlpha=.6+.3*Math.sin(now/90);c.beginPath();c.arc(0,0,34,0,7);c.stroke();c.globalAlpha=.15;c.fillStyle='#67e8f9';c.fill();c.globalAlpha=1;}
+   c.restore();};
+  const flagsOf=k=>(k.drift?(k.dc>1.35?3:k.dc>.7?2:1):0)|(k.boost>0?4:0)|(k.spin>0?8:0)|(k.shield>0?16:0);
+  const labels=[];
+  for(const x of all){if(x.id===ME)continue;const f=x.k?flagsOf(x.k):x.p?(x.p.f||0):(x.fl||0);const bi=x.bot?+x.id.slice(3):-1;kart(x.x,x.y,x.a,x.bot?KBC[bi%KBC.length]:colOf(x.id),f,x.k?x.k.steer:0);labels.push([x.x,x.y,x.bot?KBOT[bi]:nm1(x.id)]);}
+  if(m)kart(m.x,m.y,m.a,colOf(ME),flagsOf(m),m.steer);
+  // screen-space overlay
+  c.setTransform(1,0,0,1,0,0);
+  if(m&&m.boost>0){c.strokeStyle='#ffffff40';c.lineWidth=2*d;for(let i=0;i<14;i++){const ang=Math.random()*Math.PI*2,r1=Math.min(W,H)*(.42+Math.random()*.1);c.beginPath();c.moveTo(W/2+Math.cos(ang)*r1,cy+Math.sin(ang)*r1);c.lineTo(W/2+Math.cos(ang)*r1*1.5,cy+Math.sin(ang)*r1*1.5);c.stroke();}}
+  c.textAlign='center';c.lineJoin='round';c.font=`800 ${13*d}px Nunito,sans-serif`;for(const [x,y,n] of labels){const [sx,sy]=proj(x,y);c.lineWidth=4*d;c.strokeStyle='#000a';c.strokeText(n,sx,sy-30*d);c.fillStyle='#fff';c.fillText(n,sx,sy-30*d);}
+  const myRank=m?order.findIndex(x=>x.id===ME):-1;const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]);
+  const fmt=ms=>{if(!(ms>0))return '0:00.0';const s=ms/1000,mm=Math.floor(s/60),ss=(s-mm*60).toFixed(1);return mm+':'+(ss<10?'0':'')+ss;};
+  const panel=(x,y,w,h)=>{c.fillStyle='#0009';c.beginPath();c.roundRect(x,y,w,h,12*d);c.fill();};
+  const top=48*d;
+  if(m){panel(10*d,top,150*d,96*d);c.textAlign='left';c.fillStyle=myRank===0?'#fde047':'#fff';c.font=`900 ${38*d}px Nunito,sans-serif`;const rt=ord(myRank+1);c.fillText(rt,22*d,top+42*d);const rw=(c.measureText&&c.measureText(rt).width)||rt.length*22*d;c.font=`700 ${15*d}px Nunito,sans-serif`;c.fillStyle='#ffffffb0';c.fillText('/ '+all.length,22*d+rw+6*d,top+40*d);
+   c.fillStyle='#fff';c.font=`800 ${15*d}px Nunito,sans-serif`;c.fillText(m.done?'Finished!':'Lap '+Math.max(1,Math.min(st.laps,m.lap+1))+' / '+st.laps,22*d,top+64*d);c.fillStyle='#ffffffc0';c.font=`700 ${13*d}px Nunito,sans-serif`;c.fillText('⏱ '+fmt(m.done?fin[ME]:now-st.start)+(m.best?'  ★ '+fmt(m.best):''),22*d,top+84*d);
+   // item slot
+   const isz=64*d,ix=W-isz-12*d;panel(ix,top,isz,isz);c.strokeStyle=m.item?'#fde047':'#ffffff40';c.lineWidth=3*d;c.beginPath();c.roundRect(ix,top,isz,isz,12*d);c.stroke();c.textAlign='center';c.textBaseline='middle';
+   if(m.item){c.font=`${(m.item==='boost3'?14+(m.itemN>1?0:12):34)*d}px sans-serif`;c.fillText(m.item==='boost3'?'🍄'.repeat(m.itemN):KITEM[m.item],ix+isz/2,top+isz/2+2*d);}else{c.fillStyle='#ffffff40';c.font=`800 ${12*d}px Nunito,sans-serif`;c.fillText('ITEM',ix+isz/2,top+isz/2);}
+   c.textBaseline='alphabetic';if(m.item&&!K.touch){c.fillStyle='#ffffffb0';c.font=`700 ${11*d}px Nunito,sans-serif`;c.fillText('press E',ix+isz/2,top+isz+15*d);}
+   // speed
+   const kmh=Math.round(Math.hypot(m.vx,m.vy)*.32);c.textAlign='center';c.font=`900 ${26*d}px Nunito,sans-serif`;c.lineWidth=5*d;c.strokeStyle='#000a';c.strokeText(kmh,W/2,H-(K.touch||live.joy?150:96)*d);c.fillStyle='#fff';c.fillText(kmh,W/2,H-(K.touch||live.joy?150:96)*d);c.font=`700 ${11*d}px Nunito,sans-serif`;c.fillStyle='#ffffffa0';c.fillText('KM/H',W/2,H-(K.touch||live.joy?136:82)*d);}
+  // minimap
+  {const mw=Math.min(150*d,W*.3),mh=mw*.7,mx=W-mw-12*d,my=top+(m?84:0)*d+(m&&m.item&&!K.touch?16*d:0);panel(mx,my,mw,mh);const s2=Math.min((mw-16*d)/(x1-x0),(mh-16*d)/(y1-y0)),ox=mx+mw/2-(x0+x1)/2*s2,oy=my+mh/2-(y0+y1)/2*s2;
+   c.strokeStyle='#ffffffb0';c.lineWidth=4*d;c.beginPath();T.pts.forEach(([x,y],i)=>i?c.lineTo(ox+x*s2,oy+y*s2):c.moveTo(ox+x*s2,oy+y*s2));c.closePath();c.stroke();
+   for(const x of all){if(x.id===ME)continue;c.fillStyle=x.bot?KBC[+x.id.slice(3)%KBC.length]:colOf(x.id);c.beginPath();c.arc(ox+x.x*s2,oy+x.y*s2,3.5*d,0,7);c.fill();}
+   if(m){c.fillStyle=colOf(ME);c.strokeStyle='#fff';c.lineWidth=2*d;c.beginPath();c.arc(ox+m.x*s2,oy+m.y*s2,5*d,0,7);c.fill();c.stroke();}}
+  // banners
+  c.textAlign='center';const big=(txt,col,y)=>{c.font=`900 ${34*d}px Nunito,sans-serif`;c.lineWidth=6*d;c.strokeStyle='#000b';c.strokeText(txt,W/2,y);c.fillStyle=col;c.fillText(txt,W/2,y);};
+  if(K.wrong>1&&Math.floor(now/400)%2)big('⚠ WRONG WAY','#f87171',H*.3);
+  if(K.flash&&now-K.flash.t<1600)big(K.flash.txt,'#fde047',H*.3);
+  const left=st.start-now;
+  if(left>0){const lit=left>3000?0:4-Math.ceil(left/1000);const lw=40*d,lx=W/2-lw*1.6,ly=top;panel(lx-10*d,ly-4*d,lw*3.2+20*d,lw+8*d);for(let i=0;i<3;i++){c.fillStyle=i<lit?'#ef4444':'#3f1d1d';c.beginPath();c.arc(lx+lw*.5+i*lw*1.1,ly+lw/2,lw*.4,0,7);c.fill();}
+   c.font=`800 ${15*d}px Nunito,sans-serif`;c.fillStyle='#fff';c.lineWidth=4*d;c.strokeStyle='#000a';const tip=T.n+' · '+st.laps+' laps';c.strokeText(tip,W/2,ly+lw+34*d);c.fillText(tip,W/2,ly+lw+34*d);
+   if(m){const hint=K.touch?'Steer ◀ ▶ · hold DRIFT in corners for a boost · 🎁 uses items':'▲▼◀▶ or WASD drive · hold SPACE while turning to drift · E uses items';c.font=`700 ${13*d}px Nunito,sans-serif`;c.strokeText(hint,W/2,ly+lw+56*d);c.fillText(hint,W/2,ly+lw+56*d);}}
+  if(m&&m.done){const fins=Object.keys(fin).sort((a,b)=>fin[a]-fin[b]);const bw=Math.min(300*d,W*.8),bh=(56+fins.length*24)*d,bx=W/2-bw/2,by=H*.36;panel(bx,by,bw,bh);c.fillStyle='#fde047';c.font=`900 ${22*d}px Nunito,sans-serif`;c.fillText('🏁 You finished '+ord(fins.indexOf(ME)+1)+'!',W/2,by+32*d);
+   c.font=`700 ${14*d}px Nunito,sans-serif`;fins.forEach((id,i)=>{c.fillStyle=id===ME?'#fde047':'#fff';c.fillText((i+1)+'. '+(id.startsWith('cpu')?KBOT[+id.slice(3)]:id===ME?'You':nm1(id))+'  '+fmt(fin[id]),W/2,by+(58+i*24)*d);});}
+  el.querySelector('.big3').textContent=left>0?(left>3000?'':Math.ceil(left/1000)):left>-800?'GO!':'';
+  el.querySelector('.hl').textContent=m?'':'👀 Watching';el.querySelector('.hr').textContent='';},
  update(G,el){}};
 
 // =============== TAG ===============
@@ -1636,6 +1886,87 @@ const RT={
 };
 const RSUBS=st=>Object.keys(RT[st]);
 
+// =============== APEX REVISION: topics for each year group ===============
+// Based on the English national curriculum, GCSE and A-level specifications. Anything missing falls back to the key stage list.
+const RY={
+ 1:{english:['Phonics: letter sounds','Blending sounds to read words','Tricky words (the, said, was)','Capital letters and full stops','Finger spaces','Joining words with "and"','Days of the week','Adding -s and -es','Retelling a story','Writing a sentence'],
+  maths:['Counting to 100','Counting in 2s, 5s and 10s','One more and one less','Adding and subtracting within 20','Number bonds to 10','Halves and quarters','Coins','O\'clock and half past','2D and 3D shapes','Long and short, heavy and light','Left, right, forwards and backwards'],
+  science:['Parts of a plant','Trees: deciduous and evergreen','Animals: mammals, birds, fish, reptiles, amphibians','Carnivores, herbivores and omnivores','Parts of the body and senses','Everyday materials','Seasons and weather'],
+  history:['Toys in the past','My family history','Famous people: explorers','Old and new'],geography:['My school and local area','The four countries of the UK','Hot and cold places','Seasons and daily weather'],computing:['What is an algorithm?','Giving clear instructions','Using a computer safely','Programming a floor robot']},
+ 2:{english:['Nouns, verbs and adjectives','Expanded noun phrases','Past and present tense','Joining words: or, and, but, because, when','Apostrophes for missing letters','Apostrophes for owning things','Question marks and exclamation marks','Commas in lists','Suffixes: -ful, -less, -ness, -ment','Statements, questions, commands and exclamations','Writing a story with a beginning, middle and end'],
+  maths:['Place value: tens and ones','Counting in 2s, 3s, 5s and 10s','Adding and subtracting 2-digit numbers','2, 5 and 10 times tables','Odd and even numbers','Fractions: 1/2, 1/3, 1/4, 3/4','Money: pounds and pence','Time to 5 minutes','Shapes: sides, vertices and faces','Measuring in cm, kg and litres','Tally charts, pictograms and block diagrams'],
+  science:['Living, dead and never alive','Habitats and microhabitats','Food chains','How plants grow from seeds and bulbs','Animals and their babies','Exercise, food and hygiene','Using materials: bend, twist, squash, stretch'],
+  history:['The Great Fire of London','Florence Nightingale and Mary Seacole','Neil Armstrong and the Moon landing','Grace Darling'],geography:['The seven continents','The five oceans','Comparing the UK with a country far away','Maps, symbols and compass directions'],computing:['Debugging simple programs','Predicting what a program will do','Making a pictogram on a computer','Keeping personal information private']},
+ 3:{english:['Prefixes: un-, dis-, mis-, re-','Suffixes: -ly, -ation','Using a or an','Conjunctions: when, before, after, while','Adverbs of time and place','Inverted commas for speech','Paragraphs','Word families','Homophones','Persuasive letters','Poetry: rhythm and rhyme'],
+  maths:['Place value to 1,000','Adding and subtracting 3-digit numbers','3, 4 and 8 times tables','Multiplying and dividing 2-digit by 1-digit numbers','Unit and non-unit fractions','Adding and subtracting fractions with the same denominator','Measuring in m, cm and mm','Perimeter','Telling the time: Roman numerals and 24-hour clock','Right angles and turns','Horizontal, vertical, parallel and perpendicular lines','Bar charts and tables'],
+  science:['Parts of a plant and what they do','Nutrition and the skeleton','Muscles and movement','Types of rock and fossils','How soil is made','Light, dark and reflections','How shadows form','Magnets: attract and repel','Forces: pushes and pulls'],
+  history:['The Stone Age','The Bronze Age','The Iron Age and hill forts','Ancient Egypt'],geography:['Volcanoes','Earthquakes','Counties and cities of the UK','The water cycle','Grid references and maps'],computing:['Sequence in programs','Loops (repetition)','Using Scratch','Searching the internet well'],french:['Greetings and saying your name','Numbers 1 to 20','Colours','Classroom instructions','Animals','Days of the week']},
+ 4:{english:['Fronted adverbials','Commas after fronted adverbials','Apostrophes for plural possession','Pronouns and nouns for clarity','Determiners','Standard English (we were, not we was)','Paragraphs around a theme','Suffixes: -ous, -sion, -tion, -cian','Speech punctuation','Writing instructions','Reading comprehension: inference'],
+  maths:['Place value to 10,000','Rounding to 10, 100 and 1,000','Roman numerals to 100','All times tables to 12 x 12 (multiplication check)','Multiplying 3 numbers','Short multiplication','Equivalent fractions','Decimals: tenths and hundredths','Dividing by 10 and 100','Area by counting squares','Perimeter of rectangles','Acute and obtuse angles','Triangles and quadrilaterals','Coordinates in the first quadrant','Translation'],
+  science:['Classifying living things','Habitats changing','Digestive system','Teeth','Food chains: producers and predators','States of matter: solid, liquid, gas','Melting, freezing and evaporating','The water cycle','How sound travels','Pitch and volume','Electrical circuits and switches','Conductors and insulators'],
+  history:['The Romans','Boudicca','Roman Britain and Hadrian\'s Wall','Anglo-Saxons'],geography:['Rivers and the water cycle','Mountains','Biomes and climate zones','Europe: countries and capitals'],computing:['Selection: if and else','Variables','Making a quiz game','How the internet works'],french:['My family','Food and drink','Telling the time','Weather','Clothes','Numbers to 60']},
+ 5:{english:['Relative clauses (who, which, that, whose)','Modal verbs','Adverbs of possibility','Brackets, dashes and commas for parenthesis','Commas to avoid confusion','Prefixes: dis-, de-, mis-, over-, re-','Converting nouns into verbs (-ate, -ise, -ify)','Cohesion in paragraphs','Formal and informal writing','Writing a newspaper report','Figurative language: similes and metaphors'],
+  maths:['Place value to 1,000,000','Negative numbers','Prime numbers, factors and multiples','Square and cube numbers','Long multiplication','Short division with remainders','Comparing and ordering fractions','Mixed numbers and improper fractions','Multiplying fractions by whole numbers','Decimals to 3 places','Percentages','Converting units','Area and perimeter of compound shapes','Volume','Measuring and drawing angles','Reflection and translation','Line graphs and timetables'],
+  science:['Life cycles of animals and plants','Reproduction in plants','Changes as humans grow old','Properties of materials','Dissolving and separating mixtures','Reversible and irreversible changes','The solar system','Day, night and the Moon','Gravity','Air resistance, water resistance and friction','Levers, pulleys and gears'],
+  history:['The Vikings','Ancient Greece','The Maya civilisation','Anglo-Saxon and Viking struggle for England'],geography:['North and South America','Rainforests','Latitude, longitude and time zones','Trade and natural resources'],computing:['Selection in physical computing','Variables in games','Spreadsheets','Flat-file databases'],french:['Hobbies and sport','My town','Directions','Food shopping','School subjects','Opinions: j\'aime, je déteste']},
+ 6:{english:['Active and passive voice','The subjunctive','Formal vocabulary','Semi-colons, colons and dashes','Hyphens','Bullet points','Synonyms and antonyms','Ellipsis','Cohesive devices','Reading comprehension: SATs practice','Spelling: -cious, -tious, -ant, -ent','Writing to persuade, inform and entertain'],
+  maths:['Numbers to 10,000,000','Order of operations (BIDMAS)','Long division','Common factors and multiples','Adding and subtracting fractions with different denominators','Multiplying and dividing fractions','Fractions, decimals and percentages','Ratio and proportion','Algebra: formulae and simple equations','Converting miles and kilometres','Area of triangles and parallelograms','Volume of cuboids','Angles in shapes and on lines','Parts of a circle','Coordinates in four quadrants','Pie charts','The mean','SATs reasoning practice'],
+  science:['Classification of living things','The heart and circulation','Healthy lifestyles: drugs and diet','Evolution and inheritance','Fossils','How light travels','How we see','Electricity: voltage and circuit symbols'],
+  history:['World War II','The Battle of Britain and the Blitz','Evacuation','Crime and punishment through time','Benin kingdom'],geography:['Climate change','Coasts','Fieldwork and OS maps','Population and migration'],computing:['Programming with lists','Text-based programming (Python)','Web pages and HTML','Communication and the internet'],french:['Describing people','Holidays','Past tense (passé composé)','Healthy living','Where I live','Future plans']},
+ 7:{english:['Reading a novel: character and setting','Shakespeare introduction','Poetry: imagery and form','Writing descriptions','Persuasive speeches','Sentence types: simple, compound, complex','Punctuation for effect','Myths and legends','Reading non-fiction','Spelling and vocabulary'],
+  maths:['Place value and rounding','Negative numbers','Order of operations','Fractions, decimals and percentages','Algebraic notation','Simplifying expressions','Solving one-step equations','Sequences','Ratio','Angles and parallel lines','Area and perimeter','Probability','Averages and range','Primes, factors and multiples'],
+  science:['Cells and microscopes','Body systems','Reproduction','Particles and states of matter','Elements, atoms and compounds','Acids and alkalis','Forces and speed','Energy stores','Sound waves','Space'],
+  history:['The Norman Conquest','Medieval life and the feudal system','The Crusades','The Black Death','Magna Carta'],geography:['Map skills','Weather and climate','Rivers and flooding','Population','Rocks and weathering','Africa'],
+  french:['Talking about yourself','Family and pets','School','Free time','Where I live','Present tense verbs'],spanish:['Talking about yourself','Family and pets','School','Free time','Where I live','Present tense verbs'],
+  computing:['Computer systems','Algorithms and flowcharts','Python basics','Networks','E-safety and cyber security','Spreadsheets'],re:['What is religion?','Abrahamic religions','Places of worship','Festivals']},
+ 8:{english:['Gothic fiction','Shakespeare play study','Poetry from other cultures','Writing a narrative','Rhetoric and speeches','Analysing language and structure','19th-century non-fiction','Comparing texts','Paragraphing with PEE / PEEL'],
+  maths:['Expanding and factorising','Solving two-step equations','Linear graphs (y = mx + c)','Inequalities','Percentage change','Standard form','Area of circles and trapeziums','Volume of prisms','Pythagoras introduction','Constructions and loci','Transformations','Scatter graphs','Probability trees','Proportion'],
+  science:['Food and digestion','Respiration','Photosynthesis','Ecosystems','The periodic table','Chemical reactions','Metals and non-metals','Pressure','Electricity and magnetism','Light'],
+  history:['The Tudors','Henry VIII and the Reformation','Elizabeth I','The English Civil War','The British Empire','The transatlantic slave trade'],geography:['Tectonic hazards','Coasts','Glaciation','Ecosystems and biomes','Asia','Development'],
+  french:['Holidays (past tense)','Food and eating out','Town and directions','Clothes and shopping','Health','Near future tense'],spanish:['Holidays (past tense)','Food and eating out','Town and directions','Clothes and shopping','Health','Near future tense'],
+  computing:['Binary and data representation','Python: selection and loops','Web development (HTML and CSS)','Databases','Computer hardware'],re:['Christianity: beliefs','Islam: beliefs','Life after death','Ethics: right and wrong']},
+ 9:{english:['Of Mice and Men / modern novel','Shakespeare tragedy','War poetry','Dystopian fiction','Writing to argue','Unseen poetry','Language analysis for GCSE','Creative writing for GCSE'],
+  maths:['Simultaneous equations','Quadratic expressions','Rearranging formulae','Pythagoras\' theorem','Trigonometry (SOH CAH TOA)','Similarity and congruence','Surface area and volume','Compound interest','Bounds','Real-life graphs','Histograms and cumulative frequency','Indices and surds introduction'],
+  science:['Genetics and inheritance','Evolution','The atom and atomic structure','Bonding','Rates of reaction','Earth and atmosphere','Waves and the electromagnetic spectrum','Forces and motion','Energy and power'],
+  history:['World War I','The Russian Revolution','The rise of Hitler','World War II','The Holocaust','The Cold War','Civil rights'],geography:['Climate change','Urbanisation','Resource management','Globalisation','The Middle East','Fieldwork'],
+  french:['Future plans and jobs','Technology and social media','Environment','Relationships','Conditional tense','GCSE-style speaking'],spanish:['Future plans and jobs','Technology and social media','Environment','Relationships','Conditional tense','GCSE-style speaking'],german:['Myself and family','Free time','School','Town','Food','Holidays'],
+  computing:['Python: functions and lists','Boolean logic','Cyber security','Networks and the internet','Algorithms: searching and sorting'],re:['Religion and crime','Religion and war','Medical ethics','Human rights']},
+ 10:{maths:['Number: indices, surds and standard form','Fractions, decimals and percentages','Algebra: expanding, factorising and solving','Linear and quadratic graphs','Sequences including nth term','Ratio and proportion','Angles and polygons','Pythagoras and trigonometry','Area, perimeter and volume','Probability','Statistics and charts','Simultaneous equations'],
+  biology:['Cell biology','Organisation (digestion, heart, plants)','Infection and response','Bioenergetics (photosynthesis and respiration)'],chemistry:['Atomic structure and the periodic table','Bonding, structure and properties','Quantitative chemistry','Chemical changes','Energy changes'],physics:['Energy','Electricity','Particle model of matter','Atomic structure and radiation'],
+  combined:['Cell biology','Organisation','Infection and response','Bioenergetics','Atomic structure','Bonding','Quantitative chemistry','Chemical changes','Energy changes','Energy','Electricity','Particle model','Atomic structure (physics)'],
+  englang:['Paper 1: reading fiction extracts','Language analysis','Structure analysis','Evaluating a text','Descriptive and narrative writing','Spelling, punctuation and grammar'],englit:['Macbeth / Romeo and Juliet','A Christmas Carol / Jekyll and Hyde','Power and Conflict poetry','Unseen poetry'],
+  history:['Paper 1: period study','Paper 1: wider world depth study','Source analysis skills','Interpretations'],geography:['Natural hazards','Tectonic hazards','Weather hazards and climate change','Ecosystems, rainforests and hot deserts','UK physical landscapes: coasts and rivers'],
+  compsci:['Fundamentals of algorithms','Programming','Data representation','Computer systems (hardware and software)','Boolean logic'],business:['Business in the real world','Influences on business','Business operations','Human resources'],economics:['How markets work','Demand and supply','Competition','Production, costs and revenue'],psychology:['Memory','Perception','Development','Research methods'],
+  french:['Me, my family and friends','Technology in everyday life','Free-time activities','Customs and festivals','Grammar: present, past and future'],spanish:['Me, my family and friends','Technology in everyday life','Free-time activities','Customs and festivals','Grammar: present, past and future'],german:['Me, my family and friends','Technology in everyday life','Free-time activities','Customs and festivals','Grammar: present, past and future'],
+  re:['Christian beliefs','Christian practices','Islam beliefs','Islam practices'],furthermaths:['Algebraic proof','Functions','Matrices','Coordinate geometry']},
+ 11:{maths:['Quadratics: formula and completing the square','Algebraic fractions','Functions and inverse functions','Iteration','Circle theorems','Vectors','Sine and cosine rules','Graph transformations','Direct and inverse proportion','Gradients and areas under graphs','Equation of a circle','Exam technique and past papers'],
+  biology:['Homeostasis and response','Inheritance, variation and evolution','Ecology','Required practicals','Exam technique'],chemistry:['Rates and equilibrium','Organic chemistry','Chemical analysis','Chemistry of the atmosphere','Using resources','Required practicals'],physics:['Forces','Waves','Magnetism and electromagnetism','Space physics','Required practicals'],
+  combined:['Homeostasis','Inheritance and evolution','Ecology','Rates and equilibrium','Organic chemistry','Chemical analysis','Atmosphere and resources','Forces','Waves','Magnetism and electromagnetism','Required practicals'],
+  englang:['Paper 2: comparing non-fiction','Writer\'s viewpoint','Writing to argue and persuade','Timed practice','Spoken language'],englit:['An Inspector Calls / modern text','Comparing poems','Revising quotations','Essay planning','Exam technique'],
+  history:['Paper 2: thematic study','Paper 2: British depth study','Historic environment','Essay technique','Past paper practice'],geography:['Urban issues and challenges','The changing economic world','Resource management (food, water, energy)','Fieldwork','Pre-release issue evaluation'],
+  compsci:['Fundamentals of networks','Cyber security','Databases and SQL','Ethical, legal and environmental impacts','Exam programming practice'],business:['Marketing','Finance','Exam technique'],economics:['Role of money and financial markets','Economic growth','Inflation and unemployment','International trade','Government policy'],psychology:['Social influence','Language, thought and communication','Brain and neuropsychology','Psychological problems'],
+  french:['Home, town and region','Social issues','Global issues','Travel and tourism','School and future careers','Exam practice'],spanish:['Home, town and region','Social issues','Global issues','Travel and tourism','School and future careers','Exam practice'],german:['Home, town and region','Social issues','Global issues','Travel and tourism','School and future careers','Exam practice'],
+  re:['Relationships and families','Religion and life','Peace and conflict','Crime and punishment'],furthermaths:['Calculus','Trigonometric identities','Sequences and series','Exam practice']},
+ 12:{maths:['Proof','Algebra and functions','Coordinate geometry','Binomial expansion','Trigonometry','Exponentials and logarithms','Differentiation','Integration','Vectors','Statistical sampling','Probability and distributions','Hypothesis testing','Kinematics','Forces and Newton\'s laws'],
+  furthermaths:['Complex numbers','Matrices','Further algebra and roots of polynomials','Proof by induction','Vectors and planes','Further mechanics or statistics'],
+  biology:['Biological molecules','Cells','Organisms exchange substances','Genetic information and variation'],chemistry:['Atomic structure','Amount of substance','Bonding','Energetics','Kinetics','Equilibria','Redox','Periodicity, Group 2 and Group 7','Organic: alkanes, alkenes, alcohols','Organic analysis'],physics:['Measurements and errors','Particles and radiation','Waves','Mechanics and materials','Electricity'],
+  englang:['Language levels and frameworks','Textual variations and representations','Children\'s language development','Language diversity'],englit:['Love through the ages','Poetry anthology','Shakespeare / drama','Comparing texts'],
+  history:['Breadth study','Historical interpretations','Essay writing'],geography:['Water and carbon cycles','Coastal or glaciated landscapes','Hazards','Fieldwork skills'],compsci:['Programming','Data structures','Algorithms','Data representation','Computer systems'],
+  business:['What is business?','Managers and leadership','Decision making','Marketing','Operations','Finance','Human resources'],economics:['Economic methodology','Price determination','Market failure and government intervention','Macroeconomic performance','Fiscal and monetary policy'],psychology:['Social influence','Memory','Attachment','Psychopathology','Approaches','Research methods'],
+  french:['Changes in family structure','Cyberspace','Voluntary work','Heritage','Contemporary music','Cinema'],spanish:['Modern and traditional values','Cyberspace','Equal rights','Modern-day idols','Spanish regional identity','Cultural heritage'],german:['Changing family structures','The digital world','Youth culture','Festivals and traditions','Art and architecture','Berlin\'s cultural life'],
+  re:['Arguments for the existence of God','Evil and suffering','Ethical theories','Religious experience']},
+ 13:{maths:['Further functions and modulus','Sequences and series','Radians and further trigonometry','Parametric equations','Further differentiation','Integration by parts and substitution','Differential equations','Numerical methods','Normal distribution','Moments','Projectiles','Friction and further forces','Exam technique'],
+  furthermaths:['Further complex numbers','Hyperbolic functions','Polar coordinates','Further calculus','Differential equations','Exam practice'],
+  biology:['Energy transfers in and between organisms','Responses to the environment','Genetics, populations, evolution and ecosystems','Control of gene expression','Required practicals'],chemistry:['Thermodynamics','Rate equations','Kp equilibria','Electrode potentials and cells','Acids, bases and pH','Transition metals','Aromatic chemistry and amines','Polymers','Organic synthesis','NMR and chromatography'],physics:['Further mechanics','Thermal physics','Fields and their consequences','Nuclear physics','Option topic (e.g. astrophysics)'],
+  englang:['Language change','Language discourses','Original writing','Non-exam assessment investigation'],englit:['Modern times / tragedy','Prose comparison','Non-exam assessment','Exam technique'],
+  history:['Depth study','Non-exam assessment','Exam technique'],geography:['Global systems and governance','Changing places','Population and the environment','Independent investigation'],compsci:['Theory of computation','Networks','Databases','Big data','Functional programming','NEA project'],
+  business:['Analysing strategic position','Choosing strategic direction','Strategic methods','Managing change'],economics:['Labour market','Distribution of income','Financial sector','International economy','Exam essay technique'],psychology:['Issues and debates','Relationships','Schizophrenia','Aggression','Exam technique'],
+  french:['Positive features of diversity','Life for the marginalised','How criminals are treated','Teenagers and the right to vote','Politics and immigration','Film and literature essay'],spanish:['Immigration','Racism','Integration','Youth and politics','Monarchy and dictatorships','Film and literature essay'],german:['Immigration','Integration','Racism','Germany and the EU','Politics and youth','Film and literature essay'],
+  re:['Religious language','Life after death','Applied ethics','Religion and science','Exam technique']}
+};
+function rvSubs(y){y=+y||7;const st=RSTAGE(y),base=Object.keys(RT[st]||{}),own=Object.keys(RY[y]||{});return own.length?own:base;}
+function rvTops(y,k){y=+y||7;return (RY[y]&&RY[y][k])||(RT[RSTAGE(y)]||{})[k]||[];}
+
 // =============== REVISE (Apex Revision inside ApexSquad) ===============
 const RV={subj:null,topic:null,chat:[],busy:false,quiz:null,cards:null,q:''};
 const rvP=()=>myP().rev||{};
@@ -1657,10 +1988,10 @@ function renderRevise(){const el=$('#rvBody');if(!el)return;const p=rvP();
   <button class="btn pri" id="rvGo" style="width:100%;margin-top:16px">Start revising</button></div>`;
   const y=$('#rvY');y.value='9';const sb=()=>$('#rvBoardBox').classList.toggle('hide',+y.value<10);y.onchange=sb;sb();
   $('#rvGo').onclick=()=>rvSave({year:+y.value,board:+y.value>=10?$('#rvB').value:''});return;}
- const st=RSTAGE(p.year);
+ const st=RSTAGE(p.year);if(RV.subj&&!rvSubs(p.year).includes(RV.subj))RV.subj=null;
  const head=`<div class="rvHead"><div><h1>Revise</h1><span class="note">Year ${p.year} · ${RSTAGE_N[st]}${p.board?' · '+esc(p.board):''} · <a href="#" data-rvchange>change</a></span></div><div class="rvStats"><span class="chip">🔥 ${+p.streak||0}-day streak</span>${rvBadges().map(b=>`<span class="chip">${b}</span>`).join('')}</div></div>`;
  if(RV.topic){el.innerHTML=head+rvTopicHTML();rvPaintChat();return;}
- if(RV.subj){const s=RSUB[RV.subj],tops=(RT[st][RV.subj]||[]),fav=p.fav||{},q=RV.q.toLowerCase();
+ if(RV.subj){const s=RSUB[RV.subj],tops=rvTops(p.year,RV.subj),fav=p.fav||{},q=RV.q.toLowerCase();
   const list=tops.filter(t=>!q||t.toLowerCase().includes(q)).sort((a,b)=>(fav[rvKey(RV.subj,b)]?1:0)-(fav[rvKey(RV.subj,a)]?1:0));
   const weak=tops.filter(t=>rvScore(RV.subj,t)!=null&&rvScore(RV.subj,t)<70).sort((a,b)=>rvScore(RV.subj,a)-rvScore(RV.subj,b)).slice(0,4);
   el.innerHTML=head+`<button class="btn sm ghost" data-rvback>← All subjects</button><h2 style="font-size:30px;margin:12px 0">${s.e} ${esc(s.n)}</h2>
@@ -1668,7 +1999,7 @@ function renderRevise(){const el=$('#rvBody');if(!el)return;const p=rvP();
    <input class="field" id="rvSearch" type="search" placeholder="Search topics" value="${esc(RV.q)}" aria-label="Search topics" style="margin-bottom:10px">
    <div class="rvTops">${list.map(t=>rvTopicBtn(RV.subj,t,fav)).join('')||'<p class="note">No topics match.</p>'}</div>`;
   const si=$('#rvSearch');si.oninput=()=>{RV.q=si.value;renderRevise();const n=$('#rvSearch');n.focus();n.setSelectionRange(n.value.length,n.value.length);};return;}
- el.innerHTML=head+`<div class="rvGrid">${RSUBS(st).map(k=>{const s=RSUB[k],tops=RT[st][k],done=tops.map(t=>rvScore(k,t)).filter(v=>v!=null),avg=done.length?Math.round(done.reduce((a,b)=>a+b,0)/tops.length):0;
+ el.innerHTML=head+`<div class="rvGrid">${rvSubs(p.year).map(k=>{const s=RSUB[k],tops=rvTops(p.year,k),done=tops.map(t=>rvScore(k,t)).filter(v=>v!=null),avg=done.length?Math.round(done.reduce((a,b)=>a+b,0)/tops.length):0;
   return `<button class="rvTile" data-rvs="${k}" style="background:linear-gradient(150deg,${s.c},color-mix(in srgb,${s.c} 45%,#000))"><span class="rvE">${s.e}</span><b>${esc(s.n)}</b><small>${tops.length} topics</small><span class="rvBar"><i style="width:${avg}%"></i></span></button>`;}).join('')}</div>`;}
 function rvTopicBtn(s,t,fav){const sc=rvScore(s,t),k=rvKey(s,t);return `<div class="rvTop"><button class="rvStar ${fav[k]?'on':''}" data-rvfav="${esc(t)}" aria-label="Star ${esc(t)}">${fav[k]?'★':'☆'}</button><button class="rvTopBtn" data-rvt="${esc(t)}"><span>${esc(t)}</span>${sc!=null?`<span class="chip" style="${sc>=80?'background:#2ee6a822;color:var(--mint)':sc<50?'background:#ff5c7a22;color:var(--bad)':''}">${sc}%</span>`:''}</button></div>`;}
 function rvTopicHTML(){const p=rvP(),s=RSUB[RV.subj],y=p.year,exam=y>=10;
