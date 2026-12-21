@@ -114,5 +114,9 @@
   {
     "id": "2026-12-21-arcade-logo-email",
     "t": "✨ Big update!\n🕹️ 5 new solo games in Games: 2048, Snake, Sky Hop, Minesweeper and Stack. Beat your best score!\n🎨 A brand-new ApexSquad logo.\n🎂 Add your birthday any time in Me → Birthday for a free shop item and 500 coins every year.\n📧 You can now sign in with your email and a password too (we send a link to confirm your email)."
+  },
+  {
+    "id": "2026-12-21-install",
+    "t": "📲 Install ApexSquad as an app! On a laptop, click Install in the side menu, then right-click its taskbar icon and choose Pin to taskbar. On a phone, go to Me → App → Install app (iPhone: Safari → Share → Add to Home Screen). The tour video now shows how, step by step."
   }
 ]

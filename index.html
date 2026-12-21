@@ -816,8 +816,8 @@ html{-webkit-tap-highlight-color:transparent}
 .msc[data-n="1"]{color:#60a5fa}.msc[data-n="2"]{color:#4ade80}.msc[data-n="3"]{color:#f87171}.msc[data-n="4"]{color:#c084fc}.msc[data-n="5"]{color:#fb923c}.msc[data-n="6"]{color:#2dd4bf}.msc[data-n="7"]{color:#f472b6}.msc[data-n="8"]{color:#e2e8f0}
 .gsec{grid-column:1/-1;font:900 22px var(--hd);margin:14px 0 -2px;display:flex;align-items:center;gap:8px}
 .gsec small{font:700 13px inherit;opacity:.6}
-#bdBox .bdBig{display:flex;align-items:center;gap:12px;font-weight:800}
-#bdBox .bdBig>span{font-size:40px;flex:none}
+#bdBox .bdBig,#instBox .bdBig{display:flex;align-items:center;gap:12px;font-weight:800}
+#bdBox .bdBig>span,#instBox .bdBig>span{font-size:40px;flex:none}
 
 .siOr{display:flex;align-items:center;gap:10px;margin:16px 0 4px;font-size:13px;font-weight:700;opacity:.6}.siOr::before,.siOr::after{content:"";flex:1;height:1px;background:currentColor;opacity:.4}
 /* revise */
@@ -857,7 +857,7 @@ html{-webkit-tap-highlight-color:transparent}
 @media (max-width:760px){.rvSubs{padding-left:6px;grid-template-columns:1fr}}
 
 </style>
-<script>window.__tour=function(){var b=document.createElement('div');b.className='modalBg tourBg';b.style.zIndex=200;b.innerHTML='<div class=\'tourBox\'><video src=\'tour.mp4\' poster=\'tour.jpg\' controls autoplay playsinline></video><button class=\'btn\' type=\'button\'>Close</button></div>';function x(){var v=b.querySelector('video');v.pause();b.remove();}b.onclick=function(e){if(e.target===b||e.target.tagName==='BUTTON')x();};document.body.appendChild(b);};window.__fbReady=new Promise(r=>window.__fbResolve=r);window.claude={use:n=>window.__fbReady.then(f=>f(n))};</script>
+<script>window.__tour=function(){var b=document.createElement('div');b.className='modalBg tourBg';b.style.zIndex=200;b.innerHTML='<div class=\'tourBox\'><video src=\'tour.mp4\' poster=\'tour.jpg\' controls autoplay playsinline></video><button class=\'btn\' type=\'button\'>Close</button></div>';function x(){var v=b.querySelector('video');v.pause();b.remove();}b.onclick=function(e){if(e.target===b||e.target.tagName==='BUTTON')x();};document.body.appendChild(b);};window.__bip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;document.dispatchEvent(new Event('bip'));});window.__fbReady=new Promise(r=>window.__fbResolve=r);window.claude={use:n=>window.__fbReady.then(f=>f(n))};</script>
 </head>
 <body>
 <div id="app">
@@ -870,6 +870,7 @@ html{-webkit-tap-highlight-color:transparent}
  <a href="#shop" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>Shop</a>
  <a href="#plus" data-v="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Plus</a>
  <span class="sp"></span>
+ <a href="#" id="instRail" class="hide" data-inst title="Install ApexSquad as an app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Install</a>
  <a href="#me" data-v="me"><span id="railMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Me</a>
 </nav>
 <main>
@@ -968,6 +969,8 @@ html{-webkit-tap-highlight-color:transparent}
   <div class="card" id="privBox"></div>
   <div class="sec"><h2>Blocked people</h2></div>
   <div class="card" id="blkBox"></div>
+  <div class="sec"><h2>App</h2></div>
+  <div class="card" id="instBox"></div>
   <div class="sec"><h2>Notifications</h2></div>
   <div class="card" id="ntBox"></div>
   <div class="sec"><h2>App tour</h2></div>
@@ -3121,6 +3124,20 @@ function ntPaint(){const b=$('#ntBox');if(!b)return;const sup='Notification' in 
  const x=$('#ntOnBtn');if(x)x.onclick=ntEnable;const o=$('#ntOff');if(o)o.onclick=ntDisable;const t=$('#ntTest');if(t)t.onclick=()=>ntShow('🔔 Test from ApexSquad','Notifications are working!','apexsquad-test');}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.openChat){const c=CHATS.find(x=>x.id===d.openChat);if(c)openChat(c.id);else location.hash='#chats';}});
 setTimeout(()=>{ntPaint();if(ntOn()){ntSW().then(()=>{if(db&&ME)ntSaveToken();});}},2500);
+
+// ---------- install as an app (taskbar / dock / home screen) ----------
+const INST={standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios:()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+ safariMac:()=>/Macintosh/.test(navigator.userAgent)&&/Safari/.test(navigator.userAgent)&&!/Chrome|Edg|Firefox/.test(navigator.userAgent)};
+function instPaint(){const can=!!window.__bip,done=INST.standalone();const r=$('#instRail');if(r)r.classList.toggle('hide',done||!(can||INST.ios()||INST.safariMac()));
+ const el=$('#instBox');if(!el)return;
+ if(done){el.innerHTML='<div class="bdBig"><span>✅</span><div>ApexSquad is installed<div class="note" style="font-weight:600">You’re using the app version. Pin it to your taskbar or dock to open it in one click.</div></div></div>';return;}
+ el.innerHTML=`<div class="bdBig"><span>📲</span><div>Install ApexSquad<div class="note" style="font-weight:600">Get ApexSquad as an app in its own window, with an icon on your taskbar, dock or home screen. Free and tiny, no app store needed.</div></div></div><button class="btn pri" type="button" data-inst style="margin-top:12px">⬇ Install app</button>`;}
+async function instGo(){if(window.__bip){const e=window.__bip;e.prompt();const r=await e.userChoice.catch(()=>null);window.__bip=null;if(r&&r.outcome==='accepted'){toast('Installed! 🎉','Right-click its icon on the taskbar and choose “Pin to taskbar” to keep it there');}instPaint();return;}
+ if(INST.ios()){modal(`<div style="text-align:center"><div style="font-size:52px">📲</div><h3>Add ApexSquad to your home screen</h3></div><ol style="line-height:1.9;padding-left:20px;font-weight:600"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg> (the square with an arrow pointing up).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>`,{ok:'Got it',cancel:''});return;}
+ if(INST.safariMac()){modal(`<div style="text-align:center"><div style="font-size:52px">💻</div><h3>Add ApexSquad to your Dock</h3></div><ol style="line-height:1.9;padding-left:20px;font-weight:600"><li>In Safari’s menu bar, click <b>File</b>.</li><li>Click <b>Add to Dock…</b></li><li>Click <b>Add</b>.</li></ol>`,{ok:'Got it',cancel:''});return;}
+ modal(`<div style="text-align:center"><div style="font-size:52px">💻</div><h3>Install ApexSquad</h3></div><p class="note">Your browser didn’t offer the install button yet. Try one of these:</p><ul style="line-height:1.9;padding-left:20px;font-weight:600"><li><b>Chrome or Edge:</b> click the install icon <b>⊕</b> at the right end of the address bar, or open the <b>⋮</b> menu → <b>Cast, save and share</b> → <b>Install page as app</b> (Edge: <b>⋯</b> → <b>Apps</b> → <b>Install this site as an app</b>).</li><li><b>Firefox:</b> doesn’t install sites on laptops. Open ApexSquad in Chrome or Edge to install it.</li></ul>`,{ok:'Got it',cancel:''});}
+document.addEventListener('click',e=>{if(e.target.closest('[data-inst]')){e.preventDefault();instGo();}});
+document.addEventListener('bip',instPaint);addEventListener('appinstalled',()=>{window.__bip=null;instPaint();});setTimeout(instPaint,500);
 
 // =============== START ===============
 applySkin();route();
