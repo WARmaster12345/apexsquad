@@ -8,9 +8,18 @@ service cloud.firestore {
     function isMember(cid) { return request.auth.uid in chat(cid).members; }
     function isAnn(cid) { return chat(cid).get('ann', false) == true; }
 
+    // Coins, items, Plus and stats can only be changed by the coins server (api/coins.js), never by the app directly.
+    function lockedKeys() { return ['coins','owned','plus','ach','spin','cnt','cntT','wk','lb','daily','dstreak','sentGift','admin','ageg','bdmd']; }
+    function eqOk(k) { return !(k in request.resource.data) || request.resource.data[k] == '' || request.resource.data[k] == resource.data.get(k, '') || resource.data.get('owned', {}).get(k + ':' + request.resource.data[k], false) == true; }
     match /profiles/{uid} {
       allow read: if signedIn();
-      allow create, update: if isOwner() || (signedIn() && request.auth.uid == uid && notBanned() && request.resource.data.get('admin', false) == false);
+      allow create: if isOwner() || (signedIn() && request.auth.uid == uid && notBanned()
+        && request.resource.data.get('coins', 0) <= 150 && request.resource.data.get('owned', {}).size() == 0
+        && request.resource.data.get('plus', 0) == 0 && request.resource.data.get('admin', false) == false
+        && !request.resource.data.keys().hasAny(['ach','cntT','wk','lb','ageg','bdmd','sentGift','dstreak']));
+      allow update: if isOwner() || (signedIn() && request.auth.uid == uid && notBanned()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(lockedKeys())
+        && eqOk('style') && eqOk('frame') && eqOk('bubble') && eqOk('badge') && eqOk('banner') && eqOk('kart') && eqOk('board') && eqOk('pieces') && eqOk('title'));
       allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
     match /usernames/{name} {
@@ -39,6 +48,14 @@ service cloud.firestore {
     match /banned/{uid} {
       allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
       allow write: if isOwner();
+    }
+    match /srv/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /giftsrv/{gid} {
+      allow read: if signedIn() && (resource.data.to == request.auth.uid || resource.data.from == request.auth.uid);
+      allow write: if false;
     }
     match /data/users/{uid}/{docId} {
       allow read, write: if signedIn() && request.auth.uid == uid;

@@ -955,7 +955,7 @@ const SKINS=[{id:'',n:'Grape',a:'#8b5cff',b:'#1c1730'},{id:'midnight',n:'Midnigh
 const WALLS=[{id:'',n:'None',bg:'var(--bg)'},{id:'dots',n:'Dots',bg:'radial-gradient(#8b5cff 2px,#1c1730 2.5px) 0 0/12px 12px'},{id:'waves',n:'Waves',bg:'repeating-radial-gradient(circle at 0 100%,#1c1730 0 6px,#8b5cff55 6px 8px)'},{id:'stars',n:'Stars',bg:'radial-gradient(#fff 1px,#0b1026 1.5px) 0 0/10px 10px'},{id:'grad',n:'Glow',bg:'linear-gradient(135deg,#8b5cff,#ff5ca8)'}];
 const plusTag='<span class="plusTag">PLUS</span>';
 function avatar(id,size='',opts={}){const nm=realName(id);return `<span role="button" tabindex="0" class="av ${size?'a-'+size:''} ${frc(id)} ${opts.dot!==false&&ONLINE.has(id)?'on':''}" data-prof="${esc(id)}" style="background:${colOf(id)}" aria-label="${esc(nm)}'s profile">${esc(initials(nm))}</span>`;}
-const nameHTML=(id,you=true)=>`<span class="${nsc(id)}">${esc(you?nameOf(id):realName(id))}</span>${badgeHTML(id)}${isAdmin(id)?'<span class="plusTag" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff);color:#fff">ADMIN</span>':isPlus(id)?plusTag:''}`;
+const nameHTML=(id,you=true)=>`<span class="${nsc(id)}">${esc(you?nameOf(id):realName(id))}</span>${typeof isBday==='function'&&isBday(id)?' 🎂':''}${badgeHTML(id)}${isAdmin(id)?'<span class="plusTag" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff);color:#fff">ADMIN</span>':isPlus(id)?plusTag:''}`;
 
 // ---------- toasts, dialogs ----------
 function toast(t,sub,onClick){const el=document.createElement('div');el.className='toast'+(onClick?' click':'');el.innerHTML=`<div style="min-width:0">${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;if(onClick)el.onclick=()=>{onClick();el.remove();};$('#toasts').appendChild(el);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>el.remove(),onClick?5000:2800);}
@@ -977,18 +977,23 @@ addEventListener('hashchange',route);
 function renderView(){if(VIEW==='shop')renderShop();else if(VIEW==='plus')renderPlus();else if(VIEW==='friends')renderFriends();else if(VIEW==='games')renderGamesHub();else if(VIEW==='me')renderMe();else if(VIEW==='revise')renderRevise();}
 
 // ---------- profile, coins ----------
-let dStreak=0,profReady=false,pend=0,pendCnt={m:0,g:0,w:0},dailyDue=false,flushT=0,writing=false,creating=false;
+let dailyAsked=false,dStreak=0,profReady=false,pend=0,pendCnt={m:0,g:0,w:0},dailyDue=false,flushT=0,writing=false,creating=false;
 const myP=()=>P(ME);
+let SRV=null;// null = not tried yet, true = coins server is live, false = not set up (old local mode)
+async function srv(action,body={}){if(SRV===false||typeof window.__idToken!=='function')return null;
+ try{const tok=await window.__idToken();if(!tok)return null;const r=await fetch('/api/coins',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({action,tz:new Date().getTimezoneOffset(),...body})});
+  if(r.status===503||r.status===404){SRV=false;return null;}SRV=true;const j=await r.json().catch(()=>({}));if(!r.ok)return {error:j.error||'Something went wrong, try again.'};return j;}catch(e){return null;}}
+const srvErr=r=>{if(r&&r.error){toast(r.error);return true;}return false;};
 const coins=()=>OWNER?INF:Math.max(0,(+myP().coins||0)+pend);
 const cnt=(id,k)=>(+((P(id).cnt||{})[k])||0)+(id===ME?pendCnt[k]:0);
 function earn(n,k){if(!profReady||!PROF[ME]||canWrite===false)return;if(OWNER){if(k)pendCnt[k]++;schedule(1200);return;}pend+=Math.round(n);if(k)pendCnt[k]++;paintCoins();schedule(1200);}
 function schedule(ms){clearTimeout(flushT);flushT=setTimeout(flush,ms);}
-async function flush(){if(writing||(!pend&&!dailyDue&&!pendCnt.m&&!pendCnt.g&&!pendCnt.w))return;writing=true;const add=pend,pc={...pendCnt},dd=dailyDue,c0=myP().cnt||{};pend=0;pendCnt={m:0,g:0,w:0};dailyDue=false;
+async function flush(){if(SRV===true){pend=0;pendCnt={m:0,g:0,w:0};dailyDue=false;return;}if(writing||(!pend&&!dailyDue&&!pendCnt.m&&!pendCnt.g&&!pendCnt.w))return;writing=true;const add=pend,pc={...pendCnt},dd=dailyDue,c0=myP().cnt||{};pend=0;pendCnt={m:0,g:0,w:0};dailyDue=false;
  const body={coins:(+myP().coins||0)+add,cnt:{m:(+c0.m||0)+pc.m,g:(+c0.g||0)+pc.g,w:(+c0.w||0)+pc.w}};if(dd){body.daily=today();if(dStreak)body.dstreak=dStreak;}
  try{await db.doc('profiles/'+ME).update(body);}catch(e){pend+=add;for(const k in pc)pendCnt[k]+=pc[k];dailyDue=dd;}
  writing=false;if(pend||dailyDue||pendCnt.m||pendCnt.g||pendCnt.w)schedule(1500);}
 async function withLock(fn){if(writing){toast('One second…');return false;}writing=true;clearTimeout(flushT);try{return await fn();}finally{writing=false;schedule(800);}}
-async function ensureProfile(){if(OWNER&&PROF[ME]&&!myP().admin&&canWrite!==false)db.doc('profiles/'+ME).update({admin:true}).catch(()=>{});if(PROF[ME]&&NAMES[ME]&&myP().name!==NAMES[ME]&&canWrite!==false){db.doc('profiles/'+ME).update({name:NAMES[ME]}).catch(()=>{});}if(PROF[ME]){if(myP().daily!==today()&&!dailyDue){const yd=new Date(Date.now()-864e5).toDateString(),ds=myP().daily===yd?(+myP().dstreak||0)+1:1;dStreak=ds;const b=(isPlus(ME)?100:50)+10*Math.min(ds,10);dailyDue=true;pend+=OWNER?0:b;toast('Daily bonus: +'+b+' coins',ds>1?'🔥 '+ds+'-day login streak'+(isPlus(ME)?' · Plus doubled it':''):(isPlus(ME)?'Plus doubled it':'Come back tomorrow for a streak bonus'));schedule(800);}if(!myP().user)askUsername(true);return;}
+async function ensureProfile(){if(OWNER&&PROF[ME]&&!myP().admin&&canWrite!==false)db.doc('profiles/'+ME).update({admin:true}).catch(()=>{});if(PROF[ME]&&NAMES[ME]&&myP().name!==NAMES[ME]&&canWrite!==false){db.doc('profiles/'+ME).update({name:NAMES[ME]}).catch(()=>{});}if(PROF[ME]){if(!dailyAsked&&myP().daily!==shopDay()&&myP().daily!==today()){dailyAsked=true;srv('daily').then(r=>{if(r&&r.bonus){toast('Daily bonus: +'+r.bonus+' coins',r.streak>1?'🔥 '+r.streak+'-day login streak':'Come back tomorrow for a streak bonus');}else if(r===null&&!dailyDue&&myP().daily!==today()){const yd=new Date(Date.now()-864e5).toDateString(),ds=myP().daily===yd?(+myP().dstreak||0)+1:1;dStreak=ds;const b=(isPlus(ME)?100:50)+10*Math.min(ds,10);dailyDue=true;pend+=OWNER?0:b;toast('Daily bonus: +'+b+' coins',ds>1?'🔥 '+ds+'-day login streak'+(isPlus(ME)?' · Plus doubled it':''):(isPlus(ME)?'Plus doubled it':'Come back tomorrow for a streak bonus'));schedule(800);}});}bdayCheck();if(!myP().user)askUsername(true);return;}
  if(creating||canWrite===false||!ME||ME==='anon')return;creating=true;
  try{await db.doc('profiles/'+ME).set({coins:150,name:NAMES[ME]||'',user:'',style:'',frame:'',owned:{},daily:today(),cnt:{m:0,g:0,w:0},friends:{},plus:0,bio:'',at:Date.now()});toast('Welcome to ApexSquad!','You got 150 coins to start');confetti(50);}catch(e){}creating=false;}
 function paintCoins(){const c=OWNER?'∞':coins();$('#shopCoins').textContent=c;$('#stCoins').textContent=c;if(VIEW==='shop')renderShop();if(VIEW==='plus')renderPlus();}
@@ -1225,12 +1230,13 @@ $('#v-shop').addEventListener('click',e=>{const t=e.target;const it=t.closest('[
  if(t.closest('[data-earnjump]')){e.preventDefault();$('#earnBox').scrollIntoView({behavior:'smooth'});}});
 $('#v-shop').addEventListener('change',e=>{const s=e.target.closest('[data-isort]');if(s){invSort=s.value;renderShop();}});
 async function buy(kind,id,price){if(!PROF[ME])return;if(coins()<price){toast('You need '+(price-coins())+' more coins','Play games to earn more');return;}
- const it=CAT[kind].items.find(x=>x.id===id);if(!(await confirmIt('Buy '+it.n+' for '+price+' coins?')))return;
+ const it=CAT[kind].items.find(x=>x.id===id);if(!(await confirmIt('Buy '+it.n+' for '+price.toLocaleString()+' coins?')))return;
+ const sr=await srv('buy',{kind,id});if(srvErr(sr))return;if(sr){toast('Unlocked '+it.n+'!');confetti(50);return;}
  await withLock(async()=>{const now=coins();if(now<price){toast('Not enough coins');return;}const add=pend;pend=0;try{await db.doc('profiles/'+ME).update(OWNER?{owned:{[kind+':'+id]:true},[kind]:id}:{coins:now-price,owned:{[kind+':'+id]:true},[kind]:id});toast('Unlocked '+it.n+'!');confetti(50);}catch(e){pend=add;fail(e);}});}
 async function equip(kind,id){await withLock(async()=>{try{await db.doc('profiles/'+ME).update({[kind]:id});}catch(e){fail(e);}});}
 
 // ---------- plus ----------
-const PLANS=[{d:7,p:1200,n:'1 week'},{d:30,p:4000,n:'1 month',best:1},{d:90,p:10000,n:'3 months'}];
+const PLANS=[{d:7,p:800,n:'1 week'},{d:30,p:2500,n:'1 month',best:1},{d:90,p:6000,n:'3 months'}];
 const PERKS=[
  ['Live typing','Friends see your message as you type it, letter by letter.','<path d="M4 6h16M4 12h10M4 18h7"/><path d="M18 14v6"/>'],
  ['Plus badge','A gold PLUS tag next to your name everywhere.','<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'],
@@ -1247,6 +1253,7 @@ function renderPlus(){if(OWNER){$('#plusState').innerHTML='You are the admin: Pl
 $('#plans').addEventListener('click',async e=>{const b=e.target.closest('[data-plan]');if(!b||!PROF[ME])return;const p=PLANS.find(x=>x.d===+b.dataset.plan);
  if(coins()<p.p){toast('You need '+(p.p-coins()).toLocaleString()+' more coins','Win games to earn them');return;}
  if(!(await confirmIt('Unlock Plus for '+p.n+'?',p.p.toLocaleString()+' coins','Unlock')))return;
+ {const sr=await srv('plus',{days:p.d});if(srvErr(sr))return;if(sr){toast('Welcome to Plus! ✨');confetti(120);return;}}
  await withLock(async()=>{const now=coins();if(now<p.p)return;const add=pend;pend=0;const base=Math.max(Date.now(),+myP().plus||0);try{await db.doc('profiles/'+ME).update({coins:now-p.p,plus:base+p.d*864e5});toast('Welcome to Plus! ✨');confetti(120);}catch(err){pend=add;fail(err);}});});
 
 // ---------- me ----------
@@ -1279,15 +1286,19 @@ $('#repList').addEventListener('click',async e=>{const b=e.target.closest('[data
 // ---------- coins from activity ----------
 function bumpMsg(){const d=today();if(ST.d!==d)ST={d,m:0,g:0};pendCnt.m++;schedule(1500);ST.m=(ST.m||0)+1;LS.set('stats',ST);misBump('m');}
 function rewardGame(G){const done=LS.get('rewarded',{});if(done[G.id])return;done[G.id]=1;const keys=Object.keys(done);if(keys.length>300)for(const k of keys.slice(0,100))delete done[k];LS.set('rewarded',done);
+ const win0=(G.win||[]).includes(ME);misBump('g');if(win0)misBump('w');if(G.type==='kart')misBump('k');if(G.type==='chess')misBump('c');
+ srv('reward',{gid:G.id}).then(r=>{if(r===null)return rewardLocal(G);if(r.error||r.already)return;if(r.amt)toast(r.win?'You won! +'+r.amt+' coins':'+'+r.amt+' coins for playing',r.win?'Nice one 🏆':'');if(r.win)confetti(90);});}
+function rewardLocal(G){
  const d=today();if(ST.d!==d)ST={d,m:0,g:0};const win=(G.win||[]).includes(ME);const mult=isPlus(ME)?1.5:1;const capped=(ST.g||0)>=30;
- const amt=capped?0:Math.round((25+(win?60:0))*mult);earn(amt,'g');misBump('g');if(win)misBump('w');if(G.type==='kart')misBump('k');if(G.type==='chess')misBump('c');if(win)pendCnt.w++;ST.g=(ST.g||0)+1;LS.set('stats',ST);
+ const amt=capped?0:Math.round((25+(win?60:0))*mult);earn(amt,'g');if(win)pendCnt.w++;ST.g=(ST.g||0)+1;LS.set('stats',ST);
  if(amt)toast(win?'You won! +'+amt+' coins':'+'+amt+' coins for playing',win?'Nice one 🏆':'');if(win)confetti(90);}
 
 // ---------- admin ----------
 function renderAdmin(){if(!OWNER)return;$('#adminBox').classList.remove('hide');const ids=Object.keys(PROF).filter(id=>id!==ME).sort((a,b)=>realName(a).localeCompare(realName(b)));
  $('#adminList').innerHTML=ids.length?ids.map(id=>{const p=P(id),b=!!BANNED[id];return `<div class="prow" style="flex-wrap:wrap">${avatar(id,'m')}<div class="nm" style="min-width:140px"><b>${nameHTML(id,false)}${b?' <span class="chip" style="background:var(--bad);color:#fff">Banned</span>':''}</b><small>${uname(id)?'@'+esc(uname(id))+' · ':''}<span class="coin">${(+p.coins||0).toLocaleString()}</span>${isPlus(id)?' · Plus':''}</small></div><button class="btn sm" data-adm="coins" data-id="${esc(id)}">+1,000 coins</button><button class="btn sm" data-adm="plus" data-id="${esc(id)}">Give Plus 30 days</button><button class="btn sm ${b?'mint':'danger'}" data-adm="${b?'unban':'ban'}" data-id="${esc(id)}">${b?'Unban':'Ban'}</button></div>`;}).join(''):'<p class="note">Nobody else has joined yet.</p>';}
 $('#adminBox').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(b){const id=b.dataset.id,k=b.dataset.adm,p=P(id);try{
-  if(k==='coins'){await db.doc('profiles/'+id).update({coins:(+p.coins||0)+1000});toast('Gave '+realName(id)+' 1,000 coins');}
+  if((k==='coins'||k==='plus')&&await (async()=>{const r=await srv('admin',k==='coins'?{to:id,coins:1000}:{to:id,plusDays:30});if(r&&!r.error){toast(k==='coins'?'Gave '+realName(id)+' 1,000 coins':realName(id)+' has Plus for 30 more days');return true;}if(r&&r.error){toast(r.error);return true;}return false;})()){}
+  else if(k==='coins'){await db.doc('profiles/'+id).update({coins:(+p.coins||0)+1000});toast('Gave '+realName(id)+' 1,000 coins');}
   else if(k==='plus'){await db.doc('profiles/'+id).update({plus:Math.max(Date.now(),+p.plus||0)+30*864e5});toast(realName(id)+' has Plus for 30 more days');}
   else if(k==='ban'){if(!(await confirmIt('Ban '+realName(id)+'?','They will be locked out of ApexSquad until you unban them.','Ban')))return;await db.doc('banned/'+id).set({by:ME,at:Date.now()});toast(realName(id)+' is banned');}
   else if(k==='unban'){await db.doc('banned/'+id).delete();toast(realName(id)+' is unbanned');}}catch(err){fail(err);}return;}
@@ -1298,19 +1309,20 @@ $('#adminBox').addEventListener('click',async e=>{const b=e.target.closest('[dat
 const MIS=[{k:'m',n:'Send 10 messages',t:10,r:40,e:'💬'},{k:'g',n:'Finish 3 games',t:3,r:75,e:'🎮'},{k:'w',n:'Win a game',t:1,r:100,e:'🏆'},{k:'r',n:'React to 5 messages',t:5,r:30,e:'😂'},{k:'k',n:'Finish a Kart race',t:1,r:60,e:'🏎️'},{k:'c',n:'Play a game of Chess',t:1,r:50,e:'♟️'},{k:'s',n:'Play a solo game for 3 minutes',t:1,r:40,e:'⛳'},{k:'q',n:'Finish a revision quiz',t:1,r:60,e:'📚',site:1}];
 const ACH=[{id:'w1',n:'First win',e:'🥇',r:100,ok:()=>cnt(ME,'w')>=1},{id:'w10',n:'10 wins',e:'🏆',r:300,ok:()=>cnt(ME,'w')>=10},{id:'w50',n:'50 wins',e:'👑',r:1000,ok:()=>cnt(ME,'w')>=50},
  {id:'g10',n:'10 games',e:'🎮',r:150,ok:()=>cnt(ME,'g')>=10},{id:'g50',n:'50 games',e:'🕹️',r:500,ok:()=>cnt(ME,'g')>=50},{id:'g200',n:'200 games',e:'💎',r:1500,ok:()=>cnt(ME,'g')>=200},
- {id:'m100',n:'100 messages',e:'💬',r:100,ok:()=>cnt(ME,'m')>=100},{id:'m1000',n:'1,000 messages',e:'📣',r:500,ok:()=>cnt(ME,'m')>=1000},
+ {id:'k5',n:'5 Kart wins',e:'🏎️',r:200,ok:()=>(((myP().cntT||{}).kart||{}).w||0)>=5},{id:'c5',n:'5 Chess wins',e:'♟️',r:200,ok:()=>(((myP().cntT||{}).chess||{}).w||0)>=5},
  {id:'f1',n:'First friend',e:'🤝',r:50,ok:()=>friendIds().length>=1},{id:'f5',n:'5 friends',e:'👥',r:200,ok:()=>friendIds().length>=5},{id:'f10',n:'10 friends',e:'🎉',r:500,ok:()=>friendIds().length>=10},
  {id:'s7',n:'7-day login streak',e:'🔥',r:500,ok:()=>(+myP().dstreak||0)>=7},{id:'gift1',n:'Send a gift',e:'🎁',r:100,ok:()=>!!(myP().sentGift)}];
 function misState(){const d=today();let m=LS.get('mis',null);if(!m||m.d!==d){let h=0;for(const ch of d+ME)h=(h*31+ch.charCodeAt(0))>>>0;const pool=MIS.filter(x=>!x.site||typeof rvTops==='function').map(x=>x.k);const pick=[];while(pick.length<3&&pool.length){h=(h*1103515245+12345)>>>0;pick.push(pool.splice(h%pool.length,1)[0]);}m={d,pick,c:{},got:{}};LS.set('mis',m);}return m;}
 function misBump(k){const m=misState();if(!m.pick.includes(k))return;const def=MIS.find(x=>x.k===k);const was=(m.c[k]||0)>=def.t;m.c[k]=(m.c[k]||0)+1;LS.set('mis',m);if(!was&&m.c[k]>=def.t)toast('🎯 Mission done: '+def.n,'Claim +'+def.r+' coins in the Shop');if(VIEW==='shop')renderEarn();}
-function misClaim(k){const m=misState(),def=MIS.find(x=>x.k===k);if(!def||m.got[k]||(m.c[k]||0)<def.t)return;m.got[k]=1;LS.set('mis',m);earn(def.r);toast('+'+def.r+' coins','Mission complete 🎯');confetti(40);renderEarn();}
-async function achClaim(id){const a=ACH.find(x=>x.id===id);if(!a||!a.ok()||(myP().ach||{})[id])return;await withLock(async()=>{try{await db.doc('profiles/'+ME).update(OWNER?{ach:{[id]:true}}:{ach:{[id]:true},coins:coins()+a.r});toast('🏅 '+a.n+': +'+a.r+' coins');confetti(60);}catch(e){fail(e);}});renderEarn();}
+async function misClaim(k){const m=misState(),def=MIS.find(x=>x.k===k);if(!def||m.got[k]||(m.c[k]||0)<def.t)return;const r=await srv('mission',{k});if(srvErr(r))return;m.got[k]=1;LS.set('mis',m);if(r===null)earn(def.r);toast('+'+def.r+' coins','Mission complete 🎯');confetti(40);renderEarn();}
+async function achClaim(id){const a=ACH.find(x=>x.id===id);if(!a||!a.ok()||(myP().ach||{})[id])return;const sr=await srv('ach',{id});if(srvErr(sr))return;if(sr){toast('🏅 '+a.n+': +'+a.r+' coins');confetti(60);renderEarn();return;}await withLock(async()=>{try{await db.doc('profiles/'+ME).update(OWNER?{ach:{[id]:true}}:{ach:{[id]:true},coins:coins()+a.r});toast('🏅 '+a.n+': +'+a.r+' coins');confetti(60);}catch(e){fail(e);}});renderEarn();}
 const SPIN=[[20,30],[40,25],[75,20],[120,13],[200,8],[500,3.5],[1000,.5]];
-async function doSpin(){if(myP().spin===today()){toast('Come back tomorrow for another spin');return;}let r=Math.random()*100,prize=20;for(const [v,w] of SPIN){if(r<w){prize=v;break;}r-=w;}if(isPlus(ME))prize*=2;
+async function doSpin(){if(myP().spin===today()||myP().spin===shopDay()){toast('Come back tomorrow for another spin');return;}let r=Math.random()*100,prize=20;for(const [v,w] of SPIN){if(r<w){prize=v;break;}r-=w;}if(isPlus(ME))prize*=2;
  const w=$('#spinW');if(w){w.style.transform=`rotate(${1440+Math.floor(Math.random()*360)}deg)`;}const b=$('#spinBtn');if(b)b.disabled=true;
- await new Promise(r=>setTimeout(r,2300));await withLock(async()=>{try{await db.doc('profiles/'+ME).update(OWNER?{spin:today()}:{spin:today(),coins:coins()+prize});toast('🎰 You won '+prize+' coins!',isPlus(ME)?'Plus doubled your prize':'');confetti(prize>=200?90:40);}catch(e){fail(e);}});renderEarn();}
+ const sr=await srv('spin');if(sr&&sr.error){await new Promise(r=>setTimeout(r,800));toast(sr.error);renderEarn();return;}if(sr)prize=sr.prize;
+ await new Promise(r=>setTimeout(r,2300));if(sr){toast('🎰 You won '+prize+' coins!',isPlus(ME)?'Plus doubled your prize':'');confetti(prize>=200?90:40);renderEarn();return;}await withLock(async()=>{try{await db.doc('profiles/'+ME).update(OWNER?{spin:today()}:{spin:today(),coins:coins()+prize});toast('🎰 You won '+prize+' coins!',isPlus(ME)?'Plus doubled your prize':'');confetti(prize>=200?90:40);}catch(e){fail(e);}});renderEarn();}
 let soloMin=0;setInterval(()=>{if(typeof GV==='string'&&GV.startsWith('solo-')&&!$('#gv').classList.contains('hide')&&!document.hidden){soloMin++;if(soloMin%3===0){const d=today();if(ST.d!==d)ST={d,m:0,g:0};misBump('s');}}},60000);
-function renderEarn(){const el=$('#earnBox');if(!el||!PROF[ME])return;const m=misState(),p=myP(),spun=p.spin===today(),ach=p.ach||{};
+function renderEarn(){const el=$('#earnBox');if(!el||!PROF[ME])return;const m=misState(),p=myP(),spun=p.spin===today()||p.spin===shopDay(),ach=p.ach||{};
  const mis=m.pick.map(k=>{const d=MIS.find(x=>x.k===k),c=Math.min(d.t,m.c[k]||0),done=c>=d.t;return `<div class="mis"><span class="mi">${d.e}</span><div class="mt"><b>${esc(d.n)}</b><div class="mbar"><i style="width:${c/d.t*100}%"></i></div></div>${m.got[k]?'<span class="chip">Claimed ✓</span>':done?`<button class="btn sm mint" type="button" data-mis="${k}">Claim <span class="coin">${d.r}</span></button>`:`<span class="chip">${c}/${d.t} · <span class="coin">${d.r}</span></span>`}</div>`;}).join('');
  const achs=ACH.map(a=>{const got=ach[a.id],ready=!got&&a.ok();return `<button type="button" class="ach ${got?'done':ready?'ready':''}" ${ready?`data-ach="${a.id}"`:'disabled'}><span class="ai">${a.e}</span>${esc(a.n)}<br><span class="coin">${a.r}</span>${got?' ✓':ready?' · Claim!':''}</button>`;}).join('');
  el.innerHTML=`<div class="earnTop"><div class="card spin"><div class="spinW" id="spinW"></div><div><b>Daily spin</b><p class="note" style="margin:2px 0 8px">Win 20 to 1,000 coins once a day${isPlus(ME)?' (Plus doubles it)':''}.</p><button class="btn ${spun?'':'pri'}" id="spinBtn" type="button" ${spun?'disabled':''}>${spun?'Spun today ✓':'🎰 Spin!'}</button></div></div>
@@ -1332,19 +1344,28 @@ async function sendGift(to,g){const cid=dmId(to);
  const ok=await send({k:'gift',to,...g},cid);if(!ok)throw {code:'unavailable',message:'gift not sent'};
  try{await db.doc('profiles/'+ME).update({sentGift:(+myP().sentGift||0)+1});}catch(e){}
  GIFTLOG.unshift({to,...g,at:Date.now()});GIFTLOG=GIFTLOG.slice(0,20);LS.set('giftlog',GIFTLOG);}
-async function giftItem(kind,id){const it0=CAT[kind].items.find(x=>x.id===id);if(!it0)return;const it={...it0,p:priceOf(kind,id)};
+async function giftItem(kind,id){if(SRV!==false){const it0=CAT[kind].items.find(x=>x.id===id);if(!it0)return;const pr=priceOf(kind,id);
+ const r=await pickFriend('Gift '+it0.n,`<p class="note">It costs you <span class="coin">${pr.toLocaleString()}</span>. Pick who gets it.</p>`);if(!r)return;
+ const sr=await srv('gift',{to:r.to,kind,id,msg:(r.msg||'').slice(0,80)});if(srvErr(sr))return;if(sr){GIFTLOG.unshift({to:r.to,kind,id,at:Date.now()});LS.set('giftlog',GIFTLOG.slice(0,20));GIFT_TO=null;toast('🎁 Gift sent to '+realName(r.to)+'!',it0.n+' · it’s waiting in your chat');confetti(50);renderEarn();return;}}
+ return giftItemLocal(kind,id);}
+async function giftItemLocal(kind,id){const it0=CAT[kind].items.find(x=>x.id===id);if(!it0)return;const it={...it0,p:priceOf(kind,id)};
  const r=await pickFriend('Gift '+it.n,`<p class="note">It costs you <span class="coin">${it.p}</span>. Pick who gets it.</p>`);if(!r)return;const to=r.to;
  if(((P(to).owned||{})[kind+':'+id])){toast(realName(to)+' already has '+it.n);return;}if(coins()<it.p){toast('You need '+(it.p-coins())+' more coins');return;}
  await withLock(async()=>{const now=coins();if(now<it.p){toast('Not enough coins');return;}const add=pend;pend=0;try{if(!OWNER)await db.doc('profiles/'+ME).update({coins:now-it.p});await sendGift(to,{kind,id,msg:(r.msg||'').slice(0,80)});toast('🎁 Gift sent to '+realName(to)+'!',it.n+' · it’s waiting in your chat');confetti(50);GIFT_TO=null;}catch(e){pend=add;fail(e);}});renderEarn();}
 async function giftCoins(pre){if(typeof pre!=='string')pre=null;const r=await pickFriend('Send coins',`<label class="lb" for="gamt">How many coins?</label><input id="gamt" class="field" name="amt" type="number" min="10" max="5000" step="10" value="100"><p class="note">You have <span class="coin">${OWNER?'∞':coins().toLocaleString()}</span>. Up to 5,000 at a time.</p>`,'Send coins',pre);if(!r)return;
  const amt=Math.floor(+r.amt||0);if(!(amt>=10&&amt<=5000)){toast('Pick between 10 and 5,000 coins');return;}if(coins()<amt){toast('You only have '+coins()+' coins');return;}
+ {const sr=await srv('gift',{to:r.to,coins:amt,msg:(r.msg||'').slice(0,80)});if(srvErr(sr))return;if(sr){GIFTLOG.unshift({to:r.to,coins:amt,at:Date.now()});LS.set('giftlog',GIFTLOG.slice(0,20));toast('🎁 Sent '+amt+' coins to '+realName(r.to));confetti(40);renderEarn();return;}}
  await withLock(async()=>{const now=coins();if(now<amt){toast('Not enough coins');return;}const add=pend;pend=0;try{if(!OWNER)await db.doc('profiles/'+ME).update({coins:now-amt});await sendGift(r.to,{coins:amt,msg:(r.msg||'').slice(0,80)});toast('🎁 Sent '+amt+' coins to '+realName(r.to));confetti(40);}catch(e){pend=add;fail(e);}});renderEarn();}
 const GOPENED=new Set(LS.get('gopened',[]));
 async function openGift(m){if(!m||m.k!=='gift'||m.to!==ME||m.gc||GOPENED.has(m.id))return;GOPENED.add(m.id);LS.set('gopened',[...GOPENED].slice(-200));m.gc=Date.now();document.querySelectorAll(`[data-gopen="${m.id}"]`).forEach(b=>{b.disabled=true;b.textContent='Opening…';});const g=m;
+ if(m.gs){const sr=await srv('giftopen',{gs:m.gs});if(!sr||sr.error){GOPENED.delete(m.id);m.gc=0;toast(sr?sr.error:'Couldn’t open it right now, try again');renderMsgsSafe();return;}giftReveal(g);return;}
  await withLock(async()=>{const up={};if(g.coins){if(!OWNER)up.coins=coins()+Math.min(5000,Math.max(0,+g.coins||0));}else if(g.kind&&okItem(g.kind,g.id))up.owned={[g.kind+':'+g.id]:true};
   if(!(await patchMsg(m,{gc:Date.now()}))){GOPENED.delete(m.id);m.gc=0;return;}try{if(Object.keys(up).length)await db.doc('profiles/'+ME).update(up);}catch(e){fail(e);return;}
+  giftReveal(g);});}
+function renderMsgsSafe(){try{renderMsgs();}catch(e){}}
+function giftReveal(g){{
   const rec=LS.get('giftin',[]);rec.unshift({...g,from:g.by});LS.set('giftin',rec.slice(0,20));
-  confetti(90);modal(`<div style="text-align:center"><div class="giftPop">🎁</div><h3>${esc(realName(g.by))} sent you a gift!</h3><p style="font:800 22px var(--hd)">${esc(giftName(g))}</p>${g.msg?`<p class="note">“${esc(g.msg)}”</p>`:''}<p class="note">${g.coins?'The coins are in your balance.':'It’s in your Shop now. Tap Equip to use it.'}</p></div>`,{ok:g.coins?'Yay!':'Equip it now',cancel:g.coins?'':'Later'}).then(r=>{if(r&&!g.coins)equip(g.kind,g.id);});});}
+  confetti(90);modal(`<div style="text-align:center"><div class="giftPop">🎁</div><h3>${esc(realName(g.by))} sent you a gift!</h3><p style="font:800 22px var(--hd)">${esc(giftName(g))}</p>${g.msg?`<p class="note">“${esc(g.msg)}”</p>`:''}<p class="note">${g.coins?'The coins are in your balance.':'It’s in your Shop now. Tap Equip to use it.'}</p></div>`,{ok:g.coins?'Yay!':'Equip it now',cancel:g.coins?'':'Later'}).then(r=>{if(r&&!g.coins)equip(g.kind,g.id);});}}
 function giftCard(m,me){const to=m.to,mine=to===ME,opened=!!m.gc||(mine&&GOPENED.has(m.id));
  const what=(me||opened)?esc(giftName(m)):'A surprise 🤫';
  return `<div class="giftCard ${opened?'open':''}"><span class="gIc">${opened?'🎉':'🎁'}</span><div><b>${me?'You sent '+esc(realName(to).split(' ')[0])+' a gift':mine?'A gift for you!':esc(realName(m.by).split(' ')[0])+' sent '+esc(realName(to).split(' ')[0])+' a gift'}</b><span class="st">${what}</span>${m.msg?`<span class="st">“${esc(m.msg)}”</span>`:''}${mine&&!opened?`<button class="btn mint" type="button" data-gopen="${esc(m.id)}">Open gift</button>`:opened?'<span class="chip">Opened ✓</span>':''}</div></div>`;}
@@ -1354,6 +1375,24 @@ async function giftTo(id){const r=await modal(`<h3>Send ${esc(realName(id).split
  if(r){giftCoins(id);}else{GIFT_TO=id;location.hash='#shop';toast('Tap 🎁 on any item to gift it to '+realName(id).split(' ')[0]);}}
 let GIFT_TO=null;
 document.addEventListener('click',e=>{const g=e.target.closest('[data-giftto]');if(g){e.preventDefault();const id=g.dataset.giftto;document.querySelectorAll('.modalBg').forEach(x=>x.__done&&x.__done(null));giftTo(id);}});
+
+
+// ---------- birthday (asked once, kept private on the server) ----------
+let bdayBusy=false,bdayGiftAsked=false;
+const todayMD=()=>{const d=new Date();return String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const isBday=id=>!!P(id).bdmd&&P(id).bdmd===todayMD();
+function bdayCheck(){setTimeout(bdayRun,2500);}
+async function bdayRun(){if(bdayBusy||!PROF[ME]||ME==='anon')return;if(!myP().user||document.querySelector('.modalBg')){setTimeout(bdayRun,3000);return;}if(SRV===null)await srv('hello');if(SRV!==true)return;const p=myP();
+ if(p.ageg==='u13'&&!OWNER){bdayBlock();return;}
+ if(!p.ageg){bdayBusy=true;const max=new Date().toISOString().slice(0,10);
+  for(;;){const r=await modal(`<div style="text-align:center"><div style="font-size:56px">🎂</div><h3>When’s your birthday?</h3><p class="note">We use it to keep ApexSquad right for your age, and you get a free surprise item from the shop every birthday! <b>You can only set this once</b>, so check it carefully. Only you can see the year.</p></div><label class="lb" for="bdIn">Your birthday</label><input id="bdIn" class="field" type="date" name="d" max="${max}" min="1920-01-01" required>`,{ok:'Save my birthday',cancel:''});
+   const d=r&&r.d;if(!d){toast('Please enter your birthday to keep using ApexSquad');continue;}
+   const ok=await confirmIt('Is '+new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+' right?','You can’t change it later.','Yes, save it');if(!ok)continue;
+   const sr=await srv('bday-set',{date:d});if(sr&&sr.error){toast(sr.error);if(/already set/.test(sr.error))break;continue;}if(sr&&sr.ageg==='u13'&&!OWNER){bdayBusy=false;bdayBlock();return;}toast('Birthday saved 🎂');break;}
+  bdayBusy=false;}
+ if(isBday(ME)&&!bdayGiftAsked){bdayGiftAsked=true;const r=await srv('bday-gift');if(r&&!r.error&&!r.already){const it=r.item&&CAT[r.item.k]&&CAT[r.item.k].items.find(x=>x.id===r.item.id);confetti(150);
+  modal(`<div style="text-align:center"><div class="giftPop">🎂</div><h3>Happy birthday, ${esc(realName(ME).split(' ')[0])}!</h3><p class="note">Here’s your birthday present from ApexSquad:</p>${it?`<div class="fsheet r-${RAR(it)[0]}" style="min-height:140px;margin:10px 0"><span class="fpv">${shopPv(r.item.k,it,realName(ME))}</span></div><p style="font:800 20px var(--hd)">${esc(it.n)} <span class="note">(${esc(CAT[r.item.k].title)})</span></p>`:''}<p style="font:800 18px var(--hd)">+ <span class="coin">${r.coins}</span> coins</p></div>`,{ok:it?'Equip it now':'Yay!',cancel:it?'Later':''}).then(x=>{if(x&&it)equip(r.item.k,r.item.id);});}}}
+function bdayBlock(){const w=document.createElement('div');w.className='modalBg';w.style.zIndex=300;w.innerHTML=`<div class="modal" style="text-align:center"><div style="font-size:56px">👋</div><h3>ApexSquad is for ages 13 and up</h3><p class="note">Sorry! Because ApexSquad has open chat with people online, you need to be 13 or older to use it. Come back on your 13th birthday!</p><button class="btn pri" type="button" onclick="window.__signOut&&window.__signOut()">Sign out</button></div>`;document.body.appendChild(w);}
 
 // =============== GAMES ===============
 const GI={
@@ -1905,7 +1944,7 @@ GT.kart={n:'Kart',d:'Drift, boost and throw bananas in a live race against frien
    if(live.joy)inp.steer=Math.max(-1,Math.min(1,live.joy[0]*1.4));
    const wasDone=m.done;spd=ktPhys(m,inp,dt,T,started,now);
    if((edge('x')||edge('e'))&&started&&!m.done&&m.spin<=0)ktUseItem(m,K,T,now/1000);
-   if(m.lap>=st.laps&&!m.done){m.done=true;const ms=now-st.start;gwrite(G.id,{st:{fin:{[ME]:ms}}});toast('🏁 Finished in '+(ms/1000).toFixed(1)+'s!');ktSnd(523,1046,.5,'square',.06);}
+   if(m.lap>=st.laps&&!m.done){m.done=true;const ms=now-st.start;gwrite(G.id,{st:{fin:{[ME]:ms},...(m.best?{lap:{[ME]:Math.round(m.best)}}:{})}});toast('🏁 Finished in '+(ms/1000).toFixed(1)+'s!');ktSnd(523,1046,.5,'square',.06);}
    if(m.lapEv&&now-m.lapEv<50&&m.lap>=1&&m.lap<st.laps){K.flash={t:now,txt:m.lap===st.laps-1?'FINAL LAP!':'Lap '+(m.lap+1)};ktSnd(660,990,.25,'square',.05);}
    const tg=T.tg[m.ti];if(started&&!m.done&&spd>120&&(Math.cos(m.a)*tg[0]+Math.sin(m.a)*tg[1])<-.4)K.wrong+=dt;else K.wrong=0;}
   if(m&&m.shield>0)m.shield-=dt;
@@ -2099,7 +2138,7 @@ function loDay(){const d=today();let x=LS.get('loday',{});if(x.d!==d)x={d,w:0};r
 function loStop(){cancelAnimationFrame(LO.raf);LO.raf=0;if(LO.ph==='fly'&&!LO.cashed){LO.ph='crash';}}
 GT.liftoff={n:'Liftoff',d:'A rocket climbs and the multiplier rises. Cash out before it flies away! Coins only, just for fun.',pp:'Coins',solo:1,custom:1,c:'#f59e0b',c2:'#9a3412',
  open(){GV='solo-liftoff';$('#gv').classList.remove('hide');$('#gvName').textContent='Liftoff';$('#gvPls').innerHTML='';$('#gvQuit').classList.add('hide');gvKey='';setPresence();
-  const el=$('#gvBody');el.innerHTML=`<div class="lo"><div class="loHist"></div><div class="loStage"><canvas></canvas><div class="loBig">1.00×</div><div class="loMsg"></div></div>
+  const el=$('#gvBody');if(!OWNER&&SRV===true&&!['16','18'].includes(myP().ageg)){el.innerHTML=`<div class="lobby"><div style="font-size:64px">🚀</div><h2>Liftoff is for ages 16 and up</h2><p class="note">It’s a betting-style game, so it unlocks on your 16th birthday. There are plenty of other games to earn coins with!</p><button class="btn pri" type="button" onclick="location.hash='#games';closeGame()">Back to games</button></div>`;return;}el.innerHTML=`<div class="lo"><div class="loHist"></div><div class="loStage"><canvas></canvas><div class="loBig">1.00×</div><div class="loMsg"></div></div>
    <div class="loCtl card"><div class="loRow"><label class="lb" style="margin:0" for="loBet">Bet</label><span class="coin" id="loBal"></span></div>
    <div class="loRow"><input id="loBet" class="field" type="number" min="${LO_MIN}" max="${LO_MAX}" step="10" value="${LO.bet}" inputmode="numeric"><button class="btn sm" data-lb="half">½</button><button class="btn sm" data-lb="dbl">2×</button><button class="btn sm" data-lb="max">Max</button></div>
    <div class="loRow"><label class="lb" style="margin:0;white-space:nowrap" for="loAuto">Auto cash out at</label><input id="loAuto" class="field" type="number" min="1.1" step="0.1" placeholder="Off" value="${LO.auto||''}" style="max-width:120px"><span class="note">×</span></div>
@@ -2112,14 +2151,20 @@ GT.liftoff={n:'Liftoff',d:'A rocket climbs and the multiplier rises. Cash out be
  paint(){if(!$('.lo'))return;$('#loBal').textContent=OWNER?'∞':coins().toLocaleString();const day=loDay();
   $('.loHist').innerHTML=LO.hist.slice(-14).reverse().map(m=>`<span class="chip" style="${m>=2?'background:#2ee6a822;color:var(--mint)':m<1.2?'background:#ff5c7a22;color:var(--bad)':''}">${m.toFixed(2)}×</span>`).join('');
   const go=$('.loGo');go.textContent=LO.ph==='fly'?(LO.cashed?'Cashed out!':'Cash out '+Math.floor(LO.bet*loMult(Date.now()-LO.t0)).toLocaleString()):'Launch';go.classList.toggle('mint',LO.ph==='fly'&&!LO.cashed);go.disabled=LO.ph==='fly'&&!!LO.cashed;
-  $('.loNote').textContent=OWNER?'Admin: unlimited coins.':'Bets today: '+day.w.toLocaleString()+' of '+LO_DAILY.toLocaleString()+' coins. Coins are just for fun: they can\'t be bought or cashed out.';},
+  $('.loNote').textContent=OWNER?'Admin: unlimited coins.':SRV===true?'Max bet '+(myP().ageg==='16'?'200':'1,000')+' · up to '+(myP().ageg==='16'?'1,000':'3,000')+' coins a day. Coins are just for fun: they can\'t be bought or cashed out.':'Bets today: '+day.w.toLocaleString()+' of '+LO_DAILY.toLocaleString()+' coins. Coins are just for fun: they can\'t be bought or cashed out.';},
  feedPaint(){const L=$('.loFeedList');if(!L)return;const w=Object.values(LO.feed).filter(x=>x&&x.by).sort((a,b)=>b.at-a.at).slice(0,12);resolveNames(w.map(x=>x.by)).then(()=>{L.innerHTML=w.length?w.map(x=>`<div style="display:flex;gap:8px;align-items:center;margin-top:6px">${avatar(x.by,'xs',{dot:false})}<span style="flex:1"><b style="color:var(--ink)">${esc(nm1(x.by))}</b> cashed out at <b style="color:var(--mint)">${(+x.m).toFixed(2)}×</b></span><span class="coin">+${(+x.amt).toLocaleString()}</span></div>`).join(''):'No big wins yet. Be the first!';});},
  launch(){if(!PROF[ME]){toast('Your profile is still loading');return;}const bet=Math.floor(+$('#loBet').value||0);const auto=+$('#loAuto').value||0;
   if(bet<LO_MIN){toast('Minimum bet is '+LO_MIN);return;}if(bet>LO_MAX){toast('Maximum bet is '+LO_MAX.toLocaleString());return;}if(!OWNER&&bet>coins()){toast('Not enough coins');return;}
   const day=loDay();if(!OWNER&&day.w+bet>LO_DAILY){toast('Daily limit reached','You can bet '+LO_DAILY.toLocaleString()+' coins a day. Come back tomorrow!');return;}
-  if(!OWNER){day.w+=bet;LS.set('loday',day);}LO.bet=bet;LO.auto=auto>=1.01?auto:0;earn(-bet);LO.ph='fly';LO.cashed=0;LO.crash=loCrashPoint();LO.t0=Date.now();$('.loMsg').textContent='';
+  if(SRV!==false){$('.loGo').disabled=true;srv('lo-bet',{bet,auto}).then(r=>{$('.loGo').disabled=false;if(r&&r.error){toast(r.error);return;}if(r===null)return GT.liftoff.launchLocal(bet,auto);LO.srv=1;LO.lim=r.limit;LO.bet=bet;LO.auto=auto>=1.01?auto:0;LO.ph='fly';LO.cashed=0;LO.crash=1e9;LO.t0=Date.now();$('.loMsg').textContent='';GT.liftoff.fly();
+    clearInterval(LO.poll);LO.poll=setInterval(()=>{if(LO.ph!=='fly'){clearInterval(LO.poll);return;}srv('lo-status').then(s=>{if(!s||s.error||LO.ph!=='fly')return;if(s.cashed&&!LO.cashed)GT.liftoff.cashShow(s.cashed,s.win);if(s.crashed||s.idle||s.cashed){LO.crash=s.crash||loMult(Date.now()-LO.t0);clearInterval(LO.poll);}});},700);});return;}
+  GT.liftoff.launchLocal(bet,auto);},
+ launchLocal(bet,auto){const day=loDay();if(!OWNER){day.w+=bet;LS.set('loday',day);}LO.srv=0;LO.bet=bet;LO.auto=auto>=1.01?auto:0;earn(-bet);LO.ph='fly';LO.cashed=0;LO.crash=loCrashPoint();LO.t0=Date.now();$('.loMsg').textContent='';GT.liftoff.fly();},
+ fly(){
   const loop=()=>{if(LO.ph!=='fly')return;const m=loMult(Date.now()-LO.t0);if(!LO.cashed&&LO.auto&&m>=LO.auto)GT.liftoff.cash(LO.auto);if(m>=LO.crash){GT.liftoff.boom();return;}GT.liftoff.draw();GT.liftoff.paint();LO.raf=requestAnimationFrame(loop);};LO.raf=requestAnimationFrame(loop);GT.liftoff.paint();},
- cash(at){if(LO.ph!=='fly'||LO.cashed)return;const m=at||loMult(Date.now()-LO.t0);if(m>=LO.crash)return;LO.cashed=m;const win=Math.floor(LO.bet*m);earn(win);ding(true);
+ cash(at){if(LO.ph!=='fly'||LO.cashed)return;if(LO.srv){if(LO.asking)return;LO.asking=1;srv('lo-cash').then(r=>{LO.asking=0;if(!r||r.error){if(r)toast(r.error);return;}if(r.cashed)GT.liftoff.cashShow(r.cashed,r.win);if(r.crash)LO.crash=r.crash;else if(r.crashed)LO.crash=loMult(Date.now()-LO.t0);});return;}
+  const m=at||loMult(Date.now()-LO.t0);if(m>=LO.crash)return;earn(Math.floor(LO.bet*m));GT.liftoff.cashShow(m,Math.floor(LO.bet*m));},
+ cashShow(m,win){if(LO.cashed)return;LO.cashed=m;ding(true);
   $('.loMsg').innerHTML=`<span style="color:var(--mint)">You cashed out at ${m.toFixed(2)}× · +${win.toLocaleString()}</span>`;if(m>=5)confetti(60);
   if(m>=3&&db){const id=newId();const fe=Object.entries(LO.feed).filter(([,x])=>x).sort((a,b)=>a[1].at-b[1].at);const patch={w:{[id]:{by:ME,m,amt:win,at:Date.now()}}};if(fe.length>25)for(const [k] of fe.slice(0,fe.length-25))patch.w[k]=null;
    db.doc('games/'+LO_FEED).update(patch).catch(e=>{if(e&&e.code==='invalid_argument')db.doc('games/'+LO_FEED).set({type:'feed',w:{[id]:{by:ME,m,amt:win,at:Date.now()}}}).catch(()=>{});});}
