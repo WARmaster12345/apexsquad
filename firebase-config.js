@@ -11,4 +11,4 @@ export const firebaseConfig = {
 // The owner's Google email: this account sees reports and can delete any message.
 export const OWNER_EMAIL = "aryanjain2040@gmail.com";
 // Web push key for notifications when ApexSquad is closed (Firebase > Project settings > Cloud Messaging > Web Push certificates).
-export const VAPID_KEY = "";
+export const VAPID_KEY = "BMtg5Pcx0N0aIDnXrG7Zjv-8XNmuRE9Xpm1uB-QUuAFKeKOlhXJnOR0Ye5dmj_qeuaID3AWM83dl1fFCYW9dLXk";
