@@ -512,6 +512,7 @@ main{height:100dvh;overflow:hidden;position:relative}
    <label class="swl"><input type="checkbox" id="notifyOn" checked> Pop-ups for messages in other chats</label>
    <label class="swl"><input type="checkbox" id="liveOn" checked> Live typing: friends see what I type as I type it (Plus)</label>
   </div>
+  <div id="adminBox" class="hide"><div class="sec"><h2>Admin powers</h2><span class="plusTag" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff);color:#fff">ADMIN</span></div><div class="card" style="margin-bottom:10px"><p style="margin:0 0 10px">You have infinite coins, Plus forever and every shop item for free. You can delete any message, post in the 📢 Announcements channel (everyone is in it and nobody can leave), and manage players below.</p><button class="btn pri" data-annopen>Open Announcements</button></div><div class="plist" id="adminList"></div></div>
   <div id="repBox" class="hide"><div class="sec"><h2>Reports</h2><span class="note">Only you, the owner, see these.</span></div><div id="repList"></div></div>
   <div class="sec"><h2>Your account</h2></div>
   <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="exportBtn">Export my data</button><button class="btn danger" id="deleteBtn">Delete my account</button><button class="btn ghost" onclick="window.__signOut&&window.__signOut()">Sign out</button></div>
@@ -570,7 +571,9 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>new Date().toDateString();
 const onlyEmoji=t=>{const s=String(t||'').trim();if(!s||s.length>16)return false;return /^(\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f|\s)+$/u.test(s)&&!/^[\d#*\s]+$/.test(s);};
 const P=id=>PROF[id]||{};
-const isPlus=id=>(+P(id).plus||0)>Date.now();
+const isAdmin=id=>id===ME?OWNER:!!P(id).admin;
+const isPlus=id=>isAdmin(id)||(+P(id).plus||0)>Date.now();
+const INF=1e9;let BANNED={};const ANN='announcements';
 
 // ---------- cosmetics ----------
 const CAT={
@@ -584,7 +587,7 @@ const SKINS=[{id:'',n:'Grape',a:'#8b5cff',b:'#1c1730'},{id:'midnight',n:'Midnigh
 const WALLS=[{id:'',n:'None',bg:'var(--bg)'},{id:'dots',n:'Dots',bg:'radial-gradient(#8b5cff 2px,#1c1730 2.5px) 0 0/12px 12px'},{id:'waves',n:'Waves',bg:'repeating-radial-gradient(circle at 0 100%,#1c1730 0 6px,#8b5cff55 6px 8px)'},{id:'stars',n:'Stars',bg:'radial-gradient(#fff 1px,#0b1026 1.5px) 0 0/10px 10px'},{id:'grad',n:'Glow',bg:'linear-gradient(135deg,#8b5cff,#ff5ca8)'}];
 const plusTag='<span class="plusTag">PLUS</span>';
 function avatar(id,size='',opts={}){const nm=realName(id);return `<span role="button" tabindex="0" class="av ${size?'a-'+size:''} ${frc(id)} ${opts.dot!==false&&ONLINE.has(id)?'on':''}" data-prof="${esc(id)}" style="background:${colOf(id)}" aria-label="${esc(nm)}'s profile">${esc(initials(nm))}</span>`;}
-const nameHTML=(id,you=true)=>`<span class="${nsc(id)}">${esc(you?nameOf(id):realName(id))}</span>${isPlus(id)?plusTag:''}`;
+const nameHTML=(id,you=true)=>`<span class="${nsc(id)}">${esc(you?nameOf(id):realName(id))}</span>${isAdmin(id)?'<span class="plusTag" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff);color:#fff">ADMIN</span>':isPlus(id)?plusTag:''}`;
 
 // ---------- toasts, dialogs ----------
 function toast(t,sub,onClick){const el=document.createElement('div');el.className='toast'+(onClick?' click':'');el.innerHTML=`<div style="min-width:0">${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;if(onClick)el.onclick=()=>{onClick();el.remove();};$('#toasts').appendChild(el);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>el.remove(),onClick?5000:2800);}
@@ -608,19 +611,19 @@ function renderView(){if(VIEW==='shop')renderShop();else if(VIEW==='plus')render
 // ---------- profile, coins ----------
 let profReady=false,pend=0,pendCnt={m:0,g:0,w:0},dailyDue=false,flushT=0,writing=false,creating=false;
 const myP=()=>P(ME);
-const coins=()=>Math.max(0,(+myP().coins||0)+pend);
+const coins=()=>OWNER?INF:Math.max(0,(+myP().coins||0)+pend);
 const cnt=(id,k)=>(+((P(id).cnt||{})[k])||0)+(id===ME?pendCnt[k]:0);
-function earn(n,k){if(!profReady||!PROF[ME]||canWrite===false)return;pend+=Math.round(n);if(k)pendCnt[k]++;paintCoins();schedule(1200);}
+function earn(n,k){if(!profReady||!PROF[ME]||canWrite===false)return;if(OWNER){if(k)pendCnt[k]++;schedule(1200);return;}pend+=Math.round(n);if(k)pendCnt[k]++;paintCoins();schedule(1200);}
 function schedule(ms){clearTimeout(flushT);flushT=setTimeout(flush,ms);}
 async function flush(){if(writing||(!pend&&!dailyDue&&!pendCnt.m&&!pendCnt.g&&!pendCnt.w))return;writing=true;const add=pend,pc={...pendCnt},dd=dailyDue,c0=myP().cnt||{};pend=0;pendCnt={m:0,g:0,w:0};dailyDue=false;
  const body={coins:(+myP().coins||0)+add,cnt:{m:(+c0.m||0)+pc.m,g:(+c0.g||0)+pc.g,w:(+c0.w||0)+pc.w}};if(dd)body.daily=today();
  try{await db.doc('profiles/'+ME).update(body);}catch(e){pend+=add;for(const k in pc)pendCnt[k]+=pc[k];dailyDue=dd;}
  writing=false;if(pend||dailyDue||pendCnt.m||pendCnt.g||pendCnt.w)schedule(1500);}
 async function withLock(fn){if(writing){toast('One second…');return false;}writing=true;clearTimeout(flushT);try{return await fn();}finally{writing=false;schedule(800);}}
-async function ensureProfile(){if(PROF[ME]&&NAMES[ME]&&myP().name!==NAMES[ME]&&canWrite!==false){db.doc('profiles/'+ME).update({name:NAMES[ME]}).catch(()=>{});}if(PROF[ME]){if(myP().daily!==today()&&!dailyDue){const b=isPlus(ME)?50:25;dailyDue=true;pend+=b;toast('Daily bonus','+'+b+' coins'+(isPlus(ME)?' (Plus doubled it)':''));schedule(800);}if(!myP().user)askUsername(true);return;}
+async function ensureProfile(){if(OWNER&&PROF[ME]&&!myP().admin&&canWrite!==false)db.doc('profiles/'+ME).update({admin:true}).catch(()=>{});if(PROF[ME]&&NAMES[ME]&&myP().name!==NAMES[ME]&&canWrite!==false){db.doc('profiles/'+ME).update({name:NAMES[ME]}).catch(()=>{});}if(PROF[ME]){if(myP().daily!==today()&&!dailyDue){const b=isPlus(ME)?50:25;dailyDue=true;pend+=b;toast('Daily bonus','+'+b+' coins'+(isPlus(ME)?' (Plus doubled it)':''));schedule(800);}if(!myP().user)askUsername(true);return;}
  if(creating||canWrite===false||!ME||ME==='anon')return;creating=true;
  try{await db.doc('profiles/'+ME).set({coins:150,name:NAMES[ME]||'',user:'',style:'',frame:'',owned:{},daily:today(),cnt:{m:0,g:0,w:0},friends:{},plus:0,bio:'',at:Date.now()});toast('Welcome to ApexSquad!','You got 150 coins to start');confetti(50);}catch(e){}creating=false;}
-function paintCoins(){const c=coins();$('#shopCoins').textContent=c;$('#stCoins').textContent=c;if(VIEW==='shop')renderShop();if(VIEW==='plus')renderPlus();}
+function paintCoins(){const c=OWNER?'∞':coins();$('#shopCoins').textContent=c;$('#stCoins').textContent=c;if(VIEW==='shop')renderShop();if(VIEW==='plus')renderPlus();}
 
 // ---------- usernames ----------
 let askingUser=false;
@@ -658,7 +661,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-add]
 const other=c=>(c.data.members||[]).find(x=>x!==ME)||ME;
 const chatName=c=>c.data.dm?realName(other(c)):(c.data.name||'Group');
 const unread=c=>{const l=c.data.last||{};return l.at&&l.by&&l.by!==ME&&l.at>(LR[c.id]||0);};
-function chatAv(c,size=''){if(c.data.dm)return avatar(other(c),size);return `<span class="gav" style="background:linear-gradient(135deg,${colOf(c.id)},${colOf(c.id+'x')})">${esc(initials(c.data.name))}</span>`;}
+function chatAv(c,size=''){if(c.data.ann)return `<span class="gav" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff)">${svgI('<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z" fill="#fff" fill-opacity=".3"/><path d="M15 9a3 3 0 010 6M18 6a7 7 0 010 12"/>','stroke="#fff" width="26" height="26"')}</span>`;if(c.data.dm)return avatar(other(c),size);return `<span class="gav" style="background:linear-gradient(135deg,${colOf(c.id)},${colOf(c.id+'x')})">${esc(initials(c.data.name))}</span>`;}
 function lastLine(c){const l=c.data.last||{};if(!l.t)return c.data.dm?'Say hi 👋':'No messages yet';return (l.by===ME?'You: ':c.data.dm?'':(realName(l.by).split(' ')[0]+': '))+l.t;}
 function renderChats(){const L=$('#chatList'),q=$('#chatSearch').value.trim().toLowerCase();const list=CHATS.filter(c=>!q||chatName(c).toLowerCase().includes(q));
  if(!CHATS.length)L.innerHTML='<div class="empty" style="padding:30px 10px"><p>No chats yet. Add a friend, then start a chat with + New.</p><a class="btn sm pri" href="#friends">Find friends</a></div>';
@@ -676,9 +679,9 @@ function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){l
  const t=setTimeout(()=>{if(!Object.keys(BUCKETS).length&&CUR===id)$('#msgs').innerHTML="<div class=\"empty\"><p>Messages can't be reached right now. They'll appear when the connection comes back.</p></div>";},10000);
  unsubMsgs=db.collection('chats/'+id+'/days').orderBy('day','desc').limit(7).onSnapshot(s=>{clearTimeout(t);if(CUR!==id)return;BUCKETS={};for(const d of s.docs)BUCKETS[d.id]=d.data();renderMsgs();if(VIEW==='chats')markRead(id);},()=>{clearTimeout(t);$('#msgs').innerHTML="<div class=\"empty\"><p>Couldn't load this chat.</p></div>";});
  if(nav&&innerWidth>760)setTimeout(()=>$('#msgIn').focus(),60);}
-function paintHead(){const c=CHATS.find(x=>x.id===CUR);if(!c)return;$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
+function paintHead(){const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=c.data.ann&&!OWNER;$('#compose').classList.toggle('hide',annRO);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
  const mem=c.data.members||[];$('#convSub').textContent=c.data.dm?(ONLINE.has(other(c))?(statusText(other(c))||'Online'):(uname(other(c))?'@'+uname(other(c)):'Direct message')):(mem.length+' members'+(mem.filter(m=>ONLINE.has(m)).length?' · '+mem.filter(m=>ONLINE.has(m)).length+' online':''));
- $('#addPeople').classList.toggle('hide',!!c.data.dm);$('#chatMenu').classList.remove('hide');}
+ $('#addPeople').classList.toggle('hide',!!c.data.dm||!!c.data.ann);if(c.data.ann)$('#convSub').textContent=OWNER?'Your announcement channel · everyone sees it, only you can post':'Announcements from the admin · only the admin can post';$('#chatMenu').classList.remove('hide');}
 function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
 async function renderMsgs(){const all=[];for(const b of Object.values(BUCKETS)){const m=b&&b.m||{};for(const [id,v] of Object.entries(m))if(v&&v.at&&v.by)all.push({id,...v});}
  all.sort((a,b)=>a.at-b.at);MSG={};for(const m of all)MSG[m.id]=m;await resolveNames(all.map(m=>m.by));
@@ -699,7 +702,7 @@ function bubble(m,me){let body='';
  return `<div class="bub ${big?'big':''}">${me?'':`<span class="who">${nameHTML(m.by,false)}</span>`}${quote}${body}<span class="meta">${m.ed?'edited · ':''}${esc(timeOf(m.at))}</span></div>`;}
 function reacts(m){const rx=m.rx||{};const items=Object.entries(rx).map(([e,who])=>[e,Object.entries(who||{}).filter(([,v])=>v).map(([k])=>k)]).filter(([,w])=>w.length);if(!items.length)return'';
  return `<div class="rx">${items.map(([e,w])=>`<button type="button" class="${w.includes(ME)?'mine':''}" data-rx="${esc(e)}" title="${esc(w.map(realName).join(', '))}">${esc(e)} <b>${w.length}</b></button>`).join('')}</div>`;}
-function actsBar(m,me){const b=(a,ic,l)=>`<button type="button" data-act="${a}" aria-label="${l}" title="${l}">${svgI(ic)}</button>`;
+function actsBar(m,me){const cc=CHATS.find(x=>x.id===CUR);if(cc&&cc.data.ann&&!OWNER)return '';const b=(a,ic,l)=>`<button type="button" data-act="${a}" aria-label="${l}" title="${l}">${svgI(ic)}</button>`;
  return `<div class="acts">${b('react',IC.smile,'React')}${b('reply',IC.reply,'Reply')}${me&&m.k==='t'?b('edit',IC.edit,'Edit'):''}${me||OWNER?b('del',IC.trash,'Delete'):''}${!me?b('report',IC.flag,'Report'):''}</div>`;}
 $('#msgs').addEventListener('click',async e=>{const row=e.target.closest('.m[data-id]');const m=row&&MSG[row.dataset.id];
  const og=e.target.closest('[data-open]');if(og){const G=GAMES[og.dataset.open];if(G&&G.status==='lobby'&&!isPl(G)&&plOf(G).length<GT[G.type].max)joinGame(G);openGame(og.dataset.open);return;}
@@ -754,7 +757,7 @@ $('#newChat').onclick=async()=>{if(!db)return;const fr=friendIds();await resolve
 $('#addPeople').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;const fr=friendIds().filter(id=>!(c.data.members||[]).includes(id));
  const r=await modal(`<h3>Add people</h3>${pickList(fr)}`,{ok:'Add'});if(!r||!(r.p||[]).length)return;
  try{await db.doc('chats/'+CUR).update({members:[...new Set([...(c.data.members||[]),...r.p])]});await send({k:'t',t:'added '+r.p.map(realName).join(', ')+' 👋'});}catch(e){fail(e);}};
-$('#chatMenu').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;
+$('#chatMenu').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;if(c.data.ann){modal(`<h3>📢 Announcements</h3><p class="note">${OWNER?'Your channel. Everyone on ApexSquad sees it, nobody can leave it, and only you can post.':'Everyone is in this channel and it can\'t be left. Only the admin can post here.'}</p>`,{ok:'OK',cancel:''});return;}
  const r=await modal(`<h3>${esc(chatName(c))}</h3>${!c.data.dm?`<label class="lb" for="rn">Group name</label><input id="rn" class="field" name="n" maxlength="40" value="${esc(c.data.name)}"><p class="note" style="margin-top:12px">Members: ${esc((c.data.members||[]).map(realName).join(', '))}</p><label class="swl"><input type="checkbox" name="leave" value="1"> Leave this group</label>`:`<p class="note">Direct message with ${esc(realName(other(c)))}.</p>`}`,{ok:c.data.dm?'Done':'Save',cancel:c.data.dm?'':'Cancel'});
  if(!r||c.data.dm)return;try{if((r.leave||[]).length){if(await confirmIt('Leave '+c.data.name+'?')){await db.doc('chats/'+CUR).update({members:(c.data.members||[]).filter(x=>x!==ME)});CUR=null;$('#composeBar').classList.add('hide');$('#msgs').innerHTML='';$('#convName').textContent='Pick a chat';$('#v-chats').classList.remove('open');}}
   else if(r.n.trim()&&r.n.trim()!==c.data.name)await db.doc('chats/'+CUR).update({name:r.n.trim().slice(0,40)});}catch(e){fail(e);}};
@@ -808,7 +811,7 @@ function renderShop(){const p=myP(),own=p.owned||{},c=coins(),plus=isPlus(ME);
 $('#v-shop').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){shopTab=t.dataset.tab;renderShop();return;}const b=e.target.closest('[data-buy]');if(b){buy(b.dataset.buy,b.dataset.id,+b.dataset.p);return;}const q=e.target.closest('[data-eq]');if(q)equip(q.dataset.eq,q.dataset.id);});
 async function buy(kind,id,price){if(!PROF[ME])return;if(coins()<price){toast('You need '+(price-coins())+' more coins','Play games to earn more');return;}
  const it=CAT[kind].items.find(x=>x.id===id);if(!(await confirmIt('Buy '+it.n+' for '+price+' coins?')))return;
- await withLock(async()=>{const now=coins();if(now<price){toast('Not enough coins');return;}const add=pend;pend=0;try{await db.doc('profiles/'+ME).update({coins:now-price,owned:{[kind+':'+id]:true},[kind]:id});toast('Unlocked '+it.n+'!');confetti(50);}catch(e){pend=add;fail(e);}});}
+ await withLock(async()=>{const now=coins();if(now<price){toast('Not enough coins');return;}const add=pend;pend=0;try{await db.doc('profiles/'+ME).update(OWNER?{owned:{[kind+':'+id]:true},[kind]:id}:{coins:now-price,owned:{[kind+':'+id]:true},[kind]:id});toast('Unlocked '+it.n+'!');confetti(50);}catch(e){pend=add;fail(e);}});}
 async function equip(kind,id){await withLock(async()=>{try{await db.doc('profiles/'+ME).update({[kind]:id});}catch(e){fail(e);}});}
 
 // ---------- plus ----------
@@ -822,7 +825,7 @@ const PERKS=[
  ['Chat wallpapers','Dots, waves, stars or glow behind your chats.','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 15l5-5 5 5 3-3 5 5"/>'],
  ['Double daily bonus','50 coins every day instead of 25.','<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h4.5a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3H15"/>'],
  ['+50% game coins','Earn half as much again from every game and win.','<path d="M4 18l6-6 4 4 6-8"/><path d="M15 8h5v5"/>']];
-function renderPlus(){const until=+myP().plus||0,on=until>Date.now(),c=coins();
+function renderPlus(){if(OWNER){$('#plusState').innerHTML='You are the admin: Plus is yours forever ✨';$('#plans').innerHTML='';$('#perks').innerHTML=PERKS.map(([n,d,i])=>`<div class="perk"><span class="pi">${svgI(i)}</span><div><b>${esc(n)}</b><small>${esc(d)}</small></div></div>`).join('');return;}const until=+myP().plus||0,on=until>Date.now(),c=coins();
  $('#plusState').innerHTML=on?`You have Plus until ${esc(new Date(until).toLocaleDateString([],{day:'numeric',month:'long'}))} ✨`:`You have <span class="coin">${c}</span> coins.`;
  $('#plans').innerHTML=PLANS.map(p=>`<div class="plan ${p.best?'best':''}">${p.best?'<span class="chip on" style="align-self:flex-start">Best value</span>':''}<h3>${p.n}</h3><span class="coin">${p.p.toLocaleString()}</span><span class="note">${Math.round(p.p/p.d)} coins a day</span><button class="btn ${c>=p.p?'pri':''}" data-plan="${p.d}">${on?'Add '+p.n:'Unlock '+p.n}</button></div>`).join('');
  $('#perks').innerHTML=PERKS.map(([n,d,i])=>`<div class="perk"><span class="pi">${svgI(i)}</span><div><b>${esc(n)}</b><small>${esc(d)}</small></div></div>`).join('');}
@@ -864,6 +867,16 @@ function rewardGame(G){const done=LS.get('rewarded',{});if(done[G.id])return;don
  const d=today();if(ST.d!==d)ST={d,m:0,g:0};const win=(G.win||[]).includes(ME);const mult=isPlus(ME)?1.5:1;const capped=(ST.g||0)>=15;
  const amt=capped?0:Math.round((15+(win?40:0))*mult);earn(amt,'g');if(win)pendCnt.w++;ST.g=(ST.g||0)+1;LS.set('stats',ST);
  if(amt)toast(win?'You won! +'+amt+' coins':'+'+amt+' coins for playing',win?'Nice one 🏆':'');if(win)confetti(90);}
+
+// ---------- admin ----------
+function renderAdmin(){if(!OWNER)return;$('#adminBox').classList.remove('hide');const ids=Object.keys(PROF).filter(id=>id!==ME).sort((a,b)=>realName(a).localeCompare(realName(b)));
+ $('#adminList').innerHTML=ids.length?ids.map(id=>{const p=P(id),b=!!BANNED[id];return `<div class="prow" style="flex-wrap:wrap">${avatar(id,'m')}<div class="nm" style="min-width:140px"><b>${nameHTML(id,false)}${b?' <span class="chip" style="background:var(--bad);color:#fff">Banned</span>':''}</b><small>${uname(id)?'@'+esc(uname(id))+' · ':''}<span class="coin">${(+p.coins||0).toLocaleString()}</span>${isPlus(id)?' · Plus':''}</small></div><button class="btn sm" data-adm="coins" data-id="${esc(id)}">+1,000 coins</button><button class="btn sm" data-adm="plus" data-id="${esc(id)}">Give Plus 30 days</button><button class="btn sm ${b?'mint':'danger'}" data-adm="${b?'unban':'ban'}" data-id="${esc(id)}">${b?'Unban':'Ban'}</button></div>`;}).join(''):'<p class="note">Nobody else has joined yet.</p>';}
+$('#adminBox').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(b){const id=b.dataset.id,k=b.dataset.adm,p=P(id);try{
+  if(k==='coins'){await db.doc('profiles/'+id).update({coins:(+p.coins||0)+1000});toast('Gave '+realName(id)+' 1,000 coins');}
+  else if(k==='plus'){await db.doc('profiles/'+id).update({plus:Math.max(Date.now(),+p.plus||0)+30*864e5});toast(realName(id)+' has Plus for 30 more days');}
+  else if(k==='ban'){if(!(await confirmIt('Ban '+realName(id)+'?','They will be locked out of ApexSquad until you unban them.','Ban')))return;await db.doc('banned/'+id).set({by:ME,at:Date.now()});toast(realName(id)+' is banned');}
+  else if(k==='unban'){await db.doc('banned/'+id).delete();toast(realName(id)+' is unbanned');}}catch(err){fail(err);}return;}
+ if(e.target.closest('[data-annopen]'))openChat(ANN);});
 
 // =============== GAMES ===============
 const GI={
@@ -1324,7 +1337,7 @@ fillPicker();
 
 // =============== START ===============
 applySkin();route();
-let msgsT=0;
+let msgsT=0,ANNC=null;
 (async()=>{
  user=await claude.use('user');db=await claude.use('db');assets=await claude.use('assets');downloads=await claude.use('downloads');
  if(!db){$('#chatList').innerHTML='<p class="note" style="padding:10px">Sign in to Claude to use ApexSquad.</p>';return;}
@@ -1333,16 +1346,21 @@ let msgsT=0;
  renderMe();applyWrite();
  const t=setTimeout(()=>{if(!CHATS.length)$('#chatList').innerHTML="<p class=\"note\" style=\"padding:10px\">Chats can't be reached right now.</p>";},10000);
  db.collection('profiles').limit(500).onSnapshot(async s=>{PROF={};for(const d of s.docs){PROF[d.id]=d.data();if(d.id!==ME&&PROF[d.id].name)NAMES[d.id]=PROF[d.id].name;}if(!s.metadata.fromCache){profReady=true;ensureProfile();}
-  await resolveNames(Object.keys(PROF));paintCoins();applySkin();applyWall();renderChats();paintHead();renderFriends();if(VIEW!=='chats')renderView();else if(CUR)renderMsgs();},()=>{});
+  await resolveNames(Object.keys(PROF));renderAdmin();paintCoins();applySkin();applyWall();renderChats();paintHead();renderFriends();if(VIEW!=='chats')renderView();else if(CUR)renderMsgs();},()=>{});
  db.collection('chats').where('members','array-contains',ME).limit(300).onSnapshot(async s=>{clearTimeout(t);
-  CHATS=s.docs.map(d=>({id:d.id,data:d.data()})).filter(c=>c.data&&Array.isArray(c.data.members)&&c.data.members.includes(ME));
-  CHATS.sort((a,b)=>((b.data.last&&b.data.last.at)||b.data.at||0)-((a.data.last&&a.data.last.at)||a.data.at||0));
+  CHATS=s.docs.map(d=>({id:d.id,data:d.data()})).filter(c=>c.id!==ANN&&c.data&&Array.isArray(c.data.members)&&c.data.members.includes(ME));if(ANNC)CHATS.unshift(ANNC);
+  CHATS.sort((a,b)=>(b.data.ann?1:0)-(a.data.ann?1:0)||((b.data.last&&b.data.last.at)||b.data.at||0)-((a.data.last&&a.data.last.at)||a.data.at||0));
   await resolveNames(CHATS.flatMap(c=>[c.data.last&&c.data.last.by,...(c.data.members||[])]));
   if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();
   if(CUR&&!CHATS.find(c=>c.id===CUR)){CUR=null;$('#composeBar').classList.add('hide');}
   if(!CUR){let pick=LS.get('chat',null);if(!CHATS.find(c=>c.id===pick))pick=CHATS[0]&&CHATS[0].id;if(pick&&innerWidth>760)openChat(pick,false);}},()=>{clearTimeout(t);$('#chatList').innerHTML="<p class=\"note\" style=\"padding:10px\">Couldn't load chats.</p>";});
  db.collection('games').orderBy('at','desc').limit(150).onSnapshot(async s=>{const old=GAMES;GAMES={};let touchCur=false;for(const d of s.docs){const G={id:d.id,...d.data()};GAMES[d.id]=G;if(CUR&&G.chat===CUR&&old[d.id]!==undefined&&JSON.stringify(old[d.id])!==JSON.stringify(G))touchCur=true;if(CUR&&G.chat===CUR&&!old[d.id])touchCur=true;}
   await resolveNames(Object.values(GAMES).flatMap(plOf));onGames();if(GV&&GAMES[GV])renderGV();if(touchCur){clearTimeout(msgsT);msgsT=setTimeout(renderMsgs,60);}},()=>{});
+ db.doc('chats/'+ANN).onSnapshot(s=>{ANNC=s.exists&&s.data().ann?{id:ANN,data:s.data()}:null;
+  if(!s.exists&&!s.metadata.fromCache&&OWNER&&canWrite!==false)db.doc('chats/'+ANN).set({name:'📢 Announcements',ann:true,members:[ME],by:ME,at:Date.now(),last:{t:'Welcome to ApexSquad!',by:'',at:Date.now()}}).catch(()=>{});
+  CHATS=CHATS.filter(c=>c.id!==ANN);if(ANNC)CHATS.unshift(ANNC);if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();},()=>{});
+ db.doc('banned/'+ME).onSnapshot(s=>{if(s.exists&&!OWNER){document.body.insertAdjacentHTML('beforeend','<div class="modalBg" style="z-index:200"><div class="modal" style="text-align:center"><h3>You have been banned</h3><p class="note">The admin has locked your account. Ask them if you think this is a mistake.</p></div></div>');}},()=>{});
+ if(OWNER){db.collection('banned').onSnapshot(s=>{BANNED={};for(const d of s.docs)BANNED[d.id]=1;renderAdmin();},()=>{});}
  if(OWNER){$('#repBox').classList.remove('hide');db.collection('reports').onSnapshot(s=>{REPS=[];for(const d of s.docs){const it=(d.data()||{}).items||{};for(const [rid,r] of Object.entries(it))if(r&&r.msg)REPS.push({...r,rid,from:d.id,key:d.id+'/'+rid});}REPS.sort((a,b)=>b.at-a.at);renderReports();},()=>{});}
  room=await claude.use('room');if(room){room.onPeers(onPeers,()=>{});lastPres='';setPresence();}
 })();
