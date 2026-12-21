@@ -75,7 +75,7 @@ h2{font-size:34px}h3{font-size:22px}
 #bTypes button.on{background:var(--sky);color:#062030;border-color:#fff}
 #bGo{pointer-events:auto;background:var(--g);color:#06170e;font-weight:900;font-size:20px;padding:12px 38px;border-radius:14px;font-family:"Barlow Condensed";font-style:italic;letter-spacing:1px}
 #meter{position:absolute;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(320px,80vw);text-align:center}
-#meter .bar{position:relative;height:22px;border-radius:11px;background:linear-gradient(90deg,#ff3b3b 0%,#ff3b3b 3%,#ffb84d 12%,#ffe07a 30%,#2fbf71 44%,#2fbf71 56%,#ffe07a 70%,#ffb84d 88%,#ff3b3b 97%);border:2px solid rgba(255,255,255,.6)}
+#meter .bar{position:relative;height:22px;border-radius:11px;background:linear-gradient(90deg,#ff3b3b 0%,#ff3b3b 2%,#ffb84d 11%,#ffe07a 26%,#2fbf71 38%,#2fbf71 62%,#ffe07a 74%,#ffb84d 89%,#ff3b3b 98%);border:2px solid rgba(255,255,255,.6)}
 #mNeedle{position:absolute;top:-6px;width:6px;height:34px;background:#fff;border-radius:3px;margin-left:-3px;box-shadow:0 0 10px #fff}
 #mLab{font-family:"Barlow Condensed";font-style:italic;font-weight:900;font-size:24px;height:30px;text-shadow:0 2px 10px rgba(0,0,0,.6)}#mLab.p{color:var(--gold)}#mLab.g{color:var(--g)}#mLab.b{color:var(--red)}
 #meter small{display:block;font-weight:700;color:#fff;margin-top:5px;text-shadow:0 1px 6px #000}
@@ -293,10 +293,10 @@ const SET=LS('apexcr.settings',{diff:'normal',overs:3,sound:true,hand:1,marker:t
 function saveSet(){saveLS('apexcr.settings',SET);}
 /* win: timing window scale for your batting; aiBat: AI batter error (s); aiBowl: AI bowling accuracy; catchP: fielders' catching */
 const DIFF={
- easy:{win:1.5,aiBat:0.075,aiBowl:0.65,pace:0.9,catchP:0.55,label:'Easy'},
- normal:{win:1.25,aiBat:0.055,aiBowl:0.82,pace:1,catchP:0.72,label:'Normal'},
- hard:{win:0.9,aiBat:0.05,aiBowl:0.92,pace:1.05,catchP:0.82,label:'Hard'},
- extreme:{win:0.72,aiBat:0.041,aiBowl:0.98,pace:1.1,catchP:0.95,label:'Extreme'}};
+ easy:{win:1.5,aiBat:0.075,bowlHelp:1.9,aiBowl:0.65,pace:0.9,catchP:0.55,label:'Easy'},
+ normal:{win:1.25,aiBat:0.055,bowlHelp:1.5,aiBowl:0.82,pace:1,catchP:0.72,label:'Normal'},
+ hard:{win:0.9,aiBat:0.05,bowlHelp:1.15,aiBowl:0.92,pace:1.05,catchP:0.82,label:'Hard'},
+ extreme:{win:0.72,aiBat:0.041,bowlHelp:1,aiBowl:0.98,pace:1.1,catchP:0.95,label:'Extreme'}};
 function dif(){return DIFF[SET.diff]||DIFF.normal;}
 
 /* ---------------- ground ---------------- */
@@ -811,13 +811,13 @@ function mkDel(o){const spin=o.spin;return Object.assign({rx:0.42,ry:spin?2.0:2.
 function aiDecide(dl){const I=M.inns[M.inn],pl=M.S.pl,hand=M.S.hand,r=readBall(dl,hand),nat=naturalShot(r);
  let A=0.42;const ballsLeft=maxBalls()-I.balls;if(M.inn===1){const need=M.target-I.runs,rr=need/Math.max(1,ballsLeft)*6;A=clamp(0.25+rr*0.05,0.2,0.95);}else A=clamp(0.4+(I.balls/(M.ov*6))*0.35-I.wk*0.03,0.25,0.85);
  const bad=(r.len==='full toss'?0.9:0)+(r.len==='full'&&Math.abs(r.lx)<0.4?0.5:0)+(r.len==='short'&&r.lx>0.35?0.55:0)+(r.lx<-0.3?0.45:0)+(r.len==='bouncer'?0.1:0);
- const hard=(r.len==='yorker'?0.6:0)+(r.len==='good'&&r.lx>-0.1&&r.lx<0.45?0.5:0)+(dl.speed>38?0.25:0)+(dl.d.slower?0.45:0)+(dl.d.swing||dl.d.turn?0.15:0)+(M.bowlAcc||0)*0.35;
+ const hard=(r.len==='yorker'?0.6:0)+(r.len==='good'&&r.lx>-0.1&&r.lx<0.45?0.5:0)+(dl.speed>38?0.25:0)+(dl.d.slower?0.45:0)+(dl.d.swing||dl.d.turn?0.15:0)+(M.bowlAcc||0)*0.55;
  if(r.lx>0.7&&!(r.len==='short')&&A<0.7&&Math.random()<0.6)return{leave:true};
- const attack=Math.random()<clamp(A+bad*0.6-hard*0.35,0.05,0.97);
+ const attack=Math.random()<clamp(A+bad*0.6-hard*0.45,0.05,0.97);
  let th=nat.c;// look for the gap
  if(attack){let best=-1;for(let k=0;k<9;k++){const t=nat.c+(k/8-0.5)*2*nat.w,d=shotDir(t,hand);let gap=99;for(const o of M.fielders){if(o===M.keeper)continue;const fx=o.x,fz=o.z+G.stumpZ,fd=hyp(fx,fz);const ang=Math.abs(angDiff(Math.atan2(-hand*fx,fz),t));gap=Math.min(gap,ang*Math.min(fd,30));}if(gap>best){best=gap;th=t;}}}
  const loft=attack&&(A>0.7||bad>0.55)&&Math.random()<A*0.7;
- const sig=dif().aiBat*(1+hard)*(1.45-pl.bat*0.6);const e=gauss()*sig;
+ const sig=dif().aiBat*(dif().bowlHelp||1)*(1+hard)*(1.45-pl.bat*0.6);const e=gauss()*sig;
  const rot=!attack&&Math.random()<0.55;return{leave:false,type:attack||rot?'drive':'def',th:rot?nat.c+rnd(-0.5,0.5):th,loft,power:attack?rnd(0.72,1):rot?rnd(0.3,0.5):0.5,e};}
 
 /* ---------- main step ---------- */
@@ -1031,17 +1031,17 @@ function endMatchActors(){if(!M)return;M.fielders.forEach(rmActor);rmActor(M.S);
 /* ---------- user bowling ---------- */
 const BTYPES={pace:[{k:'fast',n:'Fast'},{k:'in',n:'Inswing'},{k:'out',n:'Outswing'},{k:'slow',n:'Slower ball'}],spin:[{k:'off',n:'Off-break'},{k:'leg',n:'Leg-break'},{k:'arm',n:'Arm ball'},{k:'flight',n:'Flighted'}]};
 const BAIM={type:'fast',px:0,pz:-4};
-function userDelivery(){const b=M.bowler.pl,hand=M.S.hand,spin=b.type==='spin',acc=M.bowlAcc!=null?M.bowlAcc:0.4,sc=(1-acc)*1.1+0.08;
+function userDelivery(){const b=M.bowler.pl,hand=M.S.hand,spin=b.type==='spin',acc=M.bowlAcc!=null?M.bowlAcc:0.5,sc=(1-acc)*0.7+0.04;
  const t=BAIM.type;let speed=spin?rnd(21.5,24):(33+b.bowl*7)*(0.92+acc*0.1),swing=0,turn=0,slower=false;
  if(t==='in')swing=hand*rnd(0.25,0.45);if(t==='out')swing=-hand*rnd(0.25,0.45);if(t==='slow'){speed*=0.74;slower=true;}
  if(t==='off')turn=hand*rnd(1.3,2.2);if(t==='leg')turn=-hand*rnd(1.3,2.3);if(t==='arm'){speed*=1.08;}if(t==='flight'){speed*=0.88;turn=hand*rnd(0.4,1.0);}
  const d=mkDel({px:BAIM.px+gauss()*sc*0.35,pz:BAIM.pz+gauss()*sc,speed,swing,turn,spin,slower});if(t==='flight'){d.ry=2.3;d.bounce=0.68;}
  if(M.noball){M.extra={type:'nb',runs:1};toast('No ball!','#b9a6ff');}return d;}
 function startBowling(){if(M.state!=='aim')return;closeBowlUI();M.state='runup';M.bowlAcc=null;M.noball=false;M.meter={t:0,v:0,done:false};$('#meter').classList.remove('hide');$('#mNeedle').style.left='0%';}
-function stepMeter(dt){const m=M.meter;if(m.done)return;m.t+=dt;m.v=(Math.sin(m.t*4.2-Math.PI/2)+1)/2;$('#mNeedle').style.left=(m.v*100)+'%';
+function stepMeter(dt){const m=M.meter;if(m.done)return;m.t+=dt;m.v=(Math.sin(m.t*2.9-Math.PI/2)+1)/2;$('#mNeedle').style.left=(m.v*100)+'%';
  if(M.runupT>M.runupLen+0.1&&!m.done)meterTap();}
-function meterTap(){const m=M.meter;if(!m||m.done)return;m.done=true;const off=Math.abs(m.v-0.5)*2;M.bowlAcc=clamp(1-off,0,1);M.noball=off>0.93;
- const lab=off<0.12?'PERFECT':off<0.35?'Good':off<0.7?'Loose':'Wayward';$('#mLab').textContent=lab;$('#mLab').className=off<0.12?'p':off<0.35?'g':'b';if(off<0.12)SND.good();}
+function meterTap(){const m=M.meter;if(!m||m.done)return;m.done=true;const off=Math.abs(m.v-0.5)*2;M.bowlAcc=clamp(1.12-off*1.05,0,1);M.noball=off>0.97;
+ const lab=off<0.2?'PERFECT':off<0.48?'Good':off<0.78?'Loose':'Wayward';$('#mLab').textContent=lab;$('#mLab').className=off<0.2?'p':off<0.48?'g':'b';if(off<0.2)SND.good();}
 
 /* ---------- animation + meshes ---------- */
 function animActors(dt){const all=[...M.fielders,M.S,M.N,...M.ump];
