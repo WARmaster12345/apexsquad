@@ -29,11 +29,13 @@ function shopRng(seed) { let h = 2166136261; for (const ch of seed) h = Math.imu
 function saleMap(dk) {
   const r = shopRng('apex' + dk), all = CATALOG.cats.flatMap(c => c.items.map(x => ({ k: c.k, x })));
   const pick = (arr, n) => { const a = arr.slice(), o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(r() * a.length), 1)[0]); return o; };
-  const featured = pick(all.filter(e => e.x.p >= 1000 && !e.x.asc), 4), fk = new Set(featured.map(e => e.k + ':' + e.x.id));
-  const sale = pick(all.filter(e => e.x.p >= 800 && !e.x.plus && !e.x.asc && !fk.has(e.k + ':' + e.x.id)), 8).map(e => ({ ...e, off: [20, 25, 30, 35, 40][Math.floor(r() * 5)] }));
+  const featured = pick(all.filter(e => e.x.p >= 1000 && !e.x.asc && !e.x.col), 4), fk = new Set(featured.map(e => e.k + ':' + e.x.id));
+  const sale = pick(all.filter(e => e.x.p >= 800 && !e.x.plus && !e.x.asc && !e.x.col && !fk.has(e.k + ':' + e.x.id)), 8).map(e => ({ ...e, off: [20, 25, 30, 35, 40][Math.floor(r() * 5)] }));
   return Object.fromEntries(sale.map(e => [e.k + ':' + e.x.id, e.off]));
 }
 function item(k, id) { const c = CATALOG.cats.find(c => c.k === k); return c && c.items.find(x => x.id === id); }
+// ❄️ Winter + ☢️ Doomsday specials leave the shop at the end of January (midnight Dubai time)
+const SEASON_END = Date.UTC(2027, 0, 31, 20, 0, 0);
 function price(k, id, dk) { const it = item(k, id); if (!it) return 0; const off = saleMap(dk)[k + ':' + id]; return off ? Math.max(500, Math.round(it.p * (100 - off) / 100 / 50) * 50) : it.p; }
 const mutual = (a, b, ida, idb) => !!((a.friends || {})[idb] && (b.friends || {})[ida]);
 const blocked = (a, idb) => !!((a.blk || {})[idb]);
@@ -139,6 +141,7 @@ module.exports = async (req, res) => {
         case 'buy': {
           const k = String(b.kind || ''), id = String(b.id || ''), it = item(k, id); if (!it) throw new E('No such item');
           if (it.plus && !isPlus(p) && !owner) throw new E('Needs Plus'); if ((p.owned || {})[k + ':' + id]) throw new E('You already own it');
+          if (it.col && now >= SEASON_END) throw new E('This has left the shop. Limited items can’t be bought any more.');
           if (it.asc && !owner && !(p.owned || {})[k + ':' + it.base]) throw new E('Own the normal version first, then you can ascend it.');
           const pr = price(k, id, dk); spend(pr); up.owned = { ...(p.owned || {}), [k + ':' + id]: true }; up[k] = id; return done({ price: pr });
         }
@@ -154,7 +157,7 @@ module.exports = async (req, res) => {
           if ((tp.priv || {}).gifts === 'off') throw new E((tp.name || 'They').split(' ')[0] + ' has turned gifts off');
           const msg = String(b.msg || '').slice(0, 80); let g;
           if (b.coins != null) { const c = Math.floor(+b.coins); if (!(c >= 10 && c <= 5000)) throw new E('Pick between 10 and 5,000 coins'); spend(c); g = { coins: c }; }
-          else { const k = String(b.kind || ''), id = String(b.id || ''), it = item(k, id); if (!it) throw new E('No such item'); if (it.plus) throw new E('Plus items can’t be gifted'); if ((tp.owned || {})[k + ':' + id]) throw new E('They already have it'); spend(price(k, id, dk)); g = { kind: k, id }; }
+          else { const k = String(b.kind || ''), id = String(b.id || ''), it = item(k, id); if (!it) throw new E('No such item'); if (it.plus) throw new E('Plus items can’t be gifted'); if (it.col && now >= SEASON_END) throw new E('This has left the shop.'); if ((tp.owned || {})[k + ':' + id]) throw new E('They already have it'); spend(price(k, id, dk)); g = { kind: k, id }; }
           const gid = newId(), cid = 'dm-' + [uid, to].sort().join('-').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 180);
           const dkey = new Date(now).toISOString().slice(0, 10), mid = newId();
           const cs = await tx.get(db.doc('chats/' + cid));
@@ -207,7 +210,7 @@ module.exports = async (req, res) => {
           if (!s.bday) throw new E('No birthday set'); const t = new Date(now - tz * 60000), md = s.bday.slice(5), y = t.getUTCFullYear();
           const tmd = String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0');
           if (md !== tmd) throw new E('It’s not your birthday today'); if (s.bdayGot === y) return done({ already: true });
-          const own = p.owned || {}, pool = CATALOG.cats.flatMap(c => c.items.filter(x => !x.plus && !x.asc && !own[c.k + ':' + x.id]).map(x => ({ k: c.k, id: x.id })));
+          const own = p.owned || {}, pool = CATALOG.cats.flatMap(c => c.items.filter(x => !x.plus && !x.asc && !(x.col && now >= SEASON_END) && !own[c.k + ':' + x.id]).map(x => ({ k: c.k, id: x.id })));
           const pick = pool[Math.floor(Math.random() * pool.length)];
           if (pick) up.owned = { ...own, [pick.k + ':' + pick.id]: true }; pay(500); sup.bdayGot = y; return done({ item: pick || null, coins: 500 });
         }
