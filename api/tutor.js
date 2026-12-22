@@ -46,15 +46,43 @@ const MODES = {
   need: 'List what the pupil needs to know for this topic as a short checklist of key points and key words.',
   exam: 'Write ONE exam-style question for this topic at this level (with the number of marks), then a mark scheme showing how marks are awarded, and one tip for full marks.',
 };
-async function callGemini(sys, msgs, json, maxTok) {
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+// Google sometimes renames or retires models, so try a few in order until one answers.
+function geminiModels() {
+  const list = [process.env.GEMINI_MODEL, 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+  return [...new Set(list.filter(Boolean))];
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function geminiOnce(model, sys, msgs, json, maxTok, think) {
+  const generationConfig = { maxOutputTokens: maxTok, temperature: 0.6, ...(json ? { responseMimeType: 'application/json' } : {}) };
+  // Newer Gemini models "think" before answering, and that thinking uses up the reply allowance.
+  // Keep thinking small so the actual answer is never cut off.
+  if (think) generationConfig.thinkingConfig = { thinkingBudget: 0 };
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-      generationConfig: { maxOutputTokens: maxTok, temperature: 0.6, ...(json ? { responseMimeType: 'application/json' } : {}) } }) });
-  const d = await r.json();
-  if (!r.ok) throw new Error((d.error && d.error.message) || 'Gemini error ' + r.status);
-  return ((d.candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), generationConfig }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((d.error && d.error.message) || 'Gemini error ' + r.status); e.status = r.status; throw e; }
+  const c = (d.candidates || [])[0];
+  const text = ((c && c.content && c.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  if (!text) { const e = new Error(d.promptFeedback && d.promptFeedback.blockReason ? 'blocked' : 'empty reply (' + ((c && c.finishReason) || 'none') + ')'); e.status = d.promptFeedback && d.promptFeedback.blockReason ? 451 : 500; throw e; }
+  return text;
+}
+async function callGemini(sys, msgs, json, maxTok) {
+  let last;
+  for (const model of geminiModels()) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { return await geminiOnce(model, sys, msgs, json, maxTok, attempt === 0); }
+      catch (e) {
+        last = e;
+        if (e.status === 451) throw e;                                   // unsafe question: don't retry
+        if (e.status === 400 && /api key|API_KEY/i.test(e.message)) throw e; // bad key: retrying won't help
+        if (e.status === 400 && /thinking/i.test(e.message)) continue;   // model can't turn thinking off: retry without
+        if (e.status === 503 || e.status === 500) { await sleep(600); continue; }
+        break;                                                           // 404 (model gone) or 429 (limit): try the next model
+      }
+    }
+  }
+  throw last || new Error('no model answered');
 }
 async function callClaude(sys, msgs, json, maxTok) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -65,6 +93,17 @@ async function callClaude(sys, msgs, json, maxTok) {
   return (d.content || []).map(c => c.text || '').join('');
 }
 module.exports = async (req, res) => {
+  if (req.method === 'GET') {
+    if (!process.env.GEMINI_API_KEY && !process.env.ANTHROPIC_API_KEY) { res.status(200).json({ ok: false, problem: 'No AI key in Vercel' }); return; }
+    if (req.query && req.query.check) {
+      const now = Date.now(); if (now - (globalThis.__tutorCheck || 0) < 20000) { res.status(429).json({ ok: false, problem: 'Wait 20 seconds between checks' }); return; }
+      globalThis.__tutorCheck = now;
+      try { const t = await (process.env.GEMINI_API_KEY ? callGemini : callClaude)('Reply with the single word: ready', [{ role: 'user', content: 'Are you ready?' }], false, 300); res.status(200).json({ ok: true, reply: t.slice(0, 40), models: process.env.GEMINI_API_KEY ? geminiModels() : ['claude'] }); }
+      catch (e) { res.status(200).json({ ok: false, problem: String(e.message || e).slice(0, 300) }); }
+      return;
+    }
+    res.status(200).json({ ok: true, hint: 'add ?check=1 to test the AI' }); return;
+  }
   if (req.method !== 'POST') { res.status(405).json({ error: 'POST only' }); return; }
   if (!process.env.GEMINI_API_KEY && !process.env.ANTHROPIC_API_KEY) { res.status(503).json({ error: 'The AI tutor is not set up yet. The site owner needs to add an AI key in Vercel.' }); return; }
   const uid = await verify(req);
@@ -74,21 +113,27 @@ module.exports = async (req, res) => {
   const sys = systemPrompt(b);
   const mode = String(b.mode || 'chat');
   let msgs = Array.isArray(b.messages) ? b.messages.slice(-12).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: clip(m.content, 2000) })).filter(m => m.content) : [];
-  let json = false, maxTok = 900;
+  let json = false, maxTok = 2048;
   if (MODES[mode]) msgs = [...msgs, { role: 'user', content: MODES[mode] }];
-  else if (mode === 'quiz') { json = true; maxTok = 1400; msgs = [{ role: 'user', content: 'Write a quiz of exactly 5 multiple-choice questions on this topic at this level. Return JSON: {"questions":[{"q":"question","options":["A","B","C","D"],"answer":0,"why":"one-sentence explanation"}]} where answer is the index (0-3) of the correct option. Exactly one option must be correct. Vary which position is correct.' }]; }
-  else if (mode === 'flash') { json = true; maxTok = 1400; msgs = [{ role: 'user', content: 'Make 8 revision flashcards on this topic at this level. Return JSON: {"cards":[{"front":"question or key word","back":"short answer"}]}' }]; }
+  else if (mode === 'quiz') { json = true; maxTok = 3000; msgs = [{ role: 'user', content: 'Write a quiz of exactly 5 multiple-choice questions on this topic at this level. Return JSON: {"questions":[{"q":"question","options":["A","B","C","D"],"answer":0,"why":"one-sentence explanation"}]} where answer is the index (0-3) of the correct option. Exactly one option must be correct. Vary which position is correct.' }]; }
+  else if (mode === 'flash') { json = true; maxTok = 3000; msgs = [{ role: 'user', content: 'Make 8 revision flashcards on this topic at this level. Return JSON: {"cards":[{"front":"question or key word","back":"short answer"}]}' }]; }
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') { res.status(400).json({ error: 'Nothing to answer.' }); return; }
   try {
     const call = process.env.GEMINI_API_KEY ? callGemini : callClaude;
     let text = await call(sys, msgs, json, maxTok);
     if (json) {
-      const m = text.match(/\{[\s\S]*\}/);
-      let data; try { data = JSON.parse(m ? m[0] : text); } catch (e) { res.status(502).json({ error: 'The tutor got muddled. Please try again.' }); return; }
+      const clean = text.replace(/```(?:json)?/gi, '').trim(), m = clean.match(/\{[\s\S]*\}/);
+      let data; try { data = JSON.parse(m ? m[0] : clean); } catch (e) { res.status(502).json({ error: 'The tutor got muddled making that. Please press it again.' }); return; }
       res.status(200).json({ data }); return;
     }
     res.status(200).json({ text: text.trim() });
   } catch (e) {
-    res.status(502).json({ error: 'The tutor is busy right now. Please try again in a minute.', detail: String(e.message || e).slice(0, 200) });
+    const msg = String(e.message || e), st = e.status || 0;
+    console.error('tutor error', st, msg);
+    let error = 'The tutor is busy right now. Please try again in a minute.';
+    if (st === 451 || msg === 'blocked') error = 'I can’t help with that one. Try asking about your topic in a different way.';
+    else if (st === 429 || /quota|rate/i.test(msg)) error = 'The free AI has hit its limit for now. Please try again in a few minutes.';
+    else if (/api key|API_KEY|permission|403/i.test(msg)) error = 'The AI key isn’t working. (Site owner: check GEMINI_API_KEY in Vercel.)';
+    res.status(502).json({ error, detail: msg.slice(0, 200) });
   }
 };

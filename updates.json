@@ -122,5 +122,9 @@
   {
     "id": "2026-12-21-cricket-bowling",
     "t": "🏏 Bowling in Cricket is now easier: the meter moves slower, the green Perfect zone is bigger, the ball lands closer to where you aim, fewer no-balls, and batters make more mistakes when you bowl well. Hard and Extreme are still a challenge!"
+  },
+  {
+    "id": "2026-12-22-tutor-fix",
+    "t": "📚 The AI tutor in Revise is fixed: no more cut-off or empty answers, quizzes and flashcards come out properly, and if one AI model is busy it automatically tries another."
   }
 ]
