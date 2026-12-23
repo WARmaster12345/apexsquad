@@ -1226,7 +1226,8 @@ const privOf=id=>P(id).priv||{};
 const canSeeStatus=id=>{if(id===ME)return true;const v=privOf(id).status||'all';return v==='all'||(v==='friends'&&typeof mutual==='function'&&mutual(id));};
 const BADW=['fuck','fucking','fucker','fck','fuk','shit','shitty','bitch','bastard','asshole','arsehole','dick','dickhead','cunt','piss','pissed','wanker','twat','prick','slut','whore','motherfucker','bollocks','crap','damn','dumbass','jackass','retard','retarded','nigga','nigger','faggot','fag','spastic','tranny','kys'];
 const BADRE=new RegExp('\\b('+BADW.map(w=>w.split('').map(ch=>({a:'[a@4]',i:'[i1!]',o:'[o0]',e:'[e3]',s:'[s$5]',u:'[u*]'})[ch]||ch).join('+')+'+').join('|')+')\\b','gi');
-const cleanTxt=t=>PREF.clean===false?t:String(t).replace(BADRE,w=>w[0]+'*'.repeat(Math.max(2,w.length-1)));
+const isJr=id=>((PROF[id]||{}).ageg==='u13');// 🧒 under-13 account
+const cleanTxt=t=>PREF.clean===false&&!isJr(ME)?t:String(t).replace(BADRE,w=>w[0]+'*'.repeat(Math.max(2,w.length-1)));
 const SPAM={t:[]};function spamOk(){const now=Date.now();SPAM.t=SPAM.t.filter(x=>now-x<10000);if(SPAM.t.length>=8){toast('Slow down a little 🐢','You can send 8 messages every 10 seconds');return false;}SPAM.t.push(now);return true;}
 let SRV=null;// null = not tried yet, true = coins server is live, false = not set up (old local mode)
 async function srv(action,body={}){if(SRV===false||typeof window.__idToken!=='function')return null;
@@ -1383,7 +1384,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('.pop,#gameBtn,#emoji
 $('#picIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!assets){toast('Sending photos needs editing access.');return;}toast('Uploading…');try{const r=await assets.upload(f);await send({k:'img',a:r.id});}catch(err){toast(err&&err.message?err.message:'Upload failed.');}});
 // new chat, groups
 const dmId=id=>'dm-'+([ME,id].sort().join('-').replace(/[^A-Za-z0-9_-]/g,'')).slice(0,180);
-function dmWith(id){if(isBlocked(id)){toast('You blocked '+realName(id),'Unblock them in Me → Blocked people first');return;}const cid=dmId(id);if(CHATS.find(c=>c.id===cid)){openChat(cid);return;}
+// 🧒 Under-13 accounts: only friends can start a chat with them (and they can only start chats with friends).
+function jrBlocked(id){return !OWNER&&id!==ME&&(isJr(id)||isJr(ME))&&!friendIds().includes(id);}
+function dmWith(id){if(jrBlocked(id)){toast(isJr(ME)?'You can only chat with friends':realName(id)+' can only chat with friends','Send a friend request first');return;}if(isBlocked(id)){toast('You blocked '+realName(id),'Unblock them in Me → Blocked people first');return;}const cid=dmId(id);if(CHATS.find(c=>c.id===cid)){openChat(cid);return;}
  db.doc('chats/'+cid).set({dm:true,members:[ME,id].sort(),name:'',by:ME,at:Date.now(),last:{t:'',by:'',at:Date.now()}}).then(()=>openChat(cid),fail);}
 const pickList=(ids,checked=[])=>ids.length?`<div class="checks">${ids.map(id=>`<label><input type="checkbox" name="p" value="${esc(id)}" ${checked.includes(id)?'checked':''}>${avatar(id,'s',{dot:false})}<span>${esc(realName(id))}${uname(id)?' <span class="note">@'+esc(uname(id))+'</span>':''}</span></label>`).join('')}</div>`:'<p class="note">Add some friends first, on the Friends tab.</p>';
 $('#newChat').onclick=async()=>{if(!db)return;const fr=friendIds();await resolveNames(fr);
@@ -1392,7 +1395,10 @@ $('#newChat').onclick=async()=>{if(!db)return;const fr=friendIds();await resolve
  if(ps.length===1&&!(r.n||'').trim()){dmWith(ps[0]);return;}
  const n=(r.n||'').trim()||[realName(ME),...ps.map(realName)].map(x=>x.split(' ')[0]).join(', ').slice(0,40);const id='g-'+newId();
  try{await db.doc('chats/'+id).set({name:n.slice(0,40),members:[ME,...ps],by:ME,at:Date.now(),last:{t:'',by:'',at:Date.now()}});openChat(id);}catch(e){fail(e);}};
-$('#addPeople').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;const fr=friendIds().filter(id=>!(c.data.members||[]).includes(id));
+$('#addPeople').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;
+ // a group with an under-13 member can only take people who are friends with them too
+ const pals=(a,b)=>!!(P(a).friends||{})[b]&&!!(P(b).friends||{})[a];const jrs=(c.data.members||[]).filter(id=>id!==ME&&isJr(id));
+ const fr=friendIds().filter(id=>!(c.data.members||[]).includes(id)&&(OWNER||jrs.every(j=>pals(j,id))));
  const r=await modal(`<h3>Add people</h3>${pickList(fr)}`,{ok:'Add'});if(!r||!(r.p||[]).length)return;
  try{await db.doc('chats/'+CUR).update({members:[...new Set([...(c.data.members||[]),...r.p])]});await send({k:'t',t:'added '+r.p.map(realName).join(', ')+' 👋'});}catch(e){fail(e);}};
 $('#chatMenu').onclick=async()=>{const c=CHATS.find(x=>x.id===CUR);if(!c)return;if(c.data.self){modal(`<h3>📝 Notes to self</h3><p class="note">Your private space for reminders, links and ideas. Nobody else is in this chat.</p>`,{ok:'OK',cancel:''});return;}if(c.data.ann){modal(`<h3>📢 Announcements</h3><p class="note">${OWNER?'Your channel. Everyone on ApexSquad sees it, nobody can leave it, and only you can post.':'Everyone is in this channel and it can\'t be left. Only the admin can post here.'}</p>`,{ok:'OK',cancel:''});return;}
@@ -1646,12 +1652,11 @@ const todayMD=()=>{const d=new Date();return String(d.getMonth()+1).padStart(2,'
 const isBday=id=>!!P(id).bdmd&&P(id).bdmd===todayMD()&&(id===ME||privOf(id).bday!=='off');
 function bdayCheck(){setTimeout(bdayRun,2500);}
 async function bdayRun(now){if(bdayBusy||!PROF[ME]||ME==='anon')return;if(!myP().user||(!now&&document.querySelector('.modalBg:not(.hide)'))){setTimeout(bdayRun,3000);return;}if(SRV===null)await srv('hello');if(SRV!==true)return;const p=myP();
- if(p.ageg==='u13'&&!OWNER){bdayBlock();return;}
  if(!p.ageg){bdayBusy=true;const max=new Date().toISOString().slice(0,10);
   for(;;){const r=await modal(`<div style="text-align:center"><div style="font-size:56px">🎂</div><h3>When’s your birthday?</h3><p class="note">We use it to keep ApexSquad right for your age, and you get a free surprise item from the shop every birthday! <b>You can only set this once</b>, so check it carefully. Only you can see the year.</p></div><label class="lb" for="bdIn">Your birthday</label><input id="bdIn" class="field" type="date" name="d" max="${max}" min="1920-01-01" required>`,{ok:'Save my birthday',cancel:''});
    const d=r&&r.d;if(!d){toast('Please enter your birthday to keep using ApexSquad');continue;}
    const ok=await confirmIt('Is '+new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+' right?','You can’t change it later.','Yes, save it');if(!ok)continue;
-   const sr=await srv('bday-set',{date:d});if(sr&&sr.error){toast(sr.error);if(/already set/.test(sr.error))break;continue;}if(sr&&sr.ageg==='u13'&&!OWNER){bdayBusy=false;bdayBlock();return;}toast('Birthday saved 🎂');renderBdayBox();break;}
+   const sr=await srv('bday-set',{date:d});if(sr&&sr.error){toast(sr.error);if(/already set/.test(sr.error))break;continue;}if(sr&&sr.ageg==='u13'){toast('Birthday saved 🎂','Under 13: only friends can chat with you, to keep you safe');}else toast('Birthday saved 🎂');renderBdayBox();break;}
   bdayBusy=false;}
  if(isBday(ME)&&!bdayGiftAsked){bdayGiftAsked=true;const r=await srv('bday-gift');if(r&&!r.error&&!r.already){const it=r.item&&CAT[r.item.k]&&CAT[r.item.k].items.find(x=>x.id===r.item.id);confetti(150);
   modal(`<div style="text-align:center"><div class="giftPop">🎂</div><h3>Happy birthday, ${esc(realName(ME).split(' ')[0])}!</h3><p class="note">Here’s your birthday present from ApexSquad:</p>${it?`<div class="fsheet r-${RAR(it)[0]}" style="min-height:140px;margin:10px 0"><span class="fpv">${shopPv(r.item.k,it,realName(ME))}</span></div><p style="font:800 20px var(--hd)">${esc(it.n)} <span class="note">(${esc(CAT[r.item.k].title)})</span></p>`:''}<p style="font:800 18px var(--hd)">+ <span class="coin">${r.coins}</span> coins</p></div>`,{ok:it?'Equip it now':'Yay!',cancel:it?'Later':''}).then(x=>{if(x&&it)equip(r.item.k,r.item.id);});}}}
