@@ -834,7 +834,8 @@ function stepMatch(rdt){if(!M)return;const dt=rdt*M.ts;M.t+=dt;
  stepStumps(dt);animActors(dt);syncMeshes();updateCamera(rdt);}
 function stepIdle(dt){for(const o of M.fielders)o.sp=0;}
 
-function stepRunup(dt){const b=M.bowler,spin=bowlerType()==='spin';M.runupT+=dt;const T=M.runupLen,u=M.runupT/T;
+function stepRunup(dt){const b=M.bowler,spin=bowlerType()==='spin';M.runupT+=dt;if(M.meter&&!M.meter.done&&M.runupT>M.runupLen)M.runupT=M.runupLen;// wait at the crease until you tap
+const T=M.runupLen,u=M.runupT/T;
  // run in, then the delivery stride
  const z0=b.home.z,z1=G.crease+0.4;if(u<1){b.z=lerp(z0,z1,smooth(0,1,u)*0.3+u*0.7);b.x=lerp(0.9,0.5,u);b.sp=spin?3.5:7.5;b.ph+=dt*(spin?9:13);b.face=Math.PI;b.a={};}
  else{const s=(M.runupT-T)/0.42;b.a={bowl:clamp(s,0,1)};b.sp=0;b.z=z1-0.6*clamp(s,0,1);
@@ -1038,8 +1039,8 @@ function userDelivery(){const b=M.bowler.pl,hand=M.S.hand,spin=b.type==='spin',a
  const d=mkDel({px:BAIM.px+gauss()*sc*0.35,pz:BAIM.pz+gauss()*sc,speed,swing,turn,spin,slower});if(t==='flight'){d.ry=2.3;d.bounce=0.68;}
  if(M.noball){M.extra={type:'nb',runs:1};toast('No ball!','#b9a6ff');}return d;}
 function startBowling(){if(M.state!=='aim')return;closeBowlUI();M.state='runup';M.bowlAcc=null;M.noball=false;M.meter={t:0,v:0,done:false};$('#meter').classList.remove('hide');$('#mNeedle').style.left='0%';}
-function stepMeter(dt){const m=M.meter;if(m.done)return;m.t+=dt;m.v=(Math.sin(m.t*2.9-Math.PI/2)+1)/2;$('#mNeedle').style.left=(m.v*100)+'%';
- if(M.runupT>M.runupLen+0.1&&!m.done)meterTap();}
+// The needle keeps swinging until you tap. Each swing is a little faster (7%), up to about twice the starting speed.
+function stepMeter(dt){const m=M.meter;if(m.done)return;m.t+=dt;m.ph=(m.ph||0)+dt*2.9*(m.sp||1);m.sp=Math.min(2.2,1+0.07*Math.floor(m.ph/Math.PI));m.v=(Math.sin(m.ph-Math.PI/2)+1)/2;$('#mNeedle').style.left=(m.v*100)+'%';}
 function meterTap(){const m=M.meter;if(!m||m.done)return;m.done=true;const off=Math.abs(m.v-0.5)*2;M.bowlAcc=clamp(1.12-off*1.05,0,1);M.noball=off>0.97;
  const lab=off<0.2?'PERFECT':off<0.48?'Good':off<0.78?'Loose':'Wayward';$('#mLab').textContent=lab;$('#mLab').className=off<0.2?'p':off<0.48?'g':'b';if(off<0.2)SND.good();}
 

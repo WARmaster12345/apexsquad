@@ -138,5 +138,9 @@
   {
     "id": "2026-12-23-faster",
     "t": "⚡ ApexSquad now opens faster! Games and Revise load only when you need them, so your chats appear sooner. After the first time, they load instantly and even work offline."
+  },
+  {
+    "id": "2026-12-23-cricket-meter",
+    "t": "🏏 New bowling meter in Cricket: the bowler now waits at the crease and the needle keeps swinging until you tap, getting a little faster every swing. Tap early for an easier ball, or wait if you dare!"
   }
 ]
