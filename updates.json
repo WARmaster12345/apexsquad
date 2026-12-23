@@ -142,5 +142,9 @@
   {
     "id": "2026-12-23-cricket-meter",
     "t": "🏏 New bowling meter in Cricket: the bowler now waits at the crease and the needle keeps swinging until you tap, getting a little faster every swing. Tap early for an easier ball, or wait if you dare!"
+  },
+  {
+    "id": "2026-12-23-pins",
+    "t": "📌 Pinned messages! Important messages can now be pinned to the top of a chat by the ApexSquad admin. Tap the pin to jump straight to the message."
   }
 ]

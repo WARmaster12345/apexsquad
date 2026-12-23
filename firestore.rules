@@ -29,8 +29,10 @@ service cloud.firestore {
     }
     match /chats/{cid} {
       allow read: if isOwner() || (signedIn() && (resource == null || request.auth.uid in resource.data.members || resource.data.get('ann', false) == true));
-      allow create: if isOwner() || (signedIn() && notBanned() && request.auth.uid in request.resource.data.members && request.resource.data.get('ann', false) == false);
-      allow update: if isOwner() || (signedIn() && notBanned() && request.auth.uid in resource.data.members && resource.data.get('ann', false) == false);
+      allow create: if isOwner() || (signedIn() && notBanned() && request.auth.uid in request.resource.data.members && request.resource.data.get('ann', false) == false && !('pin' in request.resource.data));
+      // only the owner can pin or unpin messages
+      allow update: if isOwner() || (signedIn() && notBanned() && request.auth.uid in resource.data.members && resource.data.get('ann', false) == false
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['pin']));
       allow delete: if isOwner();
       match /days/{day} {
         allow read: if signedIn() && (isOwner() || isAnn(cid) || isMember(cid));

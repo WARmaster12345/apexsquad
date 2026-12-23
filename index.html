@@ -909,6 +909,10 @@ html{-webkit-tap-highlight-color:transparent}
 .packLoad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:300;background:#1d1633f2;border-radius:18px;padding:18px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 50px #0008;font-weight:800}
 .plSpin{width:26px;height:26px;border-radius:50%;border:3px solid #ffffff30;border-top-color:var(--mint,#2ee6a8);animation:plS .8s linear infinite}@keyframes plS{to{transform:rotate(360deg)}}
 .rvLoading{display:flex;align-items:center;justify-content:center;gap:12px;padding:60px 0;font-weight:800;opacity:.85}
+
+.pinBar{display:flex;align-items:center;gap:10px;margin:0 12px 6px;padding:9px 12px;border-radius:14px;background:var(--panel2,#241d3d);box-shadow:inset 3px 0 0 var(--acc,#8b5cff);cursor:pointer}
+.pinBar.hide{display:none}.pinIc{font-size:18px}.pinTx{display:flex;flex-direction:column;min-width:0;flex:1}.pinTx b{font-size:12px;color:var(--acc,#8b5cff)}.pinTx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.pinX{width:30px;height:30px;font-size:14px;flex:none}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -979,6 +983,7 @@ html{-webkit-tap-highlight-color:transparent}
    <button class="ib hide" id="addPeople" aria-label="Add people" title="Add people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M19 8v6M16 11h6"/></svg></button>
    <button class="ib hide" id="chatMenu" aria-label="Chat options" title="Chat options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div>
+  <div id="pinBar" class="pinBar hide" role="button" tabindex="0" aria-label="Pinned message"></div>
   <div id="msgs"><div class="empty"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--panel2)"/><path d="M30 38h60v36H52l-14 12V74h-8z" fill="var(--acc)"/><circle cx="48" cy="56" r="5" fill="#fff"/><circle cx="62" cy="56" r="5" fill="#fff"/><circle cx="76" cy="56" r="5" fill="#fff"/></svg><h3>Hey there!</h3><p>Pick a chat, or start one with a friend. Tap the controller to play a game together.</p></div></div>
   <div id="typing" aria-live="polite"></div>
   <div id="composeBar" class="hide">
@@ -1120,7 +1125,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('asq.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('asq.'+k,JSON.stringify(v));}catch(e){}}};
 const svgI=(p,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
-const IC={reply:'<path d="M10 8L4 13l6 5"/><path d="M4 13h10a6 6 0 016 6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5"/><path d="M9 9.5h.01M15 9.5h.01"/>'};
+const IC={pin:'<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>',reply:'<path d="M10 8L4 13l6 5"/><path d="M4 13h10a6 6 0 016 6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5"/><path d="M9 9.5h.01M15 9.5h.01"/>'};
 const EMOJI='😀 😂 🤣 😅 😊 😍 😎 🤩 🥳 😜 🤔 😮 😱 😭 😤 😡 🥶 🤯 😴 🙄 👍 👎 👏 🙌 💪 🤝 🙏 👀 🔥 💯 ❤️ 💔 ⭐ ✨ 🎉 🏆 🥇 🎮 🕹️ 🎯 💥 🚀 ⚡ 🌟 🤡 💀 👑 🍕 🍔 ☕ ♟️ 🃏 🎨 🌋 🏎️ 🚢'.split(' ');
 const RX=['👍','❤️','😂','🔥','😮','😢','🎉'];
 
@@ -1301,7 +1306,14 @@ function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){l
  const t=setTimeout(()=>{if(!Object.keys(BUCKETS).length&&CUR===id)$('#msgs').innerHTML="<div class=\"empty\"><p>Messages can't be reached right now. They'll appear when the connection comes back.</p></div>";},10000);
  unsubMsgs=db.collection('chats/'+id+'/days').orderBy('day','desc').limit(7).onSnapshot(s=>{clearTimeout(t);if(CUR!==id)return;BUCKETS={};for(const d of s.docs)BUCKETS[d.id]=d.data();renderMsgs();if(VIEW==='chats')markRead(id);},()=>{clearTimeout(t);$('#msgs').innerHTML="<div class=\"empty\"><p>Couldn't load this chat.</p></div>";});
  if(nav&&innerWidth>760)setTimeout(()=>$('#msgIn').focus(),60);}
-function paintHead(){const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=!!(c.data.ann&&!OWNER);$('#compose').classList.toggle('hide',annRO);$('#gameBtn').classList.toggle('hide',!!c.data.ann);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
+// 📌 Pinned messages: only the owner can pin or unpin. Everyone in the chat sees the pin at the top.
+const curPin=()=>{const c=CHATS.find(x=>x.id===CUR);return c&&c.data.pin&&c.data.pin.id?c.data.pin:null;};
+async function pinMsg(m){if(!OWNER||!db||!CUR)return;const p=curPin(),un=p&&p.id===m.id;
+ try{await db.doc('chats/'+CUR).update({pin:un?null:{id:m.id,day:dayKey(m.at),by:m.by,at:m.at,t:msgPreview(m).slice(0,140),pinBy:ME,pinAt:Date.now()}});toast(un?'Message unpinned':'📌 Message pinned','Everyone in this chat can see it at the top');}catch(e){fail(e);}}
+function renderPinBar(){const bar=$('#pinBar');if(!bar)return;const p=CUR&&curPin();if(!p){bar.classList.add('hide');bar.innerHTML='';return;}
+ bar.classList.remove('hide');bar.innerHTML=`<span class="pinIc">📌</span><span class="pinTx"><b>Pinned · ${esc(realName(p.by))}</b><span>${esc(p.t||'Message')}</span></span>${OWNER?'<button type="button" class="ib pinX" aria-label="Unpin" title="Unpin">✕</button>':''}`;}
+$('#pinBar').addEventListener('click',async e=>{const p=curPin();if(!p)return;if(e.target.closest('.pinX')){e.stopPropagation();if(OWNER&&await confirmIt('Unpin this message?'))pinMsg({id:p.id,at:p.at});return;}gotoMsg(p.id);});
+function paintHead(){renderPinBar();const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=!!(c.data.ann&&!OWNER);$('#compose').classList.toggle('hide',annRO);$('#gameBtn').classList.toggle('hide',!!c.data.ann);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
  const mem=c.data.members||[];$('#convSub').textContent=c.data.dm?(ONLINE.has(other(c))?(statusText(other(c))||'Online'):(uname(other(c))?'@'+uname(other(c)):'Direct message')):(mem.length+' members'+(mem.filter(m=>ONLINE.has(m)).length?' · '+mem.filter(m=>ONLINE.has(m)).length+' online':''));
  $('#addPeople').classList.toggle('hide',!!c.data.dm||!!c.data.ann||!!c.data.self);if(c.data.self)$('#convSub').textContent='Only you can see this: jot down anything';if(c.data.ann)$('#convSub').textContent=OWNER?'Your announcement channel · everyone sees it, only you can post':'Announcements from the admin · only the admin can post';$('#chatMenu').classList.remove('hide');}
 function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='gift'?'🎁 Sent a gift':m.k==='rquiz'?'📚 Revision quiz: '+String(m.topic||''):m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
@@ -1327,7 +1339,7 @@ function bubble(m,me){let body='';
 function reacts(m){const rx=m.rx||{};const items=Object.entries(rx).map(([e,who])=>[e,Object.entries(who||{}).filter(([,v])=>v).map(([k])=>k)]).filter(([,w])=>w.length);if(!items.length)return'';
  return `<div class="rx">${items.map(([e,w])=>`<button type="button" class="${w.includes(ME)?'mine':''}" data-rx="${esc(e)}" title="${esc(w.map(realName).join(', '))}">${esc(e)} <b>${w.length}</b></button>`).join('')}</div>`;}
 function actsBar(m,me){const cc=CHATS.find(x=>x.id===CUR);if(cc&&cc.data.ann&&!OWNER)return '';const b=(a,ic,l)=>`<button type="button" data-act="${a}" aria-label="${l}" title="${l}">${svgI(ic)}</button>`;
- return `<div class="acts">${b('react',IC.smile,'React')}${b('reply',IC.reply,'Reply')}${me&&m.k==='t'?b('edit',IC.edit,'Edit'):''}${me||OWNER?b('del',IC.trash,'Delete'):''}${!me?b('report',IC.flag,'Report'):''}</div>`;}
+ return `<div class="acts">${b('react',IC.smile,'React')}${b('reply',IC.reply,'Reply')}${me&&m.k==='t'?b('edit',IC.edit,'Edit'):''}${OWNER&&m.k!=='sys'?b('pin',IC.pin,(curPin()||{}).id===m.id?'Unpin':'Pin'):''}${me||OWNER?b('del',IC.trash,'Delete'):''}${!me?b('report',IC.flag,'Report'):''}</div>`;}
 $('#msgs').addEventListener('click',async e=>{const row=e.target.closest('.m[data-id]');const m=row&&MSG[row.dataset.id];
  const og=e.target.closest('[data-open]');if(og){const G=GAMES[og.dataset.open];if(G&&G.status==='lobby'&&!isPl(G)&&plOf(G).length<GT[G.type].max)joinGame(G);openGame(og.dataset.open);return;}
  if(e.target.closest('[data-prof]'))return;
@@ -1338,7 +1350,7 @@ $('#msgs').addEventListener('click',async e=>{const row=e.target.closest('.m[dat
  if(!m)return;
  const r=e.target.closest('[data-rx]');if(r){react(m,r.dataset.rx);return;}
  const a=e.target.closest('[data-act]');if(a){const k=a.dataset.act;row.classList.remove('sel');
-  if(k==='react')rxPicker(a,m);else if(k==='reply')startReply(m);else if(k==='edit')startEdit(m);else if(k==='del'){if(await confirmIt('Delete this message?'))delMsg(dayKey(m.at),m.id);}else if(k==='report')report(m);return;}
+  if(k==='react')rxPicker(a,m);else if(k==='reply')startReply(m);else if(k==='pin')pinMsg(m);else if(k==='edit')startEdit(m);else if(k==='del'){if(await confirmIt('Delete this message?'))delMsg(dayKey(m.at),m.id);}else if(k==='report')report(m);return;}
  if(matchMedia('(hover:none)').matches&&!e.target.closest('a,button')){const was=row.classList.contains('sel');$$('.m.sel').forEach(x=>x.classList.remove('sel'));if(!was)row.classList.add('sel');}});
 $('#msgs').addEventListener('dblclick',e=>{const row=e.target.closest('.m[data-id]');if(row&&MSG[row.dataset.id]&&!e.target.closest('button,a'))react(MSG[row.dataset.id],'❤️');});
 function gotoMsg(id){const el=$(`#msgs .m[data-id="${CSS.escape(id)}"]`);if(!el){toast('That message is too old to show here.');return;}el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
