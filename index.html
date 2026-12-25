@@ -913,6 +913,29 @@ html{-webkit-tap-highlight-color:transparent}
 .pinBar{display:flex;align-items:center;gap:10px;margin:0 12px 6px;padding:9px 12px;border-radius:14px;background:var(--panel2,#241d3d);box-shadow:inset 3px 0 0 var(--acc,#8b5cff);cursor:pointer}
 .pinBar.hide{display:none}.pinIc{font-size:18px}.pinTx{display:flex;flex-direction:column;min-width:0;flex:1}.pinTx b{font-size:12px;color:var(--acc,#8b5cff)}.pinTx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .pinX{width:30px;height:30px;font-size:14px;flex:none}
+
+/* monitor */
+.monBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 6px;padding:8px 12px;border-radius:14px;background:linear-gradient(90deg,#3b1d5e,#1d2a5e);font-size:14px;flex-wrap:wrap}.monBar.hide{display:none}
+.monList{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;margin-top:10px}
+.monRow{display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:14px;padding:10px 12px;background:var(--panel2,#241d3d);color:inherit;cursor:pointer}.monRow:hover{background:#ffffff1c}
+.monIc{font-size:22px}.monTx{flex:1;min-width:0;display:flex;flex-direction:column}.monTx small{opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.monAt{font-size:12px;opacity:.6;white-space:nowrap}
+/* interactive messages */
+.ix{min-width:min(300px,70vw);max-width:420px;padding:4px 2px}
+.ixHd{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+.ixQ{font-size:17px;font-weight:800;margin:4px 0 10px;line-height:1.3}
+.ixOpt{position:relative;display:flex;align-items:center;width:100%;margin:6px 0;padding:10px 12px;border-radius:12px;border:2px solid #ffffff26;background:#ffffff10;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;overflow:hidden}
+.ixOpt:hover:not([disabled]){border-color:#ffffff60}.ixOpt[disabled]{cursor:default}
+.ixOpt.on{border-color:var(--mint,#2ee6a8)}.ixOpt.top .ixBar{background:#2ee6a855}
+.ixBar{position:absolute;left:0;top:0;bottom:0;background:#ffffff22;transition:width .4s;z-index:0}
+.ixL,.ixP{position:relative;z-index:1}.ixL{flex:1}.ixP{font-weight:900}
+.ixOpt.ok{border-color:#22c55e;background:#22c55e33}.ixOpt.bad{border-color:#ef4444;background:#ef444433}
+.ixFt{font-size:12.5px;opacity:.8;margin-top:6px}
+.ixLink{border:0;background:none;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer}
+.ixMeta{font-weight:700;margin-bottom:8px;line-height:1.5}
+.ixRow{display:flex;gap:6px;flex-wrap:wrap}.ixBtn{flex:1;min-width:88px;padding:9px 8px;border-radius:12px;border:2px solid #ffffff26;background:#ffffff10;color:inherit;font:inherit;font-weight:800;cursor:pointer}.ixBtn.on{border-color:var(--mint,#2ee6a8);background:#2ee6a822}
+.ixCd{font:900 30px var(--hd);margin:4px 0;letter-spacing:.02em}
+.ixStars{display:flex;gap:4px}.ixStar{border:0;background:none;font-size:34px;line-height:1;color:#ffffff40;cursor:pointer;padding:0 2px;transition:transform .1s}.ixStar.on{color:#facc15;text-shadow:0 0 10px #facc1580}.ixStar:hover{transform:scale(1.15)}
+.ixPick{display:flex;flex-direction:column;gap:8px}.ixType{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panel2,#241d3d);cursor:pointer;border:2px solid transparent}.ixType:has(input:checked){border-color:var(--acc,#8b5cff)}.ixType input{display:none}.ixTi{font-size:26px}.ixType small{display:block;opacity:.7}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -983,6 +1006,7 @@ html{-webkit-tap-highlight-color:transparent}
    <button class="ib hide" id="addPeople" aria-label="Add people" title="Add people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M19 8v6M16 11h6"/></svg></button>
    <button class="ib hide" id="chatMenu" aria-label="Chat options" title="Chat options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div>
+  <div id="monBar" class="monBar hide"><span>👁 <b>Monitoring</b> · read only, you’re not in this chat</span><button type="button" class="btn sm" id="monLeave">Back to all chats</button></div>
   <div id="pinBar" class="pinBar hide" role="button" tabindex="0" aria-label="Pinned message"></div>
   <div id="msgs"><div class="empty"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--panel2)"/><path d="M30 38h60v36H52l-14 12V74h-8z" fill="var(--acc)"/><circle cx="48" cy="56" r="5" fill="#fff"/><circle cx="62" cy="56" r="5" fill="#fff"/><circle cx="76" cy="56" r="5" fill="#fff"/></svg><h3>Hey there!</h3><p>Pick a chat, or start one with a friend. Tap the controller to play a game together.</p></div></div>
   <div id="typing" aria-live="polite"></div>
@@ -990,6 +1014,7 @@ html{-webkit-tap-highlight-color:transparent}
    <div id="ctx" class="hide"><div class="q"><b id="ctxTitle"></b><span id="ctxText"></span></div><button class="ib" id="ctxX" aria-label="Cancel" style="width:34px;height:34px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
    <div id="compose">
     <button class="ib" id="gameBtn" aria-label="Start a game in this chat" title="Start a game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/></svg></button>
+    <button class="ib hide" id="ixBtn" aria-label="Poll, quiz, event, countdown or rating" title="Poll, quiz, event…"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></button>
     <button class="ib" id="emojiBtn" aria-label="Emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/></svg></button>
     <label class="ib" id="picBtn" aria-label="Send a photo" title="Send a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg><input type="file" id="picIn" accept="image/*" class="hide"></label>
     <textarea id="msgIn" rows="1" placeholder="Message" aria-label="Message"></textarea>
@@ -1076,7 +1101,7 @@ html{-webkit-tap-highlight-color:transparent}
    <label class="swl"><input type="checkbox" id="liveOn" checked> Live typing: friends see what I type as I type it (Plus)</label>
    <label class="swl"><input type="checkbox" id="cleanOn" checked> Hide swear words in chats</label>
   </div>
-  <div id="adminBox" class="hide"><div class="sec"><h2>Admin powers</h2><span class="plusTag" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff);color:#fff">ADMIN</span></div><div class="card" style="margin-bottom:10px"><p style="margin:0 0 10px">You have infinite coins, Plus forever and every shop item for free. You can delete any message, post in the 📢 Announcements channel (everyone is in it and nobody can leave), and manage players below.</p><button class="btn pri" data-annopen>Open Announcements</button></div><div class="plist" id="adminList"></div></div>
+  <div id="adminBox" class="hide"><div class="sec"><h2>Admin powers</h2><span class="plusTag" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff);color:#fff">ADMIN</span></div><div class="card" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>👁 Monitor chats</b><div class="note">Read any chat on ApexSquad, even ones you’re not in.</div></div><button class="btn pri" type="button" id="monBtn">Open monitor</button></div><div class="card" style="margin-bottom:10px"><p style="margin:0 0 10px">You have infinite coins, Plus forever and every shop item for free. You can delete any message, post in the 📢 Announcements channel (everyone is in it and nobody can leave), and manage players below.</p><button class="btn pri" data-annopen>Open Announcements</button></div><div class="plist" id="adminList"></div></div>
   <div id="repBox" class="hide"><div class="sec"><h2>Reports</h2><span class="note">Only you, the owner, see these.</span></div><div id="repList"></div></div>
   <div class="sec"><h2>Your account</h2></div>
   <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"><button class="btn" id="exportBtn">Export my data</button><button class="btn danger" id="deleteBtn">Delete my account</button><button class="btn ghost" onclick="window.__signOut&&window.__signOut()">Sign out</button></div>
@@ -1283,7 +1308,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-add]
 // ---------- chats ----------
 const selfId=()=>'notes-'+String(ME).replace(/[^A-Za-z0-9_-]/g,'').slice(0,150);
 const other=c=>(c.data.members||[]).find(x=>x!==ME)||ME;
-const chatName=c=>c.data.self?'📝 Notes to self':c.data.dm?realName(other(c)):(c.data.name||'Group');
+const chatName=c=>(typeof isMonChat==='function'&&isMonChat(c))?chatTitle(c):c.data.self?'📝 Notes to self':c.data.dm?realName(other(c)):(c.data.name||'Group');
 const unread=c=>{const l=c.data.last||{};return l.at&&l.by&&l.by!==ME&&l.at>(LR[c.id]||0);};
 function chatAv(c,size=''){if(c.data.self)return `<span class="gav" style="background:linear-gradient(135deg,#2ee6a8,#0d9488)">${svgI('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z" fill="#fff" fill-opacity=".3"/><path d="M14 3v6h6M8 13h8M8 17h5"/>','stroke="#fff" width="26" height="26"')}</span>`;if(c.data.ann)return `<span class="gav" style="background:linear-gradient(135deg,#ff5c7a,#8b5cff)">${svgI('<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z" fill="#fff" fill-opacity=".3"/><path d="M15 9a3 3 0 010 6M18 6a7 7 0 010 12"/>','stroke="#fff" width="26" height="26"')}</span>`;if(c.data.dm)return avatar(other(c),size);return `<span class="gav" style="background:linear-gradient(135deg,${colOf(c.id)},${colOf(c.id+'x')})">${esc(initials(c.data.name))}</span>`;}
 function lastLine(c){const l=c.data.last||{};if(c.data.self&&l.by===ME)return l.t;if(!l.t)return c.data.dm?'Say hi 👋':'No messages yet';return (l.by===ME?'You: ':c.data.dm?'':(realName(l.by).split(' ')[0]+': '))+l.t;}
@@ -1301,8 +1326,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.
 $('#back').onclick=()=>{$('#v-chats').classList.remove('open');};
 function markRead(id){const c=CHATS.find(x=>x.id===id);LR[id]=Math.max(Date.now(),(c&&c.data.last&&c.data.last.at)||0);LS.set('lastRead',LR);renderChats();}
 let unsubMsgs=null,firstRender=true;
-function openChat(id,nav=true){if(!db)return;if(nav&&location.hash!=='#chats'){location.hash='#chats';VIEW='chats';}if(CUR&&CUR!==id){const v=$('#msgIn').value;if(v.trim()){DRAFTS[CUR]=v.slice(0,2000);LS.set('drafts',DRAFTS);}}CUR=id;LS.set('chat',id);cancelCtx();setTimeout(()=>loadDraft(id),0);
- $('#v-chats').classList.add('open');$('#composeBar').classList.remove('hide');paintHead();if(VIEW==='chats')markRead(id);setPresence();renderTyping();applyWall();
+function openChat(id,nav=true){if(!db)return;if(MON&&MON!==id){const o=MON;MON=null;CHATS=CHATS.filter(c=>c.id!==o||(c.data.members||[]).includes(ME));renderChats();}if(nav&&location.hash!=='#chats'){location.hash='#chats';VIEW='chats';}if(CUR&&CUR!==id){const v=$('#msgIn').value;if(v.trim()){DRAFTS[CUR]=v.slice(0,2000);LS.set('drafts',DRAFTS);}}CUR=id;LS.set('chat',id);cancelCtx();setTimeout(()=>loadDraft(id),0);
+ $('#v-chats').classList.add('open');{const mc=isMonChat(CHATS.find(c=>c.id===id));$('#composeBar').classList.toggle('hide',mc);$('#monBar').classList.toggle('hide',!mc);$('#ixBtn').classList.toggle('hide',!OWNER);}paintHead();if(VIEW==='chats')markRead(id);setPresence();renderTyping();applyWall();
  if(unsubMsgs)unsubMsgs();BUCKETS={};firstRender=true;$('#msgs').innerHTML='<p class="note" style="margin:auto">Loading messages…</p>';
  const t=setTimeout(()=>{if(!Object.keys(BUCKETS).length&&CUR===id)$('#msgs').innerHTML="<div class=\"empty\"><p>Messages can't be reached right now. They'll appear when the connection comes back.</p></div>";},10000);
  unsubMsgs=db.collection('chats/'+id+'/days').orderBy('day','desc').limit(7).onSnapshot(s=>{clearTimeout(t);if(CUR!==id)return;BUCKETS={};for(const d of s.docs)BUCKETS[d.id]=d.data();renderMsgs();if(VIEW==='chats')markRead(id);},()=>{clearTimeout(t);$('#msgs').innerHTML="<div class=\"empty\"><p>Couldn't load this chat.</p></div>";});
@@ -1314,22 +1339,23 @@ async function pinMsg(m){if(!OWNER||!db||!CUR)return;const p=curPin(),un=p&&p.id
 function renderPinBar(){const bar=$('#pinBar');if(!bar)return;const p=CUR&&curPin();if(!p){bar.classList.add('hide');bar.innerHTML='';return;}
  bar.classList.remove('hide');bar.innerHTML=`<span class="pinIc">📌</span><span class="pinTx"><b>Pinned · ${esc(realName(p.by))}</b><span>${esc(p.t||'Message')}</span></span>${OWNER?'<button type="button" class="ib pinX" aria-label="Unpin" title="Unpin">✕</button>':''}`;}
 $('#pinBar').addEventListener('click',async e=>{const p=curPin();if(!p)return;if(e.target.closest('.pinX')){e.stopPropagation();if(OWNER&&await confirmIt('Unpin this message?'))pinMsg({id:p.id,at:p.at});return;}gotoMsg(p.id);});
-function paintHead(){renderPinBar();const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=!!(c.data.ann&&!OWNER);$('#compose').classList.toggle('hide',annRO);$('#gameBtn').classList.toggle('hide',!!c.data.ann);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
+function paintHead(){renderPinBar();const c=CHATS.find(x=>x.id===CUR);if(!c)return;const annRO=!!(c.data.ann&&!OWNER);$('#compose').classList.toggle('hide',annRO);$('#gameBtn').classList.toggle('hide',!!c.data.ann);$('#conv').classList.toggle('annro',annRO);$('#convName').innerHTML=c.data.dm&&!isMonChat(c)?nameHTML(other(c),false):esc(chatName(c));$('#convAvBox').innerHTML=chatAv(c);
  const mem=c.data.members||[];$('#convSub').textContent=c.data.dm?(ONLINE.has(other(c))?(statusText(other(c))||'Online'):(uname(other(c))?'@'+uname(other(c)):'Direct message')):(mem.length+' members'+(mem.filter(m=>ONLINE.has(m)).length?' · '+mem.filter(m=>ONLINE.has(m)).length+' online':''));
  $('#addPeople').classList.toggle('hide',!!c.data.dm||!!c.data.ann||!!c.data.self);if(c.data.self)$('#convSub').textContent='Only you can see this: jot down anything';if(c.data.ann)$('#convSub').textContent=OWNER?'Your announcement channel · everyone sees it, only you can post':'Announcements from the admin · only the admin can post';$('#chatMenu').classList.remove('hide');}
-function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='gift'?'🎁 Sent a gift':m.k==='rquiz'?'📚 Revision quiz: '+String(m.topic||''):m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':String(m.t||'');}
+function msgPreview(m){if(!m)return'';const g=m.k==='game'&&GT[m.g];return m.k==='gift'?'🎁 Sent a gift':m.k==='rquiz'?'📚 Revision quiz: '+String(m.topic||''):m.k==='game'?'🎮 '+(g?g.n:'Game'):m.k==='result'?'🏆 '+String(m.t||''):m.k==='img'?'📷 Photo':m.k==='poll'?'📊 Poll: '+String(m.q||''):m.k==='quiz'?'❓ Quiz: '+String(m.q||''):m.k==='rsvp'?'📅 '+String(m.q||''):m.k==='count'?'⏳ '+String(m.q||''):m.k==='rate'?'⭐ Rate: '+String(m.q||''):String(m.t||'');}
 async function renderMsgs(){const all=[];for(const b of Object.values(BUCKETS)){const m=b&&b.m||{};for(const [id,v] of Object.entries(m))if(v&&v.at&&v.by)all.push({id,...v});}
  all.sort((a,b)=>a.at-b.at);MSG={};for(const m of all)MSG[m.id]=m;await resolveNames(all.map(m=>m.by));
  const box=$('#msgs'),stick=firstRender||box.scrollHeight-box.scrollTop-box.clientHeight<90;
  if(!all.length){box.innerHTML='<div class="empty"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--panel2)"/><path d="M38 70c4 10 12 14 22 14s18-4 22-14" stroke="var(--acc)" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="45" cy="50" r="7" fill="var(--acc)"/><circle cx="75" cy="50" r="7" fill="var(--acc)"/></svg><h3>Say hello</h3><p>Send the first message, or tap the green controller to start a game everyone here can join.</p></div>';return;}
  let html='',lastDay='',lastBy='',lastAt=0;
  for(const m0 of all){const m=isBlocked(m0.by)&&!m0.k?{...m0,t:'🚫 Message from someone you blocked',blkd:1}:isBlocked(m0.by)&&m0.k?{...m0,k:'t',t:'🚫 Message from someone you blocked',blkd:1}:m0;const dl=dayLabel(m.at);if(dl!==lastDay){html+=`<div class="day">${esc(dl)}</div>`;lastDay=dl;lastBy='';}
-  const me=m.by===ME,cont=m.by===lastBy&&m.at-lastAt<180000&&!m.re&&m.k!=='game'&&m.k!=='gift'&&m.k!=='rquiz';lastBy=m.by;lastAt=m.at;
+  const me=m.by===ME,cont=m.by===lastBy&&m.at-lastAt<180000&&!m.re&&m.k!=='game'&&m.k!=='gift'&&m.k!=='rquiz'&&!IXK.includes(m.k);lastBy=m.by;lastAt=m.at;
   html+=`<div class="m ${me?'me':''} ${cont?'cont':''}" data-id="${esc(m.id)}">${avatar(m.by,'s',{dot:false})}<div class="bwrap">${bubble(m,me)}${reacts(m)}</div>${actsBar(m,me)}</div>`;}
  box.innerHTML=html;if(stick)box.scrollTop=box.scrollHeight;firstRender=false;}
 function bubble(m,me){let body='';
  if(m.k==='game')body=gameCard(m);
  else if(m.k==='gift')body=giftCard(m,me);
+ else if(IXK.includes(m.k))body=ixCard(m,me);
  else if(m.k==='rquiz')body=rqCard(m);
  else if(m.k==='result')body=`<span class="t">🏆 ${esc(m.t)}</span>`;
  else if(m.k==='img'&&m.a)body=`<img src="/_blob/${esc(m.a)}" alt="Photo from ${esc(realName(m.by))}" loading="lazy" data-zoom>`;
@@ -1718,8 +1744,82 @@ function netBar(){let b=$('#offBar');if(navigator.onLine){if(b)b.remove();return
 addEventListener('online',()=>{netBar();toast('Back online ✅');});addEventListener('offline',netBar);setTimeout(netBar,1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')setTimeout(()=>navigator.serviceWorker.register('/firebase-messaging-sw.js').catch(()=>{}),4000);
 const PRIVS=[['status','Who can see when I’m online and what I’m playing',[['all','Everyone'],['friends','Friends only'],['nobody','Nobody']]],['gifts','Gifts',[['on','Friends can send me gifts'],['off','Turn gifts off']]],['bday','Show 🎂 on my birthday',[['on','Yes'],['off','No']]],['lb','Leaderboards',[['on','Show me on leaderboards'],['off','Hide me']]]];
-function renderPriv(){const el=$('#privBox');if(!el)return;const pv=myP().priv||{};el.innerHTML=PRIVS.map(([k,n,opts])=>`<label class="lb" for="pv-${k}">${n}</label><select class="field" id="pv-${k}" data-priv="${k}">${opts.map(([v,t])=>`<option value="${v}" ${(pv[k]||opts[0][0])===v?'selected':''}>${t}</option>`).join('')}</select>`).join('');}
+function renderPriv(){const el=$('#privBox');if(!el)return;const pv=myP().priv||{};el.innerHTML='<p class="note" style="margin:0 0 10px">🛡️ To keep everyone safe, the ApexSquad admin can view chats.</p>'+PRIVS.map(([k,n,opts])=>`<label class="lb" for="pv-${k}">${n}</label><select class="field" id="pv-${k}" data-priv="${k}">${opts.map(([v,t])=>`<option value="${v}" ${(pv[k]||opts[0][0])===v?'selected':''}>${t}</option>`).join('')}</select>`).join('');}
 document.addEventListener('change',async e=>{const s=e.target.closest('[data-priv]');if(!s)return;try{await db.doc('profiles/'+ME).update({priv:{[s.dataset.priv]:s.value}});toast('Privacy updated 🔒');lastPres='';setPresence();}catch(err){fail(err);}});
+
+// =============== 👁 MONITOR ALL CHATS (owner only, read only) ===============
+let MON=null,ALLCH=[];
+const chatTitle=c=>c.data.ann?'📢 Announcements':c.data.self?'📝 '+realName((c.data.members||[])[0])+'’s notes':c.data.dm?(c.data.members||[]).map(realName).join(' & '):(c.data.name||'Group');
+const isMonChat=c=>!!(OWNER&&c&&!c.data.ann&&!(c.data.members||[]).includes(ME));
+async function openMonitor(){if(!OWNER)return;
+ const list=ALLCH.filter(isMonChat).sort((a,b)=>((b.data.last||{}).at||b.data.at||0)-((a.data.last||{}).at||a.data.at||0));
+ await resolveNames(list.flatMap(c=>[...(c.data.members||[]),(c.data.last||{}).by]));
+ const row=c=>{const l=c.data.last||{},n=(c.data.members||[]).length;return `<button type="button" class="monRow" data-mon="${esc(c.id)}" data-find="${esc((chatTitle(c)+' '+(c.data.members||[]).map(realName).join(' ')).toLowerCase())}"><span class="monIc">${c.data.self?'📝':c.data.dm?'💬':'👥'}</span><span class="monTx"><b>${esc(chatTitle(c))}</b><small>${c.data.dm||c.data.self?'':n+' people · '}${l.t?esc(realName(l.by)||'')+(l.by?': ':'')+esc(String(l.t).slice(0,70)):'No messages yet'}</small></span><span class="monAt">${l.at?ago(l.at):''}</span></button>`;};
+ const p=modal(`<h3>👁 Monitor chats</h3><p class="note">Every chat on ApexSquad that you’re not in (${list.length}). Opening one is read only: you can read, delete messages and pin, but not send.</p><input class="field" id="monFind" placeholder="Search by chat or person…" autocomplete="off"><div class="monList">${list.map(row).join('')||'<p class="note">No other chats yet.</p>'}</div>`,{noBtns:true});
+ const w=[...document.querySelectorAll('.modalBg')].pop();
+ w.querySelector('#monFind').oninput=e=>{const q=e.target.value.trim().toLowerCase();w.querySelectorAll('.monRow').forEach(r=>r.style.display=!q||r.dataset.find.includes(q)?'':'none');};
+ w.querySelector('.monList').onclick=e=>{const b=e.target.closest('[data-mon]');if(!b)return;w.__done(null);monitorChat(b.dataset.mon);};
+ w.querySelector('form').insertAdjacentHTML('beforeend','<div class="row"><button type="button" class="btn ghost" data-x>Close</button></div>');await p;}
+function monitorChat(id){const c=ALLCH.find(x=>x.id===id);if(!c||!OWNER)return;MON=id;if(!CHATS.find(x=>x.id===id))CHATS.push(c);sortChats();renderChats();openChat(id);}
+document.addEventListener('click',e=>{if(e.target.closest('#monBtn,#monTop'))openMonitor();if(e.target.closest('#monLeave')){const o=MON;MON=null;CHATS=CHATS.filter(c=>c.id!==o||(c.data.members||[]).includes(ME));CUR=null;$('#monBar').classList.add('hide');renderChats();$('#v-chats').classList.remove('open');openMonitor();}});
+
+// =============== ✨ INTERACTIVE MESSAGES (owner creates, everyone takes part) ===============
+const IXK=['poll','quiz','rsvp','count','rate'];
+const ixFind=id=>{for(const d in BUCKETS){const mm=((BUCKETS[d]||{}).m||{})[id];if(mm)return{...mm,id,day:d};}return null;};
+const ixArr=x=>Array.isArray(x)?x:x==null?[]:[x];
+const ixWhen=t=>new Date(t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const ixLeft=t=>{let s=Math.max(0,Math.floor((t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const mi=Math.floor(s/60);s%=60;return (d?d+'d ':'')+(d||h?h+'h ':'')+mi+'m '+s+'s';};
+function ixCard(m,me){const id=esc(m.id),vv=m.v||{},voters=Object.keys(vv).filter(u=>!isBlocked(u)),mine=vv[ME];
+ if(m.k==='poll'){const closed=m.end&&Date.now()>m.end,show=mine!=null&&ixArr(mine).length||closed||OWNER,cnt=(m.opts||[]).map((_,i)=>voters.filter(u=>ixArr(vv[u]).includes(i)).length),tot=voters.filter(u=>ixArr(vv[u]).length).length,max=Math.max(1,...cnt);
+  return `<div class="ix ixPoll"><div class="ixHd">📊 Poll${m.multi?' · pick any':''}</div><div class="ixQ">${esc(m.q)}</div>${(m.opts||[]).map((o,i)=>{const pct=tot?Math.round(cnt[i]*100/tot):0;return `<button type="button" class="ixOpt ${ixArr(mine).includes(i)?'on':''} ${show&&cnt[i]===max&&cnt[i]?'top':''}" data-ix="${id}" data-c="${i}" ${closed?'disabled':''}><span class="ixBar" style="width:${show?pct:0}%"></span><span class="ixL">${ixArr(mine).includes(i)?'✓ ':''}${esc(o)}</span>${show?`<span class="ixP">${pct}%</span>`:''}</button>`;}).join('')}
+   <div class="ixFt">${tot} vote${tot===1?'':'s'}${closed?' · 🔒 Closed':m.end?' · closes '+ixWhen(m.end):''}${OWNER?` · <button type="button" class="ixLink" data-ixwho="${id}">See who voted</button>${closed?'':` · <button type="button" class="ixLink" data-ixclose="${id}">Close poll</button>`}`:''}</div></div>`;}
+ if(m.k==='quiz'){const done=mine!=null,show=done||OWNER,right=voters.filter(u=>vv[u]===m.ans).length;
+  return `<div class="ix ixQuiz"><div class="ixHd">❓ Quiz</div><div class="ixQ">${esc(m.q)}</div>${(m.opts||[]).map((o,i)=>`<button type="button" class="ixOpt ${show&&i===m.ans?'ok':''} ${done&&mine===i&&i!==m.ans?'bad':''}" data-ix="${id}" data-c="${i}" ${done?'disabled':''}><span class="ixL">${show&&i===m.ans?'✅ ':done&&mine===i?'❌ ':''}${esc(o)}</span></button>`).join('')}
+   <div class="ixFt">${done?(mine===m.ans?'🎉 You got it right! ':'Not this time. ')+'':'Tap your answer, you only get one go. '}${voters.length?right+' of '+voters.length+' got it right':''}${OWNER?` · <button type="button" class="ixLink" data-ixwho="${id}">See answers</button>`:''}</div></div>`;}
+ if(m.k==='rsvp'){const by=k=>voters.filter(u=>vv[u]===k),past=m.when&&Date.now()>m.when;
+  return `<div class="ix ixRsvp"><div class="ixHd">📅 Event</div><div class="ixQ">${esc(m.q)}</div><div class="ixMeta">🕒 ${m.when?ixWhen(m.when):'Time to be decided'}${m.place?'<br>📍 '+esc(m.place):''}</div>
+   <div class="ixRow">${[['yes','✅ Going'],['maybe','🤔 Maybe'],['no','❌ Can’t go']].map(([k,t])=>`<button type="button" class="ixBtn ${mine===k?'on':''}" data-ix="${id}" data-c="${k}" ${past?'disabled':''}>${t} <b>${by(k).length}</b></button>`).join('')}</div>
+   <div class="ixFt">${by('yes').length?'Going: '+by('yes').slice(0,8).map(u=>esc(realName(u).split(' ')[0])).join(', ')+(by('yes').length>8?' +'+(by('yes').length-8):''):'No one going yet'}${past?' · This event has started':''}</div></div>`;}
+ if(m.k==='count')return `<div class="ix ixCount"><div class="ixHd">⏳ Countdown</div><div class="ixQ">${esc(m.q)}</div><div class="ixCd" data-to="${+m.when||0}">${Date.now()>=m.when?'🎉 It’s time!':ixLeft(m.when)}</div><div class="ixFt">${ixWhen(m.when)}</div></div>`;
+ if(m.k==='rate'){const vals=voters.map(u=>+vv[u]).filter(x=>x>=1&&x<=5),avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+  return `<div class="ix ixRate"><div class="ixHd">⭐ Rate it</div><div class="ixQ">${esc(m.q)}</div><div class="ixStars">${[1,2,3,4,5].map(i=>`<button type="button" class="ixStar ${mine>=i?'on':''}" data-ix="${id}" data-c="${i}" aria-label="${i} star${i>1?'s':''}">★</button>`).join('')}</div><div class="ixFt">${vals.length?'Average '+avg.toFixed(1)+' ★ from '+vals.length+' rating'+(vals.length===1?'':'s'):'Be the first to rate'}${mine?' · you gave '+mine+' ★':''}</div></div>`;}
+ return '';}
+async function ixVote(id,raw){const m=ixFind(id);if(!m||!CUR)return;let c=raw;
+ if(m.k==='poll'){const i=+raw;if(m.end&&Date.now()>m.end){toast('This poll is closed');return;}c=m.multi?(ixArr((m.v||{})[ME]).includes(i)?ixArr((m.v||{})[ME]).filter(x=>x!==i):[...ixArr((m.v||{})[ME]),i].sort()):i;}
+ else if(m.k==='quiz'){if((m.v||{})[ME]!=null)return;c=+raw;}
+ else if(m.k==='rate')c=+raw;
+ if(typeof isMonChat==='function'&&isMonChat(CHATS.find(x=>x.id===CUR))){toast('You’re only watching this chat','Votes are for people in it');return;}
+ const r=await srv('ivote',{cid:CUR,day:m.day,id,c});
+ if(r&&r.error){toast(r.error);return;}
+ if(!r){try{await db.doc('chats/'+CUR+'/days/'+m.day).update({m:{[id]:{v:{[ME]:c}}}});}catch(e){fail(e);return;}}
+ if(m.k==='quiz')toast(c===m.ans?'🎉 Correct!':'❌ Not quite','The right answer is now shown');}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ix]');if(b&&!b.disabled){e.stopPropagation();ixVote(b.dataset.ix,b.dataset.c);return;}
+ const w=e.target.closest('[data-ixwho]');if(w&&OWNER){const m=ixFind(w.dataset.ixwho);if(!m)return;const vv=m.v||{},ids=Object.keys(vv);await resolveNames(ids);
+  const label=(v)=>m.k==='poll'?ixArr(v).map(i=>(m.opts||[])[i]).join(', ')||'(no choice)':m.k==='quiz'?((m.opts||[])[v]||'?')+(v===m.ans?' ✅':' ❌'):String(v);
+  modal(`<h3>${m.k==='quiz'?'Answers':'Votes'}</h3><div class="monList">${ids.length?ids.map(u=>`<div class="prow">${avatar(u,'s')}<div class="nm"><b>${esc(realName(u))}</b><small>${esc(label(vv[u]))}</small></div></div>`).join(''):'<p class="note">No one yet.</p>'}</div>`,{ok:'Close',cancel:''});return;}
+ const cl=e.target.closest('[data-ixclose]');if(cl&&OWNER){const m=ixFind(cl.dataset.ixclose);if(!m||!await confirmIt('Close this poll? No more votes after this.'))return;try{await db.doc('chats/'+CUR+'/days/'+m.day).update({m:{[m.id]:{end:Date.now()}}});toast('Poll closed 🔒');}catch(er){fail(er);}}});
+setInterval(()=>{document.querySelectorAll('.ixCd[data-to]').forEach(el=>{const t=+el.dataset.to;el.textContent=Date.now()>=t?'🎉 It’s time!':ixLeft(t);});},1000);
+async function ixNew(){if(!OWNER||!CUR)return;
+ const T=[['poll','📊','Poll','A question with choices, live results'],['quiz','❓','Quiz','One right answer, everyone gets one go'],['rsvp','📅','Event','Going / Maybe / Can’t go'],['count','⏳','Countdown','A live timer to a date and time'],['rate','⭐','Rating','Everyone rates something 1 to 5 stars']];
+ const t=await modal(`<h3>✨ Interactive message</h3><p class="note">Everyone in this chat can tap to take part.</p><div class="ixPick">${T.map(([k,i,n,d],j)=>`<label class="ixType"><input type="radio" name="t" value="${k}" ${j?'':'checked'}><span class="ixTi">${i}</span><span><b>${n}</b><small>${d}</small></span></label>`).join('')}</div>`,{ok:'Next'});if(!t||!t.t)return;
+ const q=(lab,ph,max)=>`<label class="lb" for="ixq">${lab}</label><input class="field" id="ixq" name="q" maxlength="${max||140}" placeholder="${ph}">`;
+ const opt=(n,req)=>Array.from({length:n},(_,i)=>`<input class="field" name="o${i}" maxlength="60" placeholder="Choice ${i+1}${i<req?'':' (optional)'}" style="margin-top:6px">`).join('');
+ const dt=`<label class="lb" for="ixw">Date and time</label><input class="field" id="ixw" name="w" type="datetime-local">`;
+ let r,msg;
+ if(t.t==='poll'){r=await modal(`<h3>📊 New poll</h3>${q('Question','e.g. Which game this Friday?')}<label class="lb">Choices</label>${opt(6,2)}<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" name="multi" value="1"> Let people pick more than one</label><label class="lb" for="ixe">Close voting</label><select class="field" id="ixe" name="e"><option value="0">Never</option><option value="1">After 1 hour</option><option value="24">After 1 day</option><option value="72">After 3 days</option><option value="168">After 1 week</option></select>`,{ok:'Send poll'});
+  if(!r)return;const opts=[0,1,2,3,4,5].map(i=>(r['o'+i]||'').trim()).filter(Boolean);if(!(r.q||'').trim()||opts.length<2){toast('A poll needs a question and at least 2 choices');return;}
+  msg={k:'poll',q:r.q.trim(),opts,multi:!!(r.multi||[]).length,end:+r.e?Date.now()+(+r.e)*3600e3:0};}
+ else if(t.t==='quiz'){r=await modal(`<h3>❓ New quiz</h3>${q('Question','e.g. What is the capital of Japan?')}<label class="lb">Answers</label>${opt(4,2)}<label class="lb" for="ixa">Which answer is right?</label><select class="field" id="ixa" name="a">${[1,2,3,4].map(i=>`<option value="${i-1}">Answer ${i}</option>`).join('')}</select>`,{ok:'Send quiz'});
+  if(!r)return;const raw=[0,1,2,3].map(i=>(r['o'+i]||'').trim());const a=+r.a;if(!(r.q||'').trim()||raw.filter(Boolean).length<2||!raw[a]){toast('A quiz needs a question, at least 2 answers, and the right one filled in');return;}
+  const opts=raw.filter(Boolean);msg={k:'quiz',q:r.q.trim(),opts,ans:opts.indexOf(raw[a])};}
+ else if(t.t==='rsvp'){r=await modal(`<h3>📅 New event</h3>${q('What’s happening?','e.g. Kart tournament')}${dt}<label class="lb" for="ixp">Where (optional)</label><input class="field" id="ixp" name="p" maxlength="80" placeholder="e.g. Game night chat">`,{ok:'Send event'});
+  if(!r)return;if(!(r.q||'').trim()){toast('Give the event a name');return;}msg={k:'rsvp',q:r.q.trim(),when:r.w?new Date(r.w).getTime():0,place:(r.p||'').trim()};}
+ else if(t.t==='count'){r=await modal(`<h3>⏳ New countdown</h3>${q('Counting down to…','e.g. New Year!')}${dt}`,{ok:'Send countdown'});
+  if(!r)return;const w=r.w?new Date(r.w).getTime():0;if(!(r.q||'').trim()||!w||w<=Date.now()){toast('Pick a name and a time in the future');return;}msg={k:'count',q:r.q.trim(),when:w};}
+ else if(t.t==='rate'){r=await modal(`<h3>⭐ New rating</h3>${q('What should people rate?','e.g. Rate the new Ascended frames')}`,{ok:'Send rating'});
+  if(!r)return;if(!(r.q||'').trim()){toast('Say what to rate');return;}msg={k:'rate',q:r.q.trim()};}
+ if(msg&&await send(msg))toast('✨ Sent!');}
+document.addEventListener('click',e=>{if(e.target.closest('#ixBtn'))ixNew();});
 
 // ---------- on-demand parts (games engines, Revise) ----------
 // The website build moves the big game engines and Revise into separate files that load only when needed,
@@ -2011,7 +2111,7 @@ function sortChats(){CHATS.sort((a,b)=>rank(b)-rank(a)||((b.data.last&&b.data.la
  db.collection('profiles').limit(500).onSnapshot(async s=>{PROF={};for(const d of s.docs){PROF[d.id]=d.data();if(d.id!==ME&&PROF[d.id].name)NAMES[d.id]=PROF[d.id].name;}if(!s.metadata.fromCache){profReady=true;ensureProfile();}
   await resolveNames(Object.keys(PROF));renderAdmin();paintCoins();applySkin();applyWall();renderChats();paintHead();renderFriends();if(VIEW!=='chats')renderView();else if(CUR)renderMsgs();},()=>{});
  db.collection('chats').where('members','array-contains',ME).limit(300).onSnapshot(async s=>{clearTimeout(t);
-  CHATS=s.docs.map(d=>({id:d.id,data:d.data()})).filter(c=>c.id!==ANN&&c.data&&Array.isArray(c.data.members)&&c.data.members.includes(ME));if(ANNC)CHATS.unshift(ANNC);
+  ALLCH=s.docs.map(d=>({id:d.id,data:d.data()}));CHATS=ALLCH.filter(c=>c.id!==ANN&&c.data&&Array.isArray(c.data.members)&&(c.data.members.includes(ME)||(OWNER&&c.id===MON)));if(ANNC)CHATS.unshift(ANNC);
   sortChats();if(!s.metadata.fromCache&&ME!=='anon'&&canWrite!==false&&!CHATS.find(c=>c.id===selfId())&&!selfMade){selfMade=1;db.doc('chats/'+selfId()).set({name:'📝 Notes to self',self:true,members:[ME],by:ME,at:Date.now(),last:{t:'Only you can see this chat',by:'',at:Date.now()}}).catch(()=>{selfMade=0;});}
   await resolveNames(CHATS.flatMap(c=>[c.data.last&&c.data.last.by,...(c.data.members||[])]));
   if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();

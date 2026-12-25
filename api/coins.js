@@ -175,6 +175,29 @@ module.exports = async (req, res) => {
           tx.update(gr, { open: now }); tx.set(db.doc('chats/' + G.cid + '/days/' + G.day), { m: { [G.mid]: { gc: now } } }, { merge: true });
           return done({ ...G, open: now });
         }
+        case 'ivote': {
+          // vote / answer / RSVP / rate on an interactive message (polls etc.). Works in Announcements too.
+          const cid = String(b.cid || ''), dk = String(b.day || ''), mid = String(b.id || '');
+          if (!/^[\w-]{1,80}$/.test(cid) || !/^[\w-]{4,20}$/.test(dk) || !/^[A-Za-z0-9_-]{1,40}$/.test(mid)) throw new E('Bad message');
+          const cs = await tx.get(db.doc('chats/' + cid)); if (!cs.exists) throw new E('No such chat'); const C = cs.data();
+          if (!owner && !C.ann && !(C.members || []).includes(uid)) throw new E('You’re not in this chat', 403);
+          const dr = db.doc('chats/' + cid + '/days/' + dk), ds = await tx.get(dr), M = ds.exists && ds.data().m && ds.data().m[mid];
+          if (!M) throw new E('Message not found');
+          const n = (M.opts || []).length, c = b.c, isInt = x => Number.isInteger(x);
+          let val;
+          if (M.k === 'poll') {
+            if (M.end && now > M.end) throw new E('This poll is closed');
+            if (M.multi) { if (!Array.isArray(c) || c.length > n || !c.every(x => isInt(x) && x >= 0 && x < n) || new Set(c).size !== c.length) throw new E('Bad choice'); val = c; }
+            else { if (!isInt(c) || c < 0 || c >= n) throw new E('Bad choice'); val = c; }
+          } else if (M.k === 'quiz') {
+            if (M.v && M.v[uid] != null) throw new E('You already answered');
+            if (!isInt(c) || c < 0 || c >= n) throw new E('Bad answer'); val = c;
+          } else if (M.k === 'rsvp') { if (!['yes', 'maybe', 'no'].includes(c)) throw new E('Bad reply'); val = c; }
+          else if (M.k === 'rate') { if (!isInt(c) || c < 1 || c > 5) throw new E('Ratings are 1 to 5'); val = c; }
+          else throw new E('You can’t vote on that');
+          tx.set(dr, { m: { [mid]: { v: { [uid]: val } } } }, { merge: true });
+          return done({ ok: true });
+        }
         case 'lo-bet': {
           const lim = owner ? { max: 5000, daily: 1e12 } : LO_LIMITS[p.ageg]; if (!lim) throw new E('Liftoff is for ages 16 and up.', 403);
           const bet = Math.floor(+b.bet); if (!(bet >= 10 && bet <= lim.max)) throw new E('Bets are 10 to ' + lim.max.toLocaleString() + ' coins');

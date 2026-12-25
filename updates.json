@@ -146,5 +146,9 @@
   {
     "id": "2026-12-23-pins",
     "t": "📌 Pinned messages! Important messages can now be pinned to the top of a chat by the ApexSquad admin. Tap the pin to jump straight to the message."
+  },
+  {
+    "id": "2026-12-25-interactive",
+    "t": "✨ New interactive messages! Look out for 📊 polls with live results, ❓ quizzes (one go each!), 📅 events you can say Going / Maybe / Can’t go to, ⏳ live countdowns and ⭐ ratings. Just tap to take part. 🎄 Merry Christmas!"
   }
 ]
