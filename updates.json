@@ -1,162 +1,168 @@
 [
-  {
-    "id": "2026-12-21-games-built-in",
-    "t": "🎮 Grand Prix, Golf, Cricket and FC are now built right into ApexSquad! Find them on the Games tab or in any chat's game menu under Solo. No more jumping out to another site."
-  },
-  {
-    "id": "2026-12-21-shop-designs",
-    "t": "🛍️ The Shop just got HUGE: 80 designs! 27 name styles, 21 frames, plus three brand-new categories: chat bubbles (change the colour of your messages), badges (a tag next to your name) and profile banners. Go check it out!"
-  },
-  {
-    "id": "2026-12-21-liftoff",
-    "t": "🚀 NEW GAME: Liftoff! Bet some coins, watch the rocket climb, and cash out before it flies away. Set auto cash-out if you're brave. Coins only, just for fun, max 3,000 coins of bets a day. Games tab → Liftoff."
-  },
-  {
-    "id": "2026-12-21-notes",
-    "t": "📝 Everyone now has a private Notes to self chat, pinned at the top of your Chats. Only you can see it. Perfect for reminders, links and ideas."
-  },
-  {
-    "id": "2026-12-21-gp-online",
-    "t": "🏁 BIG ONE: Grand Prix Online! Race your friends live, wheel to wheel, in Apex Grand Prix. Tap the controller in any chat → Grand Prix Online, pick a circuit and laps, and the lights go out for everyone at the same moment. Up to 8 drivers. See you on the grid!"
-  },
-  {
-    "id": "2026-12-21-revise",
-    "t": "📚 NEW: Revise! A free AI tutor for every subject from Year 1 to Year 13, including GCSE and A-level. Pick your year (and exam board), choose a subject and topic, then tap Explain it simply, Quiz me, Make flashcards or Exam-style question. Your quiz scores and revision streak are saved. Find it in the new Revise tab."
-  },
-  {
-    "id": "2026-12-21-notifications",
-    "t": "🔔 NEW: Notifications! Get a pop-up on your laptop or phone for new messages and when it's your turn in a game, just like WhatsApp. Turn them on in Me → Notifications. On iPhone, add ApexSquad to your Home Screen first (Share → Add to Home Screen)."
-  },
-  {
-    "id": "2026-12-21-kart-v2",
-    "t": "🏎️ NEW: Kart 2.0! 4 tracks (Sunny Circuit, Desert Dunes, icy Frosty Peaks and Neon City), drifting with mini-turbo boosts, boost pads, item boxes with 🍌 bananas, 🔴 homing shells, 🍄 boosts and 🛡️ shields, CPU racers to fill the grid, a minimap and lap times. The host picks the track, laps and how many CPU racers."
-  },
-  {
-    "id": "2026-12-21-revise-years",
-    "t": "📚 Revise update: every year group now has its own subjects and topics, from Year 1 phonics to Year 13 A-level. Change your year in Revise to see them."
-  },
-  {
-    "id": "2026-12-21-mobile",
-    "t": "📱 ApexSquad looks better on phones: a floating rounded menu bar that hides while you chat or play, rounded chat bars and bottom-sheet pop-ups."
-  },
-  {
-    "id": "2026-12-21-chess-win",
-    "t": "♟️ NEW: When someone wins at Chess, you now see a picture of the winning position, with the checkmating move marked and the trapped king in red. It shows on the result screen and on the game card in the chat, and you can save it as an image."
-  },
-  {
-    "id": "2026-12-21-chess-ceremony",
-    "t": "🏆 Chess now stays on the checkmate board when the game ends, so you can see exactly how it was won. Tap Next to go to the trophy ceremony, with the podium rising and the trophy dropping in."
-  },
-  {
-    "id": "2026-12-21-revise-more",
-    "t": "📚 Revise now has up to 40 subjects, including Art, Music, Drama, PE, Design & Technology, Food, Arabic, Islamic Studies, UAE Social Studies, Mandarin, Latin, Sociology, Media, Film, Statistics, Astronomy, Politics, Law, Philosophy and Accounting. Big topics also split into exact parts: tap a topic like Cell biology to pick just Osmosis or Microscopy and magnification."
-  },
-  {
-    "id": "2026-12-21-tour",
-    "t": "🎬 NEW: Watch the ApexSquad tour! A 1-minute video showing every feature. Find it in Me → App tour, or on the sign-in screen to show your friends."
-  },
-  {
-    "id": "2026-12-21-kart-chase",
-    "t": "🏎️ Kart now has a 3D chase view! The camera sits behind your kart with sky, hills, trees, cacti, snowy pines and neon skyscrapers on each track. Tap 📷 in a race to switch back to the top view."
-  },
-  {
-    "id": "2026-12-21-shop-coins-gifts",
-    "t": "🛍️ BIG shop update: 80+ new items, including animated names and frames, emoji badges, new bubbles and banners, plus two new tabs: 🏎️ Kart paint (your kart's colour in races) and ♟️ Chess boards. 🪙 Coins are easier to earn: more per game and win, a bigger daily bonus with a login streak, a free daily spin (up to 1,000), 3 daily missions, 13 achievements, coins for solo games and Revise quizzes. 🎁 You can now gift any shop item or send coins to friends: tap 🎁 on an item, or Send coins in the Shop."
-  },
-  {
-    "id": "2026-12-21-ann-games",
-    "t": "📢 Games can no longer be started in Announcements. Start them in a chat with your friends."
-  },
-  {
-    "id": "2026-12-21-gifts-chat",
-    "t": "🎁 Gifts now arrive as a wrapped present in your chat! Your friend taps Open gift to unwrap it, coins or an item, with confetti. Send one from the 🎁 button on any shop item, Send coins in the Shop, or the 🎁 next to a friend on the Friends page or their profile."
-  },
-  {
-    "id": "2026-12-21-shop-wave3",
-    "t": "🛍️ Even more in the Shop: 267 items now! New animated names (Sparkle, Heartbeat, Gold rush), animated frames (Pulse, Orbit), bubbles like Camo, Chalkboard and Watermelon, 18 new badges (🏏 Cricketer, 🏁 F1 driver, 🦅 Falcon…), Dubai sunset and Race track banners, flashing Police and Fire kart paints, more chess boards, and a brand new ✦ Titles ✦ tab that shows under your name, like “The GOAT” or “Dubai Drifter”."
-  },
-  {
-    "id": "2026-12-21-itemshop",
-    "t": "🛒 The new ITEM SHOP is here! ⭐ Featured items and a 🔥 Daily sale with up to 40% off change every day at midnight, ✨ Latest designs shows what's new, and 🎒 Full inventory has everything with filters (owned, not owned, can afford). Items now have rarities (Uncommon, Rare, Epic, Legendary) and cost at least 500 coins. NEW: ♟️ Chess pieces, including Gold & Silver, Neon glow, Fire & Ice and an Emoji army. Coins now come from games, wins, the daily bonus and streak, the daily spin, missions and achievements."
-  },
-  {
-    "id": "2026-12-21-safety",
-    "t": "🛡️ Safety update: you can now 🚫 Block someone from their profile. You won’t see their messages, they can’t gift you or DM you, and you can unblock them in Me → Blocked people. Swear words are hidden in chats (turn it off in Me → Settings), and there’s a speed limit to stop spam."
-  },
-  {
-    "id": "2026-12-21-kart-chess",
-    "t": "🏎️ Kart: new ⏱ Time trial mode! Race alone against a 👻 ghost of your best lap, and there’s a proper results table with everyone’s times and best laps after every race. ♟️ Chess: the host can add a chess clock (3, 5 or 10 minutes each; run out and you lose on time), and there’s now a list of every move under the board."
-  },
-  {
-    "id": "2026-12-21-leaderboards",
-    "t": "🏆 NEW: Leaderboards on the Games page! Wins this week, all-time wins, Grand Prix Online wins and solo podiums, Kart wins and the fastest lap on every track, Chess wins, Cricket highest score, FC most goals, Golf best rounds and more. Switch between Everyone and Friends."
-  },
-  {
-    "id": "2026-12-21-wish-tryon",
-    "t": "👀 In the Item Shop you can now Try it on: see any item on your own profile before you buy it. Tap 🤍 to add things to your ❤️ wish list, and friends will see it when they send you a gift. 🎁 Me → Gifts shows every gift you’ve sent and received, with a 🙏 Say thanks button."
-  },
-  {
-    "id": "2026-12-21-revise-groups",
-    "t": "📚 Revise: 👥 Quiz my friends! On any topic, the tutor makes a 5-question quiz and posts it in a chat. Everyone takes it, and the scores show up on the quiz card so you can see who knows it best. There are also lots more topic parts for Years 4, 5, 8 and 13."
-  },
-  {
-    "id": "2026-12-21-privacy-offline",
-    "t": "🔒 New privacy settings in Me → Privacy: choose who sees when you’re online (Everyone, Friends or Nobody), turn gifts off, hide your 🎂, or hide yourself from leaderboards. ✏️ Half-written messages are now saved as drafts in each chat, and ApexSquad tells you when you’re offline."
-  },
-  {
-    "id": "2026-12-21-fair-coins-live",
-    "t": "🛡️ Coins are now cheat-proof: every coin, item, gift and game reward is checked by the ApexSquad server. 🎂 ApexSquad will ask for your birthday once (only you see the year), and every birthday you get a free surprise item plus 500 coins! 🚀 Liftoff is now 16+, with smaller limits for 16–17. ✨ Plus is cheaper: 800 a week, 2,500 a month, 6,000 for 3 months."
-  },
-  {
-    "id": "2026-12-21-frames-gp-phone",
-    "t": "🖼️ Every frame in the shop is now fully drawn: laurel wreaths, crowns, flames, wings with a halo, cherry blossoms, gems, snowflakes, fish and waves, bats, planets, gold coins and more, with animation on the special ones. 🏎️ Grand Prix plays much better on phones: a tidier screen, a smaller timing tower, ✅ Auto accelerate (just steer and brake) and 📱 Tilt to steer, both in the settings."
-  },
-  {
-    "id": "2026-12-21-arcade-logo-email",
-    "t": "✨ Big update!\n🕹️ 5 new solo games in Games: 2048, Snake, Sky Hop, Minesweeper and Stack. Beat your best score!\n🎨 A brand-new ApexSquad logo.\n🎂 Add your birthday any time in Me → Birthday for a free shop item and 500 coins every year.\n📧 You can now sign in with your email and a password too (we send a link to confirm your email)."
-  },
-  {
-    "id": "2026-12-21-install",
-    "t": "📲 Install ApexSquad as an app! On a laptop, click Install in the side menu, then right-click its taskbar icon and choose Pin to taskbar. On a phone, go to Me → App → Install app (iPhone: Safari → Share → Add to Home Screen). The tour video now shows how, step by step."
-  },
-  {
-    "id": "2026-12-21-cricket-bowling",
-    "t": "🏏 Bowling in Cricket is now easier: the meter moves slower, the green Perfect zone is bigger, the ball lands closer to where you aim, fewer no-balls, and batters make more mistakes when you bowl well. Hard and Extreme are still a challenge!"
-  },
-  {
-    "id": "2026-12-22-tutor-fix",
-    "t": "📚 The AI tutor in Revise is fixed: no more cut-off or empty answers, quizzes and flashcards come out properly, and if one AI model is busy it automatically tries another."
-  },
-  {
-    "id": "2026-12-22-ascended",
-    "t": "💎 ASCENDED is here! Every item in the shop now has an ultra-rare Ascended version for 10,000 coins: animated gold and diamond frames with wings and orbiting sparkles, flowing glowing name styles, shimmering bubbles and badges, sparkling banners, golden chess boards and more. Own the normal item first, then ascend it. Find them in Shop → 💎 Ascended."
-  },
-  {
-    "id": "2026-12-22-winter-doomsday",
-    "t": "❄️☢️ LIMITED TIME: Winter Specials and Doomsday Specials are in the shop! Snow globe, holly wreath and northern lights frames, candy cane names, hot cocoa bubbles, a snowy village banner, Santa’s sleigh kart... plus nuclear and meteor strike frames, radioactive names, hazard tape bubbles, meteor shower and wasteland banners, and more. They all have Ascended versions too. ⏳ They LEAVE THE SHOP at the end of January, so grab them before they’re gone!"
-  },
-  {
-    "id": "2026-12-23-faster",
-    "t": "⚡ ApexSquad now opens faster! Games and Revise load only when you need them, so your chats appear sooner. After the first time, they load instantly and even work offline."
-  },
-  {
-    "id": "2026-12-23-cricket-meter",
-    "t": "🏏 New bowling meter in Cricket: the bowler now waits at the crease and the needle keeps swinging until you tap, getting a little faster every swing. Tap early for an easier ball, or wait if you dare!"
-  },
-  {
-    "id": "2026-12-23-pins",
-    "t": "📌 Pinned messages! Important messages can now be pinned to the top of a chat by the ApexSquad admin. Tap the pin to jump straight to the message."
-  },
-  {
-    "id": "2026-12-25-interactive",
-    "t": "✨ New interactive messages! Look out for 📊 polls with live results, ❓ quizzes (one go each!), 📅 events you can say Going / Maybe / Can’t go to, ⏳ live countdowns and ⭐ ratings. Just tap to take part. 🎄 Merry Christmas!"
-  },
-  {
-    "id": "2026-12-26-asc-frames",
-    "t": "💎 Every Ascended frame has been completely redrawn as its own animated scene! An inferno with phoenix wings, a halo with angel wings and beams of light, a snow globe with swirling snow, a galaxy with orbiting planets, fish swimming round the Ocean frame, ringing bells on Holly... 46 unique designs. Banners, name styles and bubbles are next!"
-  },
-  {
-    "id": "2026-12-26-asc-banners",
-    "t": "💎 All 35 Ascended banners are now their own animated scenes: a night city with lights flicking on and cars streaking past, an erupting volcano, glowing jellyfish in the deep sea, racing cars on the track, a falcon soaring over the desert, Santa's sleigh over the snowy village, and more!"
-  }
+ {
+  "id": "2026-12-26-asc-names-bubbles",
+  "date": "2026-12-26",
+  "title": "💎 Ascended names & bubbles reborn",
+  "body": "Every Ascended name style now has its own animated emblems (a crown for Gold, waves and a fish for Ocean, a spinning gear for Copper…) and every Ascended chat bubble has its own living scene inside it: snow for Ice, falling petals for Rose, sparks for Ember, coins for Gold Rush and more."
+ },
+ {
+  "id": "2026-12-21-games-built-in",
+  "t": "🎮 Grand Prix, Golf, Cricket and FC are now built right into ApexSquad! Find them on the Games tab or in any chat's game menu under Solo. No more jumping out to another site."
+ },
+ {
+  "id": "2026-12-21-shop-designs",
+  "t": "🛍️ The Shop just got HUGE: 80 designs! 27 name styles, 21 frames, plus three brand-new categories: chat bubbles (change the colour of your messages), badges (a tag next to your name) and profile banners. Go check it out!"
+ },
+ {
+  "id": "2026-12-21-liftoff",
+  "t": "🚀 NEW GAME: Liftoff! Bet some coins, watch the rocket climb, and cash out before it flies away. Set auto cash-out if you're brave. Coins only, just for fun, max 3,000 coins of bets a day. Games tab → Liftoff."
+ },
+ {
+  "id": "2026-12-21-notes",
+  "t": "📝 Everyone now has a private Notes to self chat, pinned at the top of your Chats. Only you can see it. Perfect for reminders, links and ideas."
+ },
+ {
+  "id": "2026-12-21-gp-online",
+  "t": "🏁 BIG ONE: Grand Prix Online! Race your friends live, wheel to wheel, in Apex Grand Prix. Tap the controller in any chat → Grand Prix Online, pick a circuit and laps, and the lights go out for everyone at the same moment. Up to 8 drivers. See you on the grid!"
+ },
+ {
+  "id": "2026-12-21-revise",
+  "t": "📚 NEW: Revise! A free AI tutor for every subject from Year 1 to Year 13, including GCSE and A-level. Pick your year (and exam board), choose a subject and topic, then tap Explain it simply, Quiz me, Make flashcards or Exam-style question. Your quiz scores and revision streak are saved. Find it in the new Revise tab."
+ },
+ {
+  "id": "2026-12-21-notifications",
+  "t": "🔔 NEW: Notifications! Get a pop-up on your laptop or phone for new messages and when it's your turn in a game, just like WhatsApp. Turn them on in Me → Notifications. On iPhone, add ApexSquad to your Home Screen first (Share → Add to Home Screen)."
+ },
+ {
+  "id": "2026-12-21-kart-v2",
+  "t": "🏎️ NEW: Kart 2.0! 4 tracks (Sunny Circuit, Desert Dunes, icy Frosty Peaks and Neon City), drifting with mini-turbo boosts, boost pads, item boxes with 🍌 bananas, 🔴 homing shells, 🍄 boosts and 🛡️ shields, CPU racers to fill the grid, a minimap and lap times. The host picks the track, laps and how many CPU racers."
+ },
+ {
+  "id": "2026-12-21-revise-years",
+  "t": "📚 Revise update: every year group now has its own subjects and topics, from Year 1 phonics to Year 13 A-level. Change your year in Revise to see them."
+ },
+ {
+  "id": "2026-12-21-mobile",
+  "t": "📱 ApexSquad looks better on phones: a floating rounded menu bar that hides while you chat or play, rounded chat bars and bottom-sheet pop-ups."
+ },
+ {
+  "id": "2026-12-21-chess-win",
+  "t": "♟️ NEW: When someone wins at Chess, you now see a picture of the winning position, with the checkmating move marked and the trapped king in red. It shows on the result screen and on the game card in the chat, and you can save it as an image."
+ },
+ {
+  "id": "2026-12-21-chess-ceremony",
+  "t": "🏆 Chess now stays on the checkmate board when the game ends, so you can see exactly how it was won. Tap Next to go to the trophy ceremony, with the podium rising and the trophy dropping in."
+ },
+ {
+  "id": "2026-12-21-revise-more",
+  "t": "📚 Revise now has up to 40 subjects, including Art, Music, Drama, PE, Design & Technology, Food, Arabic, Islamic Studies, UAE Social Studies, Mandarin, Latin, Sociology, Media, Film, Statistics, Astronomy, Politics, Law, Philosophy and Accounting. Big topics also split into exact parts: tap a topic like Cell biology to pick just Osmosis or Microscopy and magnification."
+ },
+ {
+  "id": "2026-12-21-tour",
+  "t": "🎬 NEW: Watch the ApexSquad tour! A 1-minute video showing every feature. Find it in Me → App tour, or on the sign-in screen to show your friends."
+ },
+ {
+  "id": "2026-12-21-kart-chase",
+  "t": "🏎️ Kart now has a 3D chase view! The camera sits behind your kart with sky, hills, trees, cacti, snowy pines and neon skyscrapers on each track. Tap 📷 in a race to switch back to the top view."
+ },
+ {
+  "id": "2026-12-21-shop-coins-gifts",
+  "t": "🛍️ BIG shop update: 80+ new items, including animated names and frames, emoji badges, new bubbles and banners, plus two new tabs: 🏎️ Kart paint (your kart's colour in races) and ♟️ Chess boards. 🪙 Coins are easier to earn: more per game and win, a bigger daily bonus with a login streak, a free daily spin (up to 1,000), 3 daily missions, 13 achievements, coins for solo games and Revise quizzes. 🎁 You can now gift any shop item or send coins to friends: tap 🎁 on an item, or Send coins in the Shop."
+ },
+ {
+  "id": "2026-12-21-ann-games",
+  "t": "📢 Games can no longer be started in Announcements. Start them in a chat with your friends."
+ },
+ {
+  "id": "2026-12-21-gifts-chat",
+  "t": "🎁 Gifts now arrive as a wrapped present in your chat! Your friend taps Open gift to unwrap it, coins or an item, with confetti. Send one from the 🎁 button on any shop item, Send coins in the Shop, or the 🎁 next to a friend on the Friends page or their profile."
+ },
+ {
+  "id": "2026-12-21-shop-wave3",
+  "t": "🛍️ Even more in the Shop: 267 items now! New animated names (Sparkle, Heartbeat, Gold rush), animated frames (Pulse, Orbit), bubbles like Camo, Chalkboard and Watermelon, 18 new badges (🏏 Cricketer, 🏁 F1 driver, 🦅 Falcon…), Dubai sunset and Race track banners, flashing Police and Fire kart paints, more chess boards, and a brand new ✦ Titles ✦ tab that shows under your name, like “The GOAT” or “Dubai Drifter”."
+ },
+ {
+  "id": "2026-12-21-itemshop",
+  "t": "🛒 The new ITEM SHOP is here! ⭐ Featured items and a 🔥 Daily sale with up to 40% off change every day at midnight, ✨ Latest designs shows what's new, and 🎒 Full inventory has everything with filters (owned, not owned, can afford). Items now have rarities (Uncommon, Rare, Epic, Legendary) and cost at least 500 coins. NEW: ♟️ Chess pieces, including Gold & Silver, Neon glow, Fire & Ice and an Emoji army. Coins now come from games, wins, the daily bonus and streak, the daily spin, missions and achievements."
+ },
+ {
+  "id": "2026-12-21-safety",
+  "t": "🛡️ Safety update: you can now 🚫 Block someone from their profile. You won’t see their messages, they can’t gift you or DM you, and you can unblock them in Me → Blocked people. Swear words are hidden in chats (turn it off in Me → Settings), and there’s a speed limit to stop spam."
+ },
+ {
+  "id": "2026-12-21-kart-chess",
+  "t": "🏎️ Kart: new ⏱ Time trial mode! Race alone against a 👻 ghost of your best lap, and there’s a proper results table with everyone’s times and best laps after every race. ♟️ Chess: the host can add a chess clock (3, 5 or 10 minutes each; run out and you lose on time), and there’s now a list of every move under the board."
+ },
+ {
+  "id": "2026-12-21-leaderboards",
+  "t": "🏆 NEW: Leaderboards on the Games page! Wins this week, all-time wins, Grand Prix Online wins and solo podiums, Kart wins and the fastest lap on every track, Chess wins, Cricket highest score, FC most goals, Golf best rounds and more. Switch between Everyone and Friends."
+ },
+ {
+  "id": "2026-12-21-wish-tryon",
+  "t": "👀 In the Item Shop you can now Try it on: see any item on your own profile before you buy it. Tap 🤍 to add things to your ❤️ wish list, and friends will see it when they send you a gift. 🎁 Me → Gifts shows every gift you’ve sent and received, with a 🙏 Say thanks button."
+ },
+ {
+  "id": "2026-12-21-revise-groups",
+  "t": "📚 Revise: 👥 Quiz my friends! On any topic, the tutor makes a 5-question quiz and posts it in a chat. Everyone takes it, and the scores show up on the quiz card so you can see who knows it best. There are also lots more topic parts for Years 4, 5, 8 and 13."
+ },
+ {
+  "id": "2026-12-21-privacy-offline",
+  "t": "🔒 New privacy settings in Me → Privacy: choose who sees when you’re online (Everyone, Friends or Nobody), turn gifts off, hide your 🎂, or hide yourself from leaderboards. ✏️ Half-written messages are now saved as drafts in each chat, and ApexSquad tells you when you’re offline."
+ },
+ {
+  "id": "2026-12-21-fair-coins-live",
+  "t": "🛡️ Coins are now cheat-proof: every coin, item, gift and game reward is checked by the ApexSquad server. 🎂 ApexSquad will ask for your birthday once (only you see the year), and every birthday you get a free surprise item plus 500 coins! 🚀 Liftoff is now 16+, with smaller limits for 16–17. ✨ Plus is cheaper: 800 a week, 2,500 a month, 6,000 for 3 months."
+ },
+ {
+  "id": "2026-12-21-frames-gp-phone",
+  "t": "🖼️ Every frame in the shop is now fully drawn: laurel wreaths, crowns, flames, wings with a halo, cherry blossoms, gems, snowflakes, fish and waves, bats, planets, gold coins and more, with animation on the special ones. 🏎️ Grand Prix plays much better on phones: a tidier screen, a smaller timing tower, ✅ Auto accelerate (just steer and brake) and 📱 Tilt to steer, both in the settings."
+ },
+ {
+  "id": "2026-12-21-arcade-logo-email",
+  "t": "✨ Big update!\n🕹️ 5 new solo games in Games: 2048, Snake, Sky Hop, Minesweeper and Stack. Beat your best score!\n🎨 A brand-new ApexSquad logo.\n🎂 Add your birthday any time in Me → Birthday for a free shop item and 500 coins every year.\n📧 You can now sign in with your email and a password too (we send a link to confirm your email)."
+ },
+ {
+  "id": "2026-12-21-install",
+  "t": "📲 Install ApexSquad as an app! On a laptop, click Install in the side menu, then right-click its taskbar icon and choose Pin to taskbar. On a phone, go to Me → App → Install app (iPhone: Safari → Share → Add to Home Screen). The tour video now shows how, step by step."
+ },
+ {
+  "id": "2026-12-21-cricket-bowling",
+  "t": "🏏 Bowling in Cricket is now easier: the meter moves slower, the green Perfect zone is bigger, the ball lands closer to where you aim, fewer no-balls, and batters make more mistakes when you bowl well. Hard and Extreme are still a challenge!"
+ },
+ {
+  "id": "2026-12-22-tutor-fix",
+  "t": "📚 The AI tutor in Revise is fixed: no more cut-off or empty answers, quizzes and flashcards come out properly, and if one AI model is busy it automatically tries another."
+ },
+ {
+  "id": "2026-12-22-ascended",
+  "t": "💎 ASCENDED is here! Every item in the shop now has an ultra-rare Ascended version for 10,000 coins: animated gold and diamond frames with wings and orbiting sparkles, flowing glowing name styles, shimmering bubbles and badges, sparkling banners, golden chess boards and more. Own the normal item first, then ascend it. Find them in Shop → 💎 Ascended."
+ },
+ {
+  "id": "2026-12-22-winter-doomsday",
+  "t": "❄️☢️ LIMITED TIME: Winter Specials and Doomsday Specials are in the shop! Snow globe, holly wreath and northern lights frames, candy cane names, hot cocoa bubbles, a snowy village banner, Santa’s sleigh kart... plus nuclear and meteor strike frames, radioactive names, hazard tape bubbles, meteor shower and wasteland banners, and more. They all have Ascended versions too. ⏳ They LEAVE THE SHOP at the end of January, so grab them before they’re gone!"
+ },
+ {
+  "id": "2026-12-23-faster",
+  "t": "⚡ ApexSquad now opens faster! Games and Revise load only when you need them, so your chats appear sooner. After the first time, they load instantly and even work offline."
+ },
+ {
+  "id": "2026-12-23-cricket-meter",
+  "t": "🏏 New bowling meter in Cricket: the bowler now waits at the crease and the needle keeps swinging until you tap, getting a little faster every swing. Tap early for an easier ball, or wait if you dare!"
+ },
+ {
+  "id": "2026-12-23-pins",
+  "t": "📌 Pinned messages! Important messages can now be pinned to the top of a chat by the ApexSquad admin. Tap the pin to jump straight to the message."
+ },
+ {
+  "id": "2026-12-25-interactive",
+  "t": "✨ New interactive messages! Look out for 📊 polls with live results, ❓ quizzes (one go each!), 📅 events you can say Going / Maybe / Can’t go to, ⏳ live countdowns and ⭐ ratings. Just tap to take part. 🎄 Merry Christmas!"
+ },
+ {
+  "id": "2026-12-26-asc-frames",
+  "t": "💎 Every Ascended frame has been completely redrawn as its own animated scene! An inferno with phoenix wings, a halo with angel wings and beams of light, a snow globe with swirling snow, a galaxy with orbiting planets, fish swimming round the Ocean frame, ringing bells on Holly... 46 unique designs. Banners, name styles and bubbles are next!"
+ },
+ {
+  "id": "2026-12-26-asc-banners",
+  "t": "💎 All 35 Ascended banners are now their own animated scenes: a night city with lights flicking on and cars streaking past, an erupting volcano, glowing jellyfish in the deep sea, racing cars on the track, a falcon soaring over the desert, Santa's sleigh over the snowy village, and more!"
+ }
 ]
