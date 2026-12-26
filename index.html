@@ -1748,11 +1748,13 @@ function renderPriv(){const el=$('#privBox');if(!el)return;const pv=myP().priv||
 document.addEventListener('change',async e=>{const s=e.target.closest('[data-priv]');if(!s)return;try{await db.doc('profiles/'+ME).update({priv:{[s.dataset.priv]:s.value}});toast('Privacy updated 🔒');lastPres='';setPresence();}catch(err){fail(err);}});
 
 // =============== 👁 MONITOR ALL CHATS (owner only, read only) ===============
-let MON=null,ALLCH=[];
+let MON=null,ALLCH=[],MONLIST=[];
 const chatTitle=c=>c.data.ann?'📢 Announcements':c.data.self?'📝 '+realName((c.data.members||[])[0])+'’s notes':c.data.dm?(c.data.members||[]).map(realName).join(' & '):(c.data.name||'Group');
 const isMonChat=c=>!!(OWNER&&c&&!c.data.ann&&!(c.data.members||[]).includes(ME));
 async function openMonitor(){if(!OWNER)return;
- const list=ALLCH.filter(isMonChat).sort((a,b)=>((b.data.last||{}).at||b.data.at||0)-((a.data.last||{}).at||a.data.at||0));
+ // fetch every chat fresh: the normal chat list only holds chats you're in
+ let all=ALLCH;try{const s=await db.collection('chats').limit(1000).get();all=s.docs.map(d=>({id:d.id,data:d.data()}));}catch(e){toast('Couldn’t load every chat','Check your internet, or that the latest Firebase rules are published');}
+ MONLIST=all;const list=all.filter(c=>c.data&&isMonChat(c)).sort((a,b)=>((b.data.last||{}).at||b.data.at||0)-((a.data.last||{}).at||a.data.at||0));
  await resolveNames(list.flatMap(c=>[...(c.data.members||[]),(c.data.last||{}).by]));
  const row=c=>{const l=c.data.last||{},n=(c.data.members||[]).length;return `<button type="button" class="monRow" data-mon="${esc(c.id)}" data-find="${esc((chatTitle(c)+' '+(c.data.members||[]).map(realName).join(' ')).toLowerCase())}"><span class="monIc">${c.data.self?'📝':c.data.dm?'💬':'👥'}</span><span class="monTx"><b>${esc(chatTitle(c))}</b><small>${c.data.dm||c.data.self?'':n+' people · '}${l.t?esc(realName(l.by)||'')+(l.by?': ':'')+esc(String(l.t).slice(0,70)):'No messages yet'}</small></span><span class="monAt">${l.at?ago(l.at):''}</span></button>`;};
  const p=modal(`<h3>👁 Monitor chats</h3><p class="note">Every chat on ApexSquad that you’re not in (${list.length}). Opening one is read only: you can read, delete messages and pin, but not send.</p><input class="field" id="monFind" placeholder="Search by chat or person…" autocomplete="off"><div class="monList">${list.map(row).join('')||'<p class="note">No other chats yet.</p>'}</div>`,{noBtns:true});
@@ -1760,7 +1762,7 @@ async function openMonitor(){if(!OWNER)return;
  w.querySelector('#monFind').oninput=e=>{const q=e.target.value.trim().toLowerCase();w.querySelectorAll('.monRow').forEach(r=>r.style.display=!q||r.dataset.find.includes(q)?'':'none');};
  w.querySelector('.monList').onclick=e=>{const b=e.target.closest('[data-mon]');if(!b)return;w.__done(null);monitorChat(b.dataset.mon);};
  w.querySelector('form').insertAdjacentHTML('beforeend','<div class="row"><button type="button" class="btn ghost" data-x>Close</button></div>');await p;}
-function monitorChat(id){const c=ALLCH.find(x=>x.id===id);if(!c||!OWNER)return;MON=id;if(!CHATS.find(x=>x.id===id))CHATS.push(c);sortChats();renderChats();openChat(id);}
+function monitorChat(id){const c=MONLIST.find(x=>x.id===id)||ALLCH.find(x=>x.id===id);if(!c||!OWNER)return;MON=id;if(!CHATS.find(x=>x.id===id))CHATS.push(c);sortChats();renderChats();openChat(id);}
 document.addEventListener('click',e=>{if(e.target.closest('#monBtn,#monTop'))openMonitor();if(e.target.closest('#monLeave')){const o=MON;MON=null;CHATS=CHATS.filter(c=>c.id!==o||(c.data.members||[]).includes(ME));CUR=null;$('#monBar').classList.add('hide');renderChats();$('#v-chats').classList.remove('open');openMonitor();}});
 
 // =============== ✨ INTERACTIVE MESSAGES (owner creates, everyone takes part) ===============
@@ -2111,7 +2113,7 @@ function sortChats(){CHATS.sort((a,b)=>rank(b)-rank(a)||((b.data.last&&b.data.la
  db.collection('profiles').limit(500).onSnapshot(async s=>{PROF={};for(const d of s.docs){PROF[d.id]=d.data();if(d.id!==ME&&PROF[d.id].name)NAMES[d.id]=PROF[d.id].name;}if(!s.metadata.fromCache){profReady=true;ensureProfile();}
   await resolveNames(Object.keys(PROF));renderAdmin();paintCoins();applySkin();applyWall();renderChats();paintHead();renderFriends();if(VIEW!=='chats')renderView();else if(CUR)renderMsgs();},()=>{});
  db.collection('chats').where('members','array-contains',ME).limit(300).onSnapshot(async s=>{clearTimeout(t);
-  ALLCH=s.docs.map(d=>({id:d.id,data:d.data()}));CHATS=ALLCH.filter(c=>c.id!==ANN&&c.data&&Array.isArray(c.data.members)&&(c.data.members.includes(ME)||(OWNER&&c.id===MON)));if(ANNC)CHATS.unshift(ANNC);
+  ALLCH=s.docs.map(d=>({id:d.id,data:d.data()}));CHATS=ALLCH.filter(c=>c.id!==ANN&&c.data&&Array.isArray(c.data.members)&&(c.data.members.includes(ME)||(OWNER&&c.id===MON)));if(MON&&!CHATS.find(c=>c.id===MON)){const mc=MONLIST.find(c=>c.id===MON);if(mc)CHATS.push(mc);}if(ANNC)CHATS.unshift(ANNC);
   sortChats();if(!s.metadata.fromCache&&ME!=='anon'&&canWrite!==false&&!CHATS.find(c=>c.id===selfId())&&!selfMade){selfMade=1;db.doc('chats/'+selfId()).set({name:'📝 Notes to self',self:true,members:[ME],by:ME,at:Date.now(),last:{t:'Only you can see this chat',by:'',at:Date.now()}}).catch(()=>{selfMade=0;});}
   await resolveNames(CHATS.flatMap(c=>[c.data.last&&c.data.last.by,...(c.data.members||[])]));
   if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();
