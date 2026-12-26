@@ -738,8 +738,17 @@ function faceTo(o,x,z,dt){const want=Math.atan2(x-o.x,z-o.z);o.face+=angDiff(o.f
 
 /* ---------- starting a match ----------
  cfg = {teams:[idA,idB], human: 0|1 (which side you are), overs, wkts, batFirst: 0|1, kind:'match'|'chase'|'nets'|'super', target, ballsLimit, onEnd} */
+
+// ===== ApexSquad: your character, gear and upgrades come from the ApexSquad app =====
+const APX=(()=>{try{const m=location.hash.match(/apx=([^&]+)/);if(!m)return null;const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return o&&o.char?Object.assign({eq:{},up:{}},o):null;}catch(e){return null;}})();
+const APXU=k=>APX&&APX.up?(APX.up[k]|0):0;
+function apxNote(){if(document.getElementById('apxNote'))return;const d=document.createElement('div');d.id='apxNote';d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.72);padding:20px;font-family:system-ui,sans-serif';
+ d.innerHTML='<div style="max-width:420px;background:#151a24;color:#fff;border-radius:18px;padding:22px;text-align:center;border:1px solid #ffffff22;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🎨</div><h3 style="margin:6px 0 8px;font-size:22px">Your look comes from ApexSquad</h3><p style="margin:0 0 16px;opacity:.85;line-height:1.45">Change your character on the ApexSquad <b>Me</b> page. New gear and upgrades for this game are in the ApexSquad <b>Shop</b>, under <b>Game gear</b>.</p><button style="background:#7c5cff;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer">Got it</button></div>';
+ d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove();};document.body.appendChild(d);}
+function apxCr(T,cfg){if(!APX||cfg.human==null||!T[cfg.human])return;const sq=T[cfg.human].sq;let i=sq.findIndex(p=>p.star);const star=i>=0;if(i<0)i=0;const p=sq[i];if(!p)return;Object.assign(p,{skin:APX.char.skin,hair:APX.char.hair,hand:APX.char.hand==='left'?-1:1},star?{}:{name:(APX.n||p.name).slice(0,20)});}
+setInterval(()=>{try{if(!APX||!APX.eq.crbat||typeof BATM==='undefined')return;const b=APX.eq.crbat,mine=typeof M!=='undefined'&&M&&typeof humanBats==='function'&&humanBats();BATM.color.set(mine?b.c:'#ffffff');BATM.emissive.set(mine&&b.em?b.em:'#000000');}catch(e){}},400);
 function startMatch(cfg){if(M)endMatchActors();
- const T=cfg.teams.map(id=>{const t=teamById(id);return{t,sq:squad(t),kit:cfg.kind==='test'?Object.assign({},t,{c1:'#f3f0e4',c2:t.c1,trou:'#ecebe4'}):null};});
+ const T=cfg.teams.map(id=>{const t=teamById(id);return{t,sq:squad(t),kit:cfg.kind==='test'?Object.assign({},t,{c1:'#f3f0e4',c2:t.c1,trou:'#ecebe4'}):null};});apxCr(T,cfg);
  M={cfg,T,inn:0,inns:[],human:cfg.human,state:'pre',t:0,st:0.6,ts:1,ov:cfg.overs,wmax:cfg.wkts||10,fielders:[],S:null,N:null,ump:[],B:{x:0,y:1,z:9,vx:0,vy:0,vz:0,mode:'held'},dl:null,
   run:{on:false,p:0,n:0,dir:1,back:false,want:false},events:[],slow:0,ballN:0,camMode:'bowl',over:[],last:{}};
  buildGround(T[0].t,T[1].t,!!SET.night);resetStumps();
@@ -880,7 +889,7 @@ function stepFlight(dt){const dl=M.dl,sw=M.swing,S=M.S;M.tf+=dt;const tf=M.tf,p=
 function commitShot(intent,tc){const sw=M.swing;if(sw.commit||M.state!=='flight'&&M.state!=='runup')return;sw.commit=true;sw.intent=intent;sw.tc=tc;sw.swT=0;
  const hb=humanBats()||M.cfg.kind==='nets',skill=hb?0.85:M.S.pl.bat;
  if(!M.dl){sw.out={kind:'miss',label:'Too early'};}
- else sw.out=shotOutcome(M.dl,intent,tc-M.dl.tC,M.S.hand,skill,hb?dif().win:1);
+ else sw.out=shotOutcome(M.dl,intent,tc-M.dl.tC,M.S.hand,skill,hb?dif().win*(1+0.08*APXU('crtime')):1);if(hb&&sw.out&&sw.out.kind==='hit'&&sw.out.vel){const k=1+0.04*APXU('crpow');sw.out.vel.x*=k;sw.out.vel.y*=k;sw.out.vel.z*=k;}
  if(hb)showTiming(M.dl?tc-M.dl.tC:-0.5,sw.out);
  if(sw.out.kind==='miss')M.isWide=M.isWide&&true;}
 function nearMissPad(dl){const st=dl.ST;return Math.abs(st.x)<G.stW/2+0.14&&st.y<G.stH+0.12&&st.y>0;}

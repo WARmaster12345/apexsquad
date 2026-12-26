@@ -708,7 +708,14 @@ try{const sel=localStorage.getItem('apexgp3d.tbsel');if(sel){localStorage.remove
 const PTS=[25,18,15,12,10,8,6,4,2,1];
 let SEASON=null;try{SEASON=JSON.parse(localStorage.getItem('apexgp3d.season')||'null');}catch(e){}
 let REGSEASON=SEASON,CAREER=null;try{CAREER=JSON.parse(localStorage.getItem('apexgp3d.career')||'null');}catch(e){}
-let LIV=null;try{LIV=JSON.parse(localStorage.getItem('apexgp3d.livery')||'null');}catch(e){}
+
+// ===== ApexSquad: your character, gear and upgrades come from the ApexSquad app =====
+const APX=(()=>{try{const m=location.hash.match(/apx=([^&]+)/);if(!m)return null;const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return o&&o.char?Object.assign({eq:{},up:{}},o):null;}catch(e){return null;}})();
+const APXU=k=>APX&&APX.up?(APX.up[k]|0):0;
+function apxNote(){if(document.getElementById('apxNote'))return;const d=document.createElement('div');d.id='apxNote';d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.72);padding:20px;font-family:system-ui,sans-serif';
+ d.innerHTML='<div style="max-width:420px;background:#151a24;color:#fff;border-radius:18px;padding:22px;text-align:center;border:1px solid #ffffff22;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🎨</div><h3 style="margin:6px 0 8px;font-size:22px">Your look comes from ApexSquad</h3><p style="margin:0 0 16px;opacity:.85;line-height:1.45">Change your character on the ApexSquad <b>Me</b> page. New gear and upgrades for this game are in the ApexSquad <b>Shop</b>, under <b>Game gear</b>.</p><button style="background:#7c5cff;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer">Got it</button></div>';
+ d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove();};document.body.appendChild(d);}
+let LIV=null;try{LIV=JSON.parse(localStorage.getItem('apexgp3d.livery')||'null');}catch(e){}if(APX){const g=APX.eq.gpcar;LIV=g?{on:true,c1:g.c1,c2:g.c2,c3:g.c3,pat:g.pat}:{on:false,c1:'#e10600',c2:'#ffffff',c3:'#15151e',pat:1};}
 const seaMode=()=>S.mode==='season'||S.mode==='career';
 function saveCareer(){try{localStorage.setItem('apexgp3d.career',JSON.stringify(CAREER));}catch(e){}}
 // championship and career keep separate seasons
@@ -730,7 +737,7 @@ function uniqCode(p){const used=new Set(TEAMS.flatMap(t=>t.d.map(d=>d[1]))),base
  const w=(p.name||'').trim().split(/\s+/).map(x=>x.replace(/[^A-Za-z]/g,'').toUpperCase()).filter(Boolean),f=w[0]||'Y',l=w[w.length-1]||'OU';
  for(const c of [f[0]+l.slice(0,2),l[0]+l.slice(-2),f.slice(0,3),l.slice(0,2)+f[0]])if(c.length===3&&!used.has(c))return c;return 'YOU';}
 function codeOf(p){const w=(p.name||'').trim().split(/\s+/),l=(w[w.length-1]||'YOU').replace(/[^A-Za-z]/g,'');return(l.slice(0,3)||'YOU').toUpperCase().padEnd(3,'X');}
-let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem('apexgp3d.profile')||'null');}catch(e){}
+let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem('apexgp3d.profile')||'null');}catch(e){}if(APX){const c=APX.char,h=APX.eq.gphelm||{helmet:'#f4f4f4',accent:c.top,design:'solid',visor:'smoke'};PROFILE={name:(APX.n||'You').slice(0,22),num:c.num||7,nat:(PROFILE&&PROFILE.nat)||'United Arab Emirates',skin:c.skin,hair:c.hair,eyes:c.eyes,face:c.face,hairStyle:c.hs,facial:c.facial,suit:c.top,suitStyle:'panels',trim:h.accent,helmet:h.helmet,accent:h.accent,design:h.design,visor:h.visor};}
 function saveProfile(){try{localStorage.setItem('apexgp3d.profile',JSON.stringify(PROFILE));}catch(e){}}
 function hashLook(code,team){let h=0;for(const ch of code)h=h*31+ch.charCodeAt(0)>>>0;return{skin:SKINS[h%SKINS.length],hair:HAIRS[(h>>3)%10],suit:TEAMS[team].c,accent:TEAMS[team].c2,trim:TEAMS[team].c2,eyes:EYES[(h>>5)%EYES.length],hairStyle:['short','crop','swept','curly','buzz','bald','tied','short'][(h>>7)%8],facial:['none','none','stubble','beard','none','moustache','goatee','stubble'][(h>>10)%8]};}
 const NAMEOF={YOU:'You'};TEAMS.forEach(t=>t.d.forEach(d=>NAMEOF[d[1]]=d[0]));
@@ -844,7 +851,7 @@ function dsInit(){if(DS3)return DS3;if(!initGL())return null;const cv=$('#dsPrev
 function dsRebuild(){const D3=dsInit();if(!D3){$('#dsPrev').classList.add('hide');$('#livPrev').classList.remove('hide');drawLiveryPrev();return;}
  if(D3.car){D3.sc.remove(D3.car);}
  const fake=makeCar(S.team,0,true);fake.comp=S.tyre;if(PROFILE){fake.num=PROFILE.num;}D3.car=carMesh(fake);D3.car.scale.z=CARW;D3.car.position.y=0.6;D3.sc.add(D3.car);}
-function openLivery(){const L=livery();$('#livC1').value=L.c1;$('#livC2').value=L.c2;$('#livC3').value=L.c3;$('#livOv').classList.remove('hide');paintLiv();paintDesign();const D3=dsInit();if(D3&&!D3.on){D3.on=true;D3.loop();}}
+function openLivery(){if(APX){apxNote();return;}const L=livery();$('#livC1').value=L.c1;$('#livC2').value=L.c2;$('#livC3').value=L.c3;$('#livOv').classList.remove('hide');paintLiv();paintDesign();const D3=dsInit();if(D3&&!D3.on){D3.on=true;D3.loop();}}
 function paintLiv(){const L=livery();document.querySelectorAll('#livOn button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='custom')===L.on));document.querySelectorAll('#livPat button').forEach(b=>b.classList.toggle('on',+b.dataset.v===L.pat));
  ['#livC1','#livC2','#livC3'].forEach(q=>$(q).disabled=!L.on);if(DS3)dsRebuild();else drawLiveryPrev();}
 function setLiv(p){LIV=Object.assign(livery(),p);try{localStorage.setItem('apexgp3d.livery',JSON.stringify(LIV));}catch(e){}paintLiv();}
@@ -905,7 +912,7 @@ function placeOnGrid(c,slot){
  locate(c,true);c.prevS=c.s;c.prevSS=c.sS;c.prevD=c.d;c.prog=(c.lap-1)*T.L+c.s;
 }
 function mkPlayer(){const c=makeCar(S.team,0,true);c.comp=S.tyre;if(PROFILE){c.code=uniqCode(PROFILE);c.name=PROFILE.name;c.num=PROFILE.num;}c.su=setupFactors(S.setup);c.manual=S.gears==='manual';c.fuel=FUELKG[S.setup.fuel]||100;
- {const u=(seaMode()&&SEASON&&SEASON.upg)||{eng:0,aero:0,chas:0,pit:0},tp=teamPerf(S.team);c.pwM=tp*(1+0.006*u.eng);c.gM=Math.sqrt(tp)*(1+0.005*u.aero+0.004*u.chas);c.pitK=1-0.08*u.pit;}
+ {const u=(seaMode()&&SEASON&&SEASON.upg)||{eng:0,aero:0,chas:0,pit:0},tp=teamPerf(S.team);c.pwM=tp*(1+0.006*u.eng);c.gM=Math.sqrt(tp)*(1+0.005*u.aero+0.004*u.chas);c.pitK=1-0.08*u.pit;}if(APX){c.pwM*=1+0.025*APXU('gpeng');c.gM*=1+0.02*APXU('gpgrip');}
  return c;}
 // qOrder: the grid as qualifying set it (seats in order, with {player:true} for you)
 function startRace(qOrder){
@@ -2265,7 +2272,7 @@ function buildScene(T){
 /* car model: local +x forward, +z to the driver's right; parts merged per material */
 // the shape choices for your car; every AI car uses the standard design
 const DESIGN0={nose:'std',fw:'std',pods:'std',fin:'std',rw:'std',rim:'dark',halo:'carbon',spons:''};
-let PD=null;try{PD=JSON.parse(localStorage.getItem('apexgp3d.design')||'null');}catch(e){}
+let PD=null;try{PD=JSON.parse(localStorage.getItem('apexgp3d.design')||'null');}catch(e){}if(APX){const g=APX.eq.gpcar;PD=g&&g.des?Object.assign({},g.des):{};}
 function design(){return Object.assign({},DESIGN0,PD||{});}
 const CARGEOS={};
 function carGeo(d){const D=Object.assign({},DESIGN0,d||{}),key=[D.nose,D.fw,D.pods,D.fin,D.rw].join('|');return CARGEOS[key]||(CARGEOS[key]=buildCarGeo(D));}
@@ -3424,7 +3431,7 @@ function drawHelmetCard(cv,p,teamC){
  g.restore();
 }
 let CR=null,CRVIEW='card',CRTAB='id';
-function openCreator(){
+function openCreator(){if(APX){apxNote();return;}
  CR=normProfile(Object.assign({},PROFILE||randomProfile()));CRTAB='id';CRVIEW='card';
  const sel=$('#crNat');if(!sel.options.length)sel.innerHTML=NATS.map(n=>`<option>${esc(n)}</option>`).join('');
  const sets={skin:SKINS,hair:HAIRS,eyes:EYES,suit:['team',...PAL],trim:PAL,helmet:PAL,accent:PAL};

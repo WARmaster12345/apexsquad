@@ -860,12 +860,19 @@ function removeSlopeGrid(){if(SC&&SC.slope){for(const o of[SC.slope.lines,SC.slo
 /* =====================================================================
    GOLFER: a simple jointed figure with a club and a swing animation
    ===================================================================== */
+
+// ===== ApexSquad: your character, gear and upgrades come from the ApexSquad app =====
+const APX=(()=>{try{const m=location.hash.match(/apx=([^&]+)/);if(!m)return null;const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return o&&o.char?Object.assign({eq:{},up:{}},o):null;}catch(e){return null;}})();
+const APXU=k=>APX&&APX.up?(APX.up[k]|0):0;
+function apxNote(){if(document.getElementById('apxNote'))return;const d=document.createElement('div');d.id='apxNote';d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.72);padding:20px;font-family:system-ui,sans-serif';
+ d.innerHTML='<div style="max-width:420px;background:#151a24;color:#fff;border-radius:18px;padding:22px;text-align:center;border:1px solid #ffffff22;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🎨</div><h3 style="margin:6px 0 8px;font-size:22px">Your look comes from ApexSquad</h3><p style="margin:0 0 16px;opacity:.85;line-height:1.45">Change your character on the ApexSquad <b>Me</b> page. New gear and upgrades for this game are in the ApexSquad <b>Shop</b>, under <b>Game gear</b>.</p><button style="background:#7c5cff;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer">Got it</button></div>';
+ d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove();};document.body.appendChild(d);}
 const SKINS=['#f6dcc6','#f0c8a5','#e2b28c','#d39f76','#c98b5e','#ad744b','#8e5b3a','#6c4329','#4f3020','#3b2416'];
 const HAIRC=['#17130f','#2b1c12','#4a2f1d','#6b4428','#8b5a2b','#b33a1c','#a8823f','#d0a95c','#ece0c4','#7d7f86'];
 const CLOTH=['#ffffff','#111418','#1f3a68','#2a6fdb','#5fb5ff','#0f7b4b','#7cc36a','#ffd21f','#ff8a1f','#e0303b','#f07aa8','#7a4ad8','#c9b38b','#6b6f78'];
 const FINISH={chrome:{c:'#d9dee5',m:0.95,r:0.22,n:'Chrome'},black:{c:'#202227',m:0.7,r:0.35,n:'Black'},gold:{c:'#d8b04a',m:0.95,r:0.25,n:'Gold'}};
 const GOLFER0={name:'Player',hand:'right',skin:SKINS[2],hair:HAIRC[2],hairStyle:'short',cap:true,capC:'#1f3a68',shirt:'#ffffff',trousers:'#1f3a68',shoes:'#ffffff',set:'balanced',shaft:'#30343a',grip:'#111418',finish:'chrome',ball:'#ffffff'};
-let GOLFER=Object.assign({},GOLFER0);try{Object.assign(GOLFER,JSON.parse(localStorage.getItem('apexgolf.golfer')||'{}'));}catch(e){}
+let GOLFER=Object.assign({},GOLFER0);try{Object.assign(GOLFER,JSON.parse(localStorage.getItem('apexgolf.golfer')||'{}'));}catch(e){}if(APX){const c=APX.char,f=APX.eq.golffit||{},s=APX.eq.golfset||{},HS={short:'short',crop:'buzz',swept:'short',curly:'short',long:'long',tied:'tied',buzz:'buzz',bald:'bald'};GOLFER=Object.assign({},GOLFER0,{upg:GOLFER.upg,set:GOLFER.set||'balanced'},{name:(APX.n||'You').slice(0,18),hand:c.hand==='left'?'left':'right',skin:c.skin,hair:c.hair,hairStyle:HS[c.hs]||'short',shirt:f.shirt||c.top,trousers:f.trousers||c.bottom,cap:f.cap!=null?!!f.cap:false,capC:f.capC||c.top,shoes:f.shoes||'#ffffff',finish:s.finish||'chrome',shaft:s.shaft||'#30343a',grip:s.grip||'#111418',ball:s.ball||'#ffffff'});}
 
 function makeGolfer(L){
  const M=(c,r=0.7,m=0)=>new THREE.MeshStandardMaterial({color:C3(c),roughness:r,metalness:m});
@@ -1250,7 +1257,7 @@ function toast(a,b,ms){$('#tt1').textContent=a;$('#tt2').textContent=b||'';const
 function roundToPar(p=0){if(!ROUND)return 0;let s=0;ROUND.list.forEach(i=>{if(ROUND.scores[p][i]!=null)s+=ROUND.scores[p][i]-COURSE.holes[i].par;});return s;}
 function updateHUD(){
  if(!G)return;const C=CLUBS[G.club];
- if(MODE==='range'){$('#hNum').textContent='Driving range';$('#hDesc').textContent=`${curSet().name} clubs`;$('#hShot').textContent=G.rangeN;$('#hTot').textContent=STATS.rangeBest?fmtD(STATS.rangeBest):'—';$('#hTot').previousElementSibling.textContent='Best drive';$('#hShot').previousElementSibling.textContent='Shots';}
+ if(MODE==='range'){$('#hNum').textContent='Driving range';$('#hDesc').textContent=`${String(curSet().name).split('|')[0]} clubs`;$('#hShot').textContent=G.rangeN;$('#hTot').textContent=STATS.rangeBest?fmtD(STATS.rangeBest):'—';$('#hTot').previousElementSibling.textContent='Best drive';$('#hShot').previousElementSibling.textContent='Shots';}
  else if(MODE==='practice'){$('#hNum').textContent='Practice green';$('#hDesc').textContent=`Cup ${H.pins.indexOf(H.pin)+1} of ${H.pins.length}`;$('#hShot').textContent=G.prN||0;$('#hShot').previousElementSibling.textContent='Shots';$('#hTot').previousElementSibling.textContent='Holed';$('#hTot').textContent=G.prIn||0;}
  else{const mp=ROUND.players.length>1;$('#hNum').textContent='Hole '+(G.n+1)+(mp?' · '+curP().name:'');$('#hDesc').textContent=ROUND.ch&&ROUND.ch.label?ROUND.ch.label:`${COURSE.name} · Par ${H.par} · ${fmtD(H.Lplay)}`;$('#hShot').textContent=G.strokes+1;$('#hShot').previousElementSibling.textContent='Shot';$('#hTot').previousElementSibling.textContent=ROUND.format==='match'?'Match':'Round';$('#hTot').textContent=ROUND.format==='match'?matchState().short:toPar(roundToPar(ROUND.cp));}
  $('#cName').textContent=C.name;$('#cDist').textContent=C.putter?'Putter':fmtD(clubCarry(G.club,curSet(),G.lie,G.shape)*((G.mod&&G.mod.speed)||1))+(G.shape==='chip'?' total':' carry');$('#shapeB').textContent=SHAPES[G.shape].n;$('#shapeB').disabled=!!C.putter;$('#shapeB').title=SHAPES[G.shape].tip||'Normal shot';
@@ -1375,7 +1382,7 @@ function menuSpin(dt){if(!H)return;updateFX(dt);MENUA+=dt*0.05;const p=H.pin,y=H
  sun.position.set(p.x,y,p.z).addScaledVector(SUNV,300);sun.target.position.set(p.x,y,p.z);if(SC.flag)waveFlag(SC.flag,performance.now()/1000,{x:2,z:1});renderer.render(scene,camera);}
 /* ---------- golfer designer ---------- */
 let DG=null,DR=null;
-function openDesigner(){DG=Object.assign({},GOLFER);DR=DR||initDesignRenderer();$('#menu').classList.add('hide');$('#designer').classList.remove('hide');DR.tab='me';paintDesigner();}
+function openDesigner(){if(APX){apxNote();return;}DG=Object.assign({},GOLFER);DR=DR||initDesignRenderer();$('#menu').classList.add('hide');$('#designer').classList.remove('hide');DR.tab='me';paintDesigner();}
 function initDesignRenderer(){const r=new THREE.WebGLRenderer({canvas:$('#dPrev'),antialias:true,alpha:true});r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;
  const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(32,3/4,0.05,50);c.position.set(2.2,1.3,3.4);c.lookAt(0,0.85,0);
  s.add(new THREE.HemisphereLight(0xdff0ff,0x557744,0.85));const l=new THREE.DirectionalLight(0xffffff,1.2);l.position.set(3,5,4);l.castShadow=true;l.shadow.mapSize.set(1024,1024);s.add(l);
@@ -1912,7 +1919,8 @@ function paintProgress(){document.querySelectorAll('#pTabs button').forEach(b=>{
  if(PTAB==='hcp'){$('#hcpBig').textContent=fmtHcp(hc.index);
   $('#hcpNote').textContent=hc.index==null?`Play ${3-hc.n} more round${3-hc.n===1?'':'s'} of at least 9 holes on one of the four main courses to get a handicap.`:`Based on the best ${hc.used} of your last ${hc.n} scores. On ${courseById(SET.course||0).name} from the ${TEE_N[SET.tees].toLowerCase()} you get ${courseHcp(hc.index,courseById(SET.course||0))??'—'} shots over 18 holes.`;
   $('#hcpList').innerHTML='<tr><th>Date</th><th>Course</th><th>Holes</th><th>Score</th><th>Differential</th></tr>'+hc.ds.slice().reverse().map(x=>`<tr class="${x.used?'me':''}"><td>${new Date(x.e.d).toLocaleDateString()}</td><td>${esc(x.e.c)}</td><td>${x.e.n}</td><td>${x.e.strokes}</td><td>${x.d.toFixed(1)}${x.used?' ✓':''}</td></tr>`).join('');}}
-function curSetFor(L){const b=CLUBSETS[L.set]||CLUBSETS.balanced;if(!L.upg)return b;return Object.assign({},b,{cd:CLUBS.map((_,i)=>1+0.012*(((L.upg||{})[i]||{}).d||0)),cw:CLUBS.map((_,i)=>1+0.07*(((L.upg||{})[i]||{}).f||0)),name:b.name+'|'+JSON.stringify(L.upg)});}
+function curSetFor(L){const b=_curSetFor0(L);if(!APX||L!==GOLFER)return b;const d=APXU('golfdist'),a=APXU('golfacc');if(!d&&!a)return b;return Object.assign({},b,{dist:(b.dist||1)*(1+0.02*d),curve:(b.curve||1)*(1-0.08*a)});}
+function _curSetFor0(L){const b=CLUBSETS[L.set]||CLUBSETS.balanced;if(!L.upg)return b;return Object.assign({},b,{cd:CLUBS.map((_,i)=>1+0.012*(((L.upg||{})[i]||{}).d||0)),cw:CLUBS.map((_,i)=>1+0.07*(((L.upg||{})[i]||{}).f||0)),name:b.name+'|'+JSON.stringify(L.upg)});}
 function drawTrend(){const cv=$('#stChart'),g=cv.getContext('2d'),W=cv.width,Hh=cv.height,h=PROG.hist.slice(-20);g.clearRect(0,0,W,Hh);
  g.fillStyle='rgba(255,255,255,.55)';g.font='600 20px Barlow,Arial';if(h.length<2){g.fillText('Your scoring trend appears after two rounds.',20,Hh/2);return;}
  const v=h.map(e=>(e.strokes-e.par)*18/e.n),mn=Math.min(0,...v)-2,mx=Math.max(...v)+2,X=i=>50+i*(W-80)/(h.length-1),Y=y=>20+(y-mn)/(mx-mn)*(Hh-60);

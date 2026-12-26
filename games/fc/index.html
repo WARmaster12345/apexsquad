@@ -891,6 +891,13 @@ const oppGoalX=t=>M.dir[t]*P.Lh,ownGoalX=t=>-M.dir[t]*P.Lh;
 const tX=(t,x)=>x*M.dir[t];
 function colorClash(a,b){const A=new THREE.Color(a.c1),B=new THREE.Color(b.c1);return Math.abs(A.r-B.r)+Math.abs(A.g-B.g)+Math.abs(A.b-B.b)<0.55;}
 function altKit(k){const c2=lum(k.c2)>0.5&&lum(k.c1)>0.5?'#1b1b1b':k.c2;return Object.assign({},k,{c1:c2,c2:k.c1,sh:c2,so:c2,pat:k.pat==='plain'?'plain':k.pat,alt:true});}
+
+// ===== ApexSquad: your character, gear and upgrades come from the ApexSquad app =====
+const APX=(()=>{try{const m=location.hash.match(/apx=([^&]+)/);if(!m)return null;const o=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return o&&o.char?Object.assign({eq:{},up:{}},o):null;}catch(e){return null;}})();
+const APXU=k=>APX&&APX.up?(APX.up[k]|0):0;
+function apxNote(){if(document.getElementById('apxNote'))return;const d=document.createElement('div');d.id='apxNote';d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.72);padding:20px;font-family:system-ui,sans-serif';
+ d.innerHTML='<div style="max-width:420px;background:#151a24;color:#fff;border-radius:18px;padding:22px;text-align:center;border:1px solid #ffffff22;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🎨</div><h3 style="margin:6px 0 8px;font-size:22px">Your look comes from ApexSquad</h3><p style="margin:0 0 16px;opacity:.85;line-height:1.45">Change your character on the ApexSquad <b>Me</b> page. New gear and upgrades for this game are in the ApexSquad <b>Shop</b>, under <b>Game gear</b>.</p><button style="background:#7c5cff;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer">Got it</button></div>';
+ d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove();};document.body.appendChild(d);}
 function buildTeam(club,i,isHuman,form,lu){
  const mats=teamMats(club),gm=teamMats(gkKit(club)),sq=squad(club),F=P.n===5?FORMS['5']:(FORMS[form]||FORMS['442']);
  const base=clamp(club.r/100,0.6,0.95),boost=isHuman?Math.max(1,0.86/base):dif().ai,b0=base*boost;
@@ -900,9 +907,12 @@ function buildTeam(club,i,isHuman,form,lu){
   const st={pace:clamp(b*(role==='FW'?1.06:role==='DF'?0.98:role==='GK'?0.9:1.01)+v*0.07,0.65,1.2),shot:clamp(b*(role==='FW'?1.1:role==='MF'?0.99:0.86)+v*0.1,0.4,1.15),
    pass:clamp(b*(role==='MF'?1.09:1)+v*0.1,0.4,1.15),tack:clamp(b*(role==='DF'?1.1:role==='MF'?1.0:0.86)+v*0.06,0.4,1.15),drib:clamp(b*(role==='FW'?1.09:role==='MF'?1.03:0.92)+v*0.1,0.4,1.15),
    gk:isHuman?(0.86+0.04*hadv()):dif().gk};
+  if(isHuman&&APX){st.pace*=1+0.03*APXU('fcpace');st.shot*=1+0.04*APXU('fcshot');}
+  const _meI=F.findIndex(r=>r[0]==='FW'),_me=isHuman&&APX&&(lu&&typeof CAR!=='undefined'&&CAR&&CAR.pro?s.id===CAR.pro.id:j===(_meI<0?F.length-1:_meI)),FHS={short:0,crop:1,swept:0,curly:2,long:3,tied:3,buzz:1,bald:4};
+  const _s=_me?Object.assign({},s,{skin:APX.char.skin,hair:APX.char.hair,hs:FHS[APX.char.hs]!=null?FHS[APX.char.hs]:0,name:(lu&&s.id&&CAR&&CAR.pro&&s.id===CAR.pro.id)?s.name:(APX.n||s.name)}):s,_boot=isHuman&&APX&&APX.eq.fcboot?APX.eq.fcboot.c:s.boot;
   const back=kitBack(role==='GK'?gkKit(club):club,s.num);
-  const mesh=makePlayerMesh(role==='GK'?gm:mats,back,s.skin,s.hair,role==='GK',{hair:s.hs,boot:s.boot,h:s.h,glove:s.glove});
-  T.players.push({team:i,idx:j,role,fx,fz,name:s.name,num:s.num,x:0,z:0,vx:0,vz:0,face:0,st,mesh,a:{ph:Math.random()*6,sp:0},kickCD:0,stun:0,slide:0,dive:null,kickA:0,thrA:0,headA:0,downT:0,
+  const mesh=makePlayerMesh(role==='GK'?gm:mats,back,_s.skin,_s.hair,role==='GK',{hair:_s.hs,boot:_boot,h:_s.h,glove:_s.glove});
+  T.players.push({team:i,idx:j,role,fx,fz,name:_s.name,num:s.num,x:0,z:0,vx:0,vz:0,face:0,st,mesh,a:{ph:Math.random()*6,sp:0},kickCD:0,stun:0,slide:0,dive:null,kickA:0,thrA:0,headA:0,downT:0,
    cid:s.id,decT:Math.random()*0.3,runT:Math.random()*2,run:null,want:{x:0,z:0},spr:false,hold:0,tackT:0,wall:false,order:null,goals:0});});
  return T;}
 function clearMatchObjects(){if(!M)return;(M.allPlayers||M.players).concat(M.teams.flatMap(t=>t.players)).forEach(p=>{if(p.mesh.parent)p.mesh.parent.remove(p.mesh);if(p.mesh.userData.gone)return;p.mesh.userData.gone=1;p.mesh.traverse(o=>{if(o.isMesh){if(o.geometry!==TORSO)o.geometry.dispose();if(o.material!==VCM){if(o.material.map)o.material.map.dispose();o.material.dispose();}}});});[BALLMESH,BSHADOW,RING,RING2,ARROW].forEach(o=>o.parent&&o.parent.remove(o));}

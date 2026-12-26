@@ -19,7 +19,9 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(['ach','cntT','wk','lb','ageg','bdmd','sentGift','dstreak']));
       allow update: if isOwner() || (signedIn() && request.auth.uid == uid && notBanned()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(lockedKeys())
-        && eqOk('style') && eqOk('frame') && eqOk('bubble') && eqOk('badge') && eqOk('banner') && eqOk('kart') && eqOk('board') && eqOk('pieces') && eqOk('title'));
+        && eqOk('style') && eqOk('frame') && eqOk('bubble') && eqOk('badge') && eqOk('banner') && eqOk('kart') && eqOk('board') && eqOk('pieces') && eqOk('title')
+        && eqOk('gpcar') && eqOk('gphelm') && eqOk('crbat') && eqOk('golfset') && eqOk('golffit') && eqOk('fcboot')
+        && request.resource.data.get('avimg', '').size() < 60000);
       allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
     match /usernames/{name} {
