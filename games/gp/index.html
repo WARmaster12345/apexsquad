@@ -715,7 +715,7 @@ const APXU=k=>APX&&APX.up?(APX.up[k]|0):0;
 function apxNote(){if(document.getElementById('apxNote'))return;const d=document.createElement('div');d.id='apxNote';d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,8,14,.72);padding:20px;font-family:system-ui,sans-serif';
  d.innerHTML='<div style="max-width:420px;background:#151a24;color:#fff;border-radius:18px;padding:22px;text-align:center;border:1px solid #ffffff22;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🎨</div><h3 style="margin:6px 0 8px;font-size:22px">Your look comes from ApexSquad</h3><p style="margin:0 0 16px;opacity:.85;line-height:1.45">Change your character on the ApexSquad <b>Me</b> page. New gear and upgrades for this game are in the ApexSquad <b>Shop</b>, under <b>Game gear</b>.</p><button style="background:#7c5cff;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer">Got it</button></div>';
  d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove();};document.body.appendChild(d);}
-let LIV=null;try{LIV=JSON.parse(localStorage.getItem('apexgp3d.livery')||'null');}catch(e){}if(APX){const g=APX.eq.gpcar;LIV=g?{on:true,c1:g.c1,c2:g.c2,c3:g.c3,pat:g.pat}:{on:false,c1:'#e10600',c2:'#ffffff',c3:'#15151e',pat:1};}
+let LIV=null;try{LIV=JSON.parse(localStorage.getItem('apexgp3d.livery')||'null');}catch(e){}if(APX){const g=APX.eq.gpcar;LIV=g?{on:true,c1:g.c1,c2:g.c2,c3:g.asc?'#d8b04a':g.c3,pat:g.pat}:{on:false,c1:'#e10600',c2:'#ffffff',c3:'#15151e',pat:1};}
 const seaMode=()=>S.mode==='season'||S.mode==='career';
 function saveCareer(){try{localStorage.setItem('apexgp3d.career',JSON.stringify(CAREER));}catch(e){}}
 // championship and career keep separate seasons
@@ -737,7 +737,7 @@ function uniqCode(p){const used=new Set(TEAMS.flatMap(t=>t.d.map(d=>d[1]))),base
  const w=(p.name||'').trim().split(/\s+/).map(x=>x.replace(/[^A-Za-z]/g,'').toUpperCase()).filter(Boolean),f=w[0]||'Y',l=w[w.length-1]||'OU';
  for(const c of [f[0]+l.slice(0,2),l[0]+l.slice(-2),f.slice(0,3),l.slice(0,2)+f[0]])if(c.length===3&&!used.has(c))return c;return 'YOU';}
 function codeOf(p){const w=(p.name||'').trim().split(/\s+/),l=(w[w.length-1]||'YOU').replace(/[^A-Za-z]/g,'');return(l.slice(0,3)||'YOU').toUpperCase().padEnd(3,'X');}
-let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem('apexgp3d.profile')||'null');}catch(e){}if(APX){const c=APX.char,h=APX.eq.gphelm||{helmet:'#f4f4f4',accent:c.top,design:'solid',visor:'smoke'};PROFILE={name:(APX.n||'You').slice(0,22),num:c.num||7,nat:(PROFILE&&PROFILE.nat)||'United Arab Emirates',skin:c.skin,hair:c.hair,eyes:c.eyes,face:c.face,hairStyle:c.hs,facial:c.facial,suit:c.top,suitStyle:'panels',trim:h.accent,helmet:h.helmet,accent:h.accent,design:h.design,visor:h.visor};}
+let PROFILE=null;try{PROFILE=JSON.parse(localStorage.getItem('apexgp3d.profile')||'null');}catch(e){}if(APX){const c=APX.char,h=APX.eq.gphelm||{helmet:'#f4f4f4',accent:c.top,design:'solid',visor:'smoke'};PROFILE={name:(APX.n||'You').slice(0,22),num:c.num||7,nat:(PROFILE&&PROFILE.nat)||'United Arab Emirates',skin:c.skin,hair:c.hair,eyes:c.eyes,face:c.face,hairStyle:c.hs,facial:c.facial,suit:c.top,suitStyle:'panels',trim:h.accent,helmet:h.helmet,accent:h.accent,design:h.design,visor:h.asc?'gold':h.visor,asc:h.asc?1:0};}
 function saveProfile(){try{localStorage.setItem('apexgp3d.profile',JSON.stringify(PROFILE));}catch(e){}}
 function hashLook(code,team){let h=0;for(const ch of code)h=h*31+ch.charCodeAt(0)>>>0;return{skin:SKINS[h%SKINS.length],hair:HAIRS[(h>>3)%10],suit:TEAMS[team].c,accent:TEAMS[team].c2,trim:TEAMS[team].c2,eyes:EYES[(h>>5)%EYES.length],hairStyle:['short','crop','swept','curly','buzz','bald','tied','short'][(h>>7)%8],facial:['none','none','stubble','beard','none','moustache','goatee','stubble'][(h>>10)%8]};}
 const NAMEOF={YOU:'You'};TEAMS.forEach(t=>t.d.forEach(d=>NAMEOF[d[1]]=d[0]));
@@ -2272,7 +2272,7 @@ function buildScene(T){
 /* car model: local +x forward, +z to the driver's right; parts merged per material */
 // the shape choices for your car; every AI car uses the standard design
 const DESIGN0={nose:'std',fw:'std',pods:'std',fin:'std',rw:'std',rim:'dark',halo:'carbon',spons:''};
-let PD=null;try{PD=JSON.parse(localStorage.getItem('apexgp3d.design')||'null');}catch(e){}if(APX){const g=APX.eq.gpcar;PD=g&&g.des?Object.assign({},g.des):{};}
+let PD=null;try{PD=JSON.parse(localStorage.getItem('apexgp3d.design')||'null');}catch(e){}if(APX){const g=APX.eq.gpcar;PD=g&&g.des?Object.assign({},g.des):{};if(g&&g.asc)Object.assign(PD,{rim:'gold',halo:'gold',spons:(APX.n||'YOU').split(' ')[0].slice(0,12)});}
 function design(){return Object.assign({},DESIGN0,PD||{});}
 const CARGEOS={};
 function carGeo(d){const D=Object.assign({},DESIGN0,d||{}),key=[D.nose,D.fw,D.pods,D.fin,D.rw].join('|');return CARGEOS[key]||(CARGEOS[key]=buildCarGeo(D));}
@@ -3234,7 +3234,12 @@ function normProfile(p){if(!p)return p;const d={eyes:'#5a3a22',hairStyle:'short'
 
 if(PROFILE){try{PROFILE=normProfile(PROFILE);}catch(e){}}
 /* ---------- helmet: texture for the 3D car, and a side view for menus ---------- */
-function helmetTex(p){
+function helmetTex(p){const t=_helmetTex0(p);if(!p||!p.asc)return t;const cv=t.image,g=cv.getContext('2d'),w=cv.width,h=cv.height;
+ g.fillStyle='rgba(20,14,0,.55)';g.fillRect(0,h*0.62,w,h*0.2);g.fillStyle='#ffd34d';g.fillRect(0,h*0.6,w,h*0.025);g.fillRect(0,h*0.82,w,h*0.025);
+ const nm=String(p.name||'').toUpperCase().slice(0,14);g.font='italic 900 '+Math.round(h*0.16)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffe28a';g.strokeStyle='#5a3a00';g.lineWidth=3;for(const x of [w*0.25,w*0.75]){g.strokeText(nm,x,h*0.72);g.fillText(nm,x,h*0.72);}
+ for(let i=0;i<10;i++){const x=(i*53)%w,y=(i*29)%(h*0.55)+6,r=3+i%3*1.5;g.fillStyle=i%2?'#fff6c9':'#ffd34d';g.beginPath();g.moveTo(x,y-r);g.quadraticCurveTo(x,y,x+r,y);g.quadraticCurveTo(x,y,x,y+r);g.quadraticCurveTo(x,y,x-r,y);g.quadraticCurveTo(x,y,x,y-r);g.fill();}
+ t.needsUpdate=true;return t;}
+function _helmetTex0(p){
  p=normProfile({...p});
  return canvasTex(256,128,(g,w,h)=>{const fc=FLAGC[p.nat]||[p.helmet,p.accent,p.helmet];
   g.fillStyle=p.helmet;g.fillRect(0,0,w,h);g.fillStyle=p.accent;

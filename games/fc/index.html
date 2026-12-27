@@ -736,7 +736,10 @@ function kitWrap(k,num){return canvasTex(512,256,(g,w,h)=>{
   g.fillStyle=k.c1;g.fillRect(w*0.5-62,h*0.3,124,h*0.5);g.strokeText(num,w*0.5,h*0.56);g.fillStyle=fg;g.fillText(num,w*0.5,h*0.56);
   g.font='900 30px "Barlow Condensed",Arial';g.lineWidth=4;g.strokeText(num,w*0.94,h*0.36);g.fillText(num,w*0.94,h*0.36);}
  const sh=g.createLinearGradient(0,0,0,h);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(0.6,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=sh;g.fillRect(0,0,w,h);});}
-const kitBack=kitWrap;
+const kitBack=(k,num)=>{const t=kitWrap(k,num);if(!k.asc)return t;const cv=t.image,g=cv.getContext('2d'),w=cv.width,h=cv.height;
+ g.fillStyle='#ffd34d';g.fillRect(0,h*0.07,w,5);g.fillRect(0,h-10,w,4);g.fillRect(w*0.215,0,3,h);g.fillRect(w*0.775,0,3,h);
+ if(k.nm){const nm=String(k.nm).split(' ').pop().toUpperCase().slice(0,12);g.font='900 34px "Barlow Condensed",Arial Narrow,Arial';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#3a2600';g.strokeText(nm,w*0.5,h*0.22);g.fillStyle='#ffd34d';g.fillText(nm,w*0.5,h*0.22);}
+ t.needsUpdate=true;return t;};
 function gkKit(k){const c=k.gkc||(lum(k.c1)>0.5?'#1b1b1b':'#ffcf1f');return{c1:c,c2:lum(c)>0.5?'#222':'#ddd',sh:c,so:c,pat:'plain',badge:k.badge,short:k.short};}
 /* ---------- merged, vertex-coloured body parts ---------- */
 function partGeo(list){const pos=[],nor=[],col=[],c=new THREE.Color();
@@ -899,6 +902,7 @@ function apxNote(){if(document.getElementById('apxNote'))return;const d=document
  d.innerHTML='<div style="max-width:420px;background:#151a24;color:#fff;border-radius:18px;padding:22px;text-align:center;border:1px solid #ffffff22;box-shadow:0 20px 60px #000a"><div style="font-size:44px">🎨</div><h3 style="margin:6px 0 8px;font-size:22px">Your look comes from ApexSquad</h3><p style="margin:0 0 16px;opacity:.85;line-height:1.45">Change your character on the ApexSquad <b>Me</b> page. New gear and upgrades for this game are in the ApexSquad <b>Shop</b>, under <b>Game gear</b>.</p><button style="background:#7c5cff;color:#fff;border:0;border-radius:12px;padding:12px 26px;font-weight:800;font-size:16px;cursor:pointer">Got it</button></div>';
  d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove();};document.body.appendChild(d);}
 function buildTeam(club,i,isHuman,form,lu){
+ if(isHuman&&APX&&APX.eq.fckit)club=Object.assign({},club,APX.eq.fckit,{asc:APX.eq.fckit.asc?1:0});
  const mats=teamMats(club),gm=teamMats(gkKit(club)),sq=squad(club),F=P.n===5?FORMS['5']:(FORMS[form]||FORMS['442']);
  const base=clamp(club.r/100,0.6,0.95),boost=isHuman?Math.max(1,0.86/base):dif().ai,b0=base*boost;
  const avgL=lu?lu.reduce((a,p)=>a+p.ovr,0)/lu.length/100:0;
@@ -910,7 +914,7 @@ function buildTeam(club,i,isHuman,form,lu){
   if(isHuman&&APX){st.pace*=1+0.03*APXU('fcpace');st.shot*=1+0.04*APXU('fcshot');}
   const _meI=F.findIndex(r=>r[0]==='FW'),_me=isHuman&&APX&&(lu&&typeof CAR!=='undefined'&&CAR&&CAR.pro?s.id===CAR.pro.id:j===(_meI<0?F.length-1:_meI)),FHS={short:0,crop:1,swept:0,curly:2,long:3,tied:3,buzz:1,bald:4};
   const _s=_me?Object.assign({},s,{skin:APX.char.skin,hair:APX.char.hair,hs:FHS[APX.char.hs]!=null?FHS[APX.char.hs]:0,name:(lu&&s.id&&CAR&&CAR.pro&&s.id===CAR.pro.id)?s.name:(APX.n||s.name)}):s,_boot=isHuman&&APX&&APX.eq.fcboot?APX.eq.fcboot.c:s.boot;
-  const back=kitBack(role==='GK'?gkKit(club):club,s.num);
+  const back=kitBack(role==='GK'?gkKit(club):(_me&&club.asc?Object.assign({},club,{nm:_s.name}):club),s.num);
   const mesh=makePlayerMesh(role==='GK'?gm:mats,back,_s.skin,_s.hair,role==='GK',{hair:_s.hs,boot:_boot,h:_s.h,glove:_s.glove});
   T.players.push({team:i,idx:j,role,fx,fz,name:_s.name,num:s.num,x:0,z:0,vx:0,vz:0,face:0,st,mesh,a:{ph:Math.random()*6,sp:0},kickCD:0,stun:0,slide:0,dive:null,kickA:0,thrA:0,headA:0,downT:0,
    cid:s.id,decT:Math.random()*0.3,runT:Math.random()*2,run:null,want:{x:0,z:0},spr:false,hold:0,tackT:0,wall:false,order:null,goals:0});});
