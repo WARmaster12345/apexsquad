@@ -144,7 +144,7 @@ module.exports = async (req, res) => {
           if (it.col && now >= SEASON_END) throw new E('This has left the shop. Limited items can’t be bought any more.');
           if (it.asc && !owner && !(p.owned || {})[k + ':' + it.base]) throw new E('Own the normal version first, then you can ascend it.');
           if (it.req && !owner && !(p.owned || {})[k + ':' + it.req]) throw new E('Buy the level before this one first.');
-          const pr = price(k, id, dk); spend(pr); up.owned = { ...(p.owned || {}), [k + ':' + id]: true }; up[k] = id; return done({ price: pr });
+          const pr = price(k, id, dk); spend(pr); up.owned = { ...(p.owned || {}), [k + ':' + id]: true }; up[k] = id; sup.paid = { [k + ':' + id]: owner ? 0 : pr }; sup.nosell = { [k + ':' + id]: FV.delete() }; return done({ price: pr });
         }
         case 'plus': {
           const d = +b.days, pr = PLANS[d]; if (!pr) throw new E('Bad plan'); spend(pr);
@@ -172,7 +172,7 @@ module.exports = async (req, res) => {
           const gs = String(b.gs || ''); if (!/^[A-Za-z0-9]{4,40}$/.test(gs)) throw new E('Bad gift');
           const gr = db.doc('giftsrv/' + gs), g = await tx.get(gr); if (!g.exists) throw new E('No such gift'); const G = g.data();
           if (G.to !== uid) throw new E('Not your gift'); if (G.open) return done({ already: true, ...G });
-          if (G.coins) pay(+G.coins); else up.owned = { ...(p.owned || {}), [G.kind + ':' + G.id]: true };
+          if (G.coins) pay(+G.coins); else { up.owned = { ...(p.owned || {}), [G.kind + ':' + G.id]: true }; sup.nosell = { [G.kind + ':' + G.id]: true }; }
           tx.update(gr, { open: now }); tx.set(db.doc('chats/' + G.cid + '/days/' + G.day), { m: { [G.mid]: { gc: now } } }, { merge: true });
           return done({ ...G, open: now });
         }
@@ -221,6 +221,20 @@ module.exports = async (req, res) => {
           if (b.plusDays) tx.update(tr, { plus: Math.max(now, +tp.plus || 0) + Math.min(365, +b.plusDays) * 864e5 });
           return done({ ok: true });
         }
+        case 'sell': {
+          // sell something you bought for 75% of what you paid. Gifts and birthday presents can't be sold.
+          const k = String(b.kind || ''), id = String(b.id || ''), it = item(k, id), key = k + ':' + id, own = p.owned || {};
+          if (!it) throw new E('No such item'); if (!own[key]) throw new E('You don’t own that');
+          if (it.plus) throw new E('Plus items can’t be sold');
+          if ((s.nosell || {})[key]) throw new E('Gifts and birthday presents can’t be sold');
+          if (!it.asc && own[k + ':asc-' + id]) throw new E('Sell the Ascended version first');
+          if (it.up && CATALOG.cats.some(c => c.k === k && c.items.some(x => x.req === id && own[k + ':' + x.id]))) throw new E('Sell the higher level first');
+          const paid = (s.paid || {})[key], refund = Math.floor((paid != null ? +paid : it.p) * 0.75);
+          if (b.dry) return { refund, paid: paid != null };
+          const no = { ...own }; delete no[key]; up.owned = no; if (p[k] === id) up[k] = FV.delete();
+          pay(refund); sup.paid = { [key]: FV.delete() };
+          return done({ refund });
+        }
         case 'bday-set': {
           if (s.bday) throw new E('Your birthday is already set. Ask the admin if it’s wrong.');
           const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(b.date || '')); if (!m) throw new E('Pick your full birthday');
@@ -236,7 +250,7 @@ module.exports = async (req, res) => {
           if (md !== tmd) throw new E('It’s not your birthday today'); if (s.bdayGot === y) return done({ already: true });
           const own = p.owned || {}, pool = CATALOG.cats.flatMap(c => c.items.filter(x => !x.plus && !x.asc && !x.up && !(x.col && now >= SEASON_END) && !own[c.k + ':' + x.id]).map(x => ({ k: c.k, id: x.id })));
           const pick = pool[Math.floor(Math.random() * pool.length)];
-          if (pick) up.owned = { ...own, [pick.k + ':' + pick.id]: true }; pay(500); sup.bdayGot = y; return done({ item: pick || null, coins: 500 });
+          if (pick) { up.owned = { ...own, [pick.k + ':' + pick.id]: true }; sup.nosell = { [pick.k + ':' + pick.id]: true }; } pay(500); sup.bdayGot = y; return done({ item: pick || null, coins: 500 });
         }
         default: throw new E('Unknown action');
       }
