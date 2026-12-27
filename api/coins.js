@@ -62,8 +62,10 @@ module.exports = async (req, res) => {
       const p = ps.data(), s = ss.exists ? ss.data() : {};
       const day = s.day && s.day.d === dk ? s.day : { d: dk, g: 0, mis: {}, lo: 0, gifts: 0 };
       const coins = +p.coins || 0;
+      // admins the owner appoints get shop items free (only when buying, never for gifts or coins)
+      const staff = owner || p.admin === true, free = owner || (staff && b.action === 'buy');
       const pay = (n) => { if (!owner) up.coins = (up.coins != null ? up.coins : coins) + n; };
-      const spend = (n) => { if (owner) return; const c = up.coins != null ? up.coins : coins; if (c < n) throw new E('Not enough coins'); up.coins = c - n; };
+      const spend = (n) => { if (free) return; const c = up.coins != null ? up.coins : coins; if (c < n) throw new E('Not enough coins'); up.coins = c - n; };
       const up = {}, sup = {};
       const done = (r) => { if (Object.keys(up).length) tx.update(pRef, up); sup.day = day; tx.set(sRef, sup, { merge: true }); return r; };
       switch (b.action) {
@@ -140,11 +142,11 @@ module.exports = async (req, res) => {
         }
         case 'buy': {
           const k = String(b.kind || ''), id = String(b.id || ''), it = item(k, id); if (!it) throw new E('No such item');
-          if (it.plus && !isPlus(p) && !owner) throw new E('Needs Plus'); if ((p.owned || {})[k + ':' + id]) throw new E('You already own it');
+          if (it.plus && !isPlus(p) && !staff) throw new E('Needs Plus'); if ((p.owned || {})[k + ':' + id]) throw new E('You already own it');
           if (it.col && now >= SEASON_END) throw new E('This has left the shop. Limited items can’t be bought any more.');
           if (it.asc && !owner && !(p.owned || {})[k + ':' + it.base]) throw new E('Own the normal version first, then you can ascend it.');
           if (it.req && !owner && !(p.owned || {})[k + ':' + it.req]) throw new E('Buy the level before this one first.');
-          const pr = price(k, id, dk); spend(pr); up.owned = { ...(p.owned || {}), [k + ':' + id]: true }; up[k] = id; sup.paid = { [k + ':' + id]: owner ? 0 : pr }; sup.nosell = { [k + ':' + id]: FV.delete() }; return done({ price: pr });
+          const pr = price(k, id, dk); spend(pr); up.owned = { ...(p.owned || {}), [k + ':' + id]: true }; up[k] = id; sup.paid = { [k + ':' + id]: free ? 0 : pr }; sup.nosell = { [k + ':' + id]: FV.delete() }; return done({ price: pr });
         }
         case 'plus': {
           const d = +b.days, pr = PLANS[d]; if (!pr) throw new E('Bad plan'); spend(pr);
@@ -219,6 +221,11 @@ module.exports = async (req, res) => {
           if (!owner) throw new E('Admin only', 403); const to = String(b.to || ''); const tr = db.doc('profiles/' + to), ts = await tx.get(tr); if (!ts.exists) throw new E('No such person');
           const tp = ts.data(); if (b.coins) tx.update(tr, { coins: (+tp.coins || 0) + Math.max(0, Math.min(100000, Math.floor(+b.coins))) });
           if (b.plusDays) tx.update(tr, { plus: Math.max(now, +tp.plus || 0) + Math.min(365, +b.plusDays) * 864e5 });
+          if (b.setAdmin != null) {
+            // only the owner can make or remove admins, and under-13s can't be admins
+            if (b.setAdmin && tp.ageg === 'u13') throw new E('Under-13s can’t be admins.');
+            tx.update(tr, { admin: !!b.setAdmin });
+          }
           return done({ ok: true });
         }
         case 'sell': {
