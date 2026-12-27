@@ -222,8 +222,7 @@ module.exports = async (req, res) => {
           const tp = ts.data(); if (b.coins) tx.update(tr, { coins: (+tp.coins || 0) + Math.max(0, Math.min(100000, Math.floor(+b.coins))) });
           if (b.plusDays) tx.update(tr, { plus: Math.max(now, +tp.plus || 0) + Math.min(365, +b.plusDays) * 864e5 });
           if (b.setAdmin != null) {
-            // only the owner can make or remove admins, and under-13s can't be admins
-            if (b.setAdmin && tp.ageg === 'u13') throw new E('Under-13s can’t be admins.');
+            // only the owner can make or remove admins (admins get a badge, free shop items and Plus perks, no power over others)
             tx.update(tr, { admin: !!b.setAdmin });
           }
           return done({ ok: true });
