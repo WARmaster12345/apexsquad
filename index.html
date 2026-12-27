@@ -977,6 +977,29 @@ html{-webkit-tap-highlight-color:transparent}
 /* Ascended gear customiser */
 .geModal .modal{max-width:440px}.gePv{display:grid;place-items:center;padding:14px;margin:10px 0;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#ffd34d33,transparent 70%),#151026;box-shadow:inset 0 0 0 1px #ffd34d44}
 .gePv svg{max-width:100%;height:auto}.gsw{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}.gsw label{cursor:pointer}.gsw input{position:absolute;opacity:0;pointer-events:none}.gsw span{display:block;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px #0005;border:3px solid transparent}.gsw input:checked+span{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}.gsw input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+
+/* game gear: dark showroom cards */
+.ftile.gtile{background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 22%,#14121f) 0%,#100e1a 62%,#0b0a14 100%);box-shadow:0 10px 24px #0007,inset 0 0 0 1px color-mix(in srgb,var(--gc) 35%,#ffffff14);min-height:228px}
+.ftile.gtile::before{background:linear-gradient(115deg,transparent 40%,#ffffff0d 50%,transparent 60%)}
+.ftile.gtile:hover{box-shadow:0 16px 34px #000a,inset 0 0 0 1.5px color-mix(in srgb,var(--gc) 70%,#fff)}
+.gtile .gRar{position:absolute;left:0;right:0;top:0;height:3px;z-index:2}
+.rar-bg-uncommon{background:linear-gradient(90deg,transparent,#86efac,transparent)}.rar-bg-rare{background:linear-gradient(90deg,transparent,#7dd3fc,transparent)}.rar-bg-epic{background:linear-gradient(90deg,transparent,#d8b4fe,transparent)}.rar-bg-legendary{background:linear-gradient(90deg,transparent,#fdba74,transparent)}.rar-bg-common{background:linear-gradient(90deg,transparent,#cbd5e1,transparent)}
+.gtile .fpv{padding:20px 10px 2px;min-height:124px;overflow:hidden}
+.gtile .gSpot{position:absolute;left:50%;top:-30%;width:150%;height:130%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--gc) 55%,transparent) 0%,color-mix(in srgb,var(--gc) 14%,transparent) 42%,transparent 68%);pointer-events:none}
+.gtile .gFloor{position:absolute;left:8%;right:8%;bottom:10px;height:22px;background:radial-gradient(ellipse at 50% 50%,#000a 0%,#0005 45%,transparent 72%);pointer-events:none}
+.gtile .gArt{position:relative;z-index:1;display:grid;place-items:center;filter:drop-shadow(0 8px 10px #0009)}
+.gtile .gArt>svg,.gtile .gArt>div>svg,.gtile .gArt img{max-width:100%;height:auto}
+.gtile.g-gpcar .gArt svg{width:136px}.gtile.g-gphelm .gArt svg{width:104px}.gtile.g-fckit .gArt svg,.gtile.g-crkit .gArt svg{width:104px}
+.gtile .fname{background:none;padding:8px 12px 6px}
+.gtile .fname b{font-size:15.5px;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtile .fname small{opacity:1;color:#a8a3bf;font-size:10.5px;letter-spacing:.06em;white-space:nowrap}
+.gtile .fname small i{font-style:normal}
+.gtile .fprice{background:#ffffff08;border-top:1px solid #ffffff10}
+.ftile.gtile{min-height:214px}
+.ftile.gtile.r-asc{background:linear-gradient(180deg,#3a2a08 0%,#191226 60%,#0d0918 100%) padding-box,conic-gradient(from var(--asca),#ffd34d,#ff8ad8,#8ab4ff,#7dffd4,#ffd34d) border-box;box-shadow:0 10px 26px #0008,0 0 18px #ffd34d33}
+.gtile.r-asc .gRar{display:none}
+.gtile.r-asc .gArt .gAscName{font-size:9px}
+.gtile.r-asc .fname b{font-size:15px}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -2012,9 +2035,17 @@ function shopPv(k,x,nm){if(k==='style')return `<span class="${icl('ns',x.id)}" s
  if(k==='pieces')return `<span class="pcpv ${icl('ps',x.id)}">${['K','Q','k','n'].map(p=>`<span class="${p===p.toUpperCase()?'pc-w':'pc-b'}" style="${pieceStyle(x,p===p.toUpperCase())}">${chGlyph(p,x)}</span>`).join('')}</span>`;
  if(k==='badge')return `<span style="font-weight:800">${esc(nm.split(' ')[0])}<span class="bdg ${icl('bdg',x.id)}" style="font-size:12px">${esc(x.base?CAT[k].items.find(y=>y.id===x.base).n:x.n)}</span></span>`;return `<span class="bnpv ${icl('bn',x.id)}"></span>`;}
 function pieceStyle(x,white){const c=white?x.w:x.b;if(!x)return'';let sh=x.g==='glow'?`0 0 8px ${c},0 0 2px ${c}`:x.g==='3d'?(white?'2px 3px 0 #6b7280,0 0 2px #000':'2px 3px 0 #000,0 0 2px #fff6'):x.set==='emoji'?'none':white?`0 0 2px ${x.g||'#000'},0 2px 3px #0008`:'0 0 2px #fff8';return `color:${c};text-shadow:${sh}`;}
-function ftile(k,x,o={}){const p=myP(),own=(p.owned||{})[k+':'+x.id],on=p[k]===x.id,[rc,rn]=RAR(x),off=shopRot().saleMap[k+':'+x.id],pr=priceOf(k,x.id),nm=realName(ME)==='You'?'Your name':realName(ME);
+const GSHORT={gpcar:'Car',gphelm:'Helmet',crbat:'Bat',golfset:'Clubs',golffit:'Outfit',fcboot:'Boots',fckit:'Kit',crkit:'Kit',golftrail:'Ball trail',gup:'Upgrade'};
+function gearCol(k,x){const d=x.d||{},T={fire:'#ff6a1f',ice:'#5fd4ff',neon:'#a3e635',comet:'#cbd5e1',gold:'#e8c45a',rainbow:'#f472b6',galaxy:'#8b5cf6',candy:'#f472b6'},F={chrome:'#9aa3ad',black:'#3a3d45',gold:'#d8b04a'};
+ let c=k==='gphelm'?d.helmet:k==='golfset'?F[d.finish]:k==='golffit'?d.shirt:k==='golftrail'?T[d.trail]:k==='crbat'?(d.em||d.c):k==='gup'?'#7c5cff':(d.c1||d.c);
+ c=/^#[0-9a-f]{6}$/i.test(c||'')?c:'#7c5cff';const v=parseInt(c.slice(1),16),r=v>>16,g=v>>8&255,b=v&255;if(r+g+b<120)c='#5a6478';if(r+g+b>690)c='#c8d0dc';return c;}
+function ftile(k,x,o={}){if(GAMECATS.has(k)&&!o.big)return gtile(k,x);const p=myP(),own=(p.owned||{})[k+':'+x.id],on=p[k]===x.id,[rc,rn]=RAR(x),off=shopRot().saleMap[k+':'+x.id],pr=priceOf(k,x.id),nm=realName(ME)==='You'?'Your name':realName(ME);
  return `<button type="button" class="ftile r-${rc} ${x.col&&!x.asc?'c-'+x.col:''} ${o.big?'big':''} ${own?'owned':''}" data-item="${k}" data-id="${x.id}">${off?`<span class="frib sale">-${off}%</span>`:x.asc?'<span class="frib asc">💎 ASCENDED</span>':x.col?`<span class="frib col-${x.col}">${SCOLS[x.col].r}</span>`:isNew(k,x.id)?'<span class="frib">NEW</span>':''}${x.plus?'<span class="frib plus">PLUS</span>':''}
   <span class="fpv">${shopPv(k,x,nm)}</span><span class="fname"><b>${esc(x.n)}</b><small>${esc(CAT[k].title)} · ${rn}</small></span>
+  <span class="fprice">${on?'EQUIPPED':own?'OWNED ✓':(off?`<s>${x.p.toLocaleString()}</s>`:'')+`<span class="coin">${pr.toLocaleString()}</span>`}</span></button>`;}
+function gtile(k,x){const p=myP(),own=(p.owned||{})[k+':'+x.id],on=p[k]===x.id,[rc,rn]=RAR(x),off=shopRot().saleMap[k+':'+x.id],pr=priceOf(k,x.id),nm=realName(ME)==='You'?'Your name':realName(ME),gc=gearCol(k,x);
+ return `<button type="button" class="ftile gtile g-${k} ${x.asc?'r-asc':''} ${own?'owned':''}" style="--gc:${x.asc?'#e8c45a':gc}" data-item="${k}" data-id="${x.id}"><span class="gRar rar-bg-${rc}"></span>${off?`<span class="frib sale">-${off}%</span>`:x.asc?'<span class="frib asc">💎 ASCENDED</span>':x.plus?'<span class="frib plus">PLUS</span>':isNew(k,x.id)?'<span class="frib">NEW</span>':''}
+  <span class="fpv"><span class="gSpot"></span><span class="gFloor"></span><span class="gArt">${shopPv(k,x,nm)}</span></span><span class="fname"><b>${esc(x.asc?String(x.n).replace(/\s*Ascended\s*/i,' ').trim():x.n)}</b><small><i class="rar-${x.asc?'legendary':rc}">${x.asc?'Ascended':rn}</i> · ${GSHORT[k]||''}</small></span>
   <span class="fprice">${on?'EQUIPPED':own?'OWNED ✓':(off?`<s>${x.p.toLocaleString()}</s>`:'')+`<span class="coin">${pr.toLocaleString()}</span>`}</span></button>`;}
 let invCat='all',invFil='all',invSort='new';
 function shopTimer(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const t=m-n,h=Math.floor(t/36e5),mi=Math.floor(t%36e5/6e4);return h+'h '+mi+'m';}
