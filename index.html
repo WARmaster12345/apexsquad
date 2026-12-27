@@ -1015,7 +1015,7 @@ html{-webkit-tap-highlight-color:transparent}
 <body>
 <div id="app">
 <nav id="rail" aria-label="Main">
- <svg class="logo" viewBox="0 0 50 50" aria-label="ApexSquad"><defs><linearGradient id="lgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset=".5" stop-color="#a142f4"/><stop offset="1" stop-color="#ff4f9a"/></linearGradient><linearGradient id="lgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4dcff"/></linearGradient></defs><rect width="50" height="50" rx="15" fill="url(#lgx)"/><path d="M0 15A15 15 0 0115 0h20a15 15 0 0115 15v3C34 12 16 12 0 21z" fill="#fff" opacity=".13"/><path d="M9.5 39 22.3 13.6a3 3 0 015.4 0L40.5 39" fill="none" stroke="url(#lgw)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 32 25 26.5l8.5 5.5" fill="none" stroke="#2ee6a8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 5l1.4 3.4 3.4 1.4-3.4 1.4L39 14.6l-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#ffd84d"/></svg>
+ <img class="logo" id="apxLogo" src="/logo/base.svg" width="50" height="50" alt="ApexSquad">
  <a href="#chats" data-v="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Chats<span class="pip hide" id="pipChats"></span></a>
  <a href="#friends" data-v="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.5 0 4 1.6 4.8 4"/></svg>Friends<span class="pip hide" id="pipFriends"></span></a>
  <a href="#games" data-v="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/></svg>Games<span class="pip hide" id="pipGames"></span></a>
@@ -1158,7 +1158,7 @@ html{-webkit-tap-highlight-color:transparent}
 
 <div id="signin" class="modalBg hide" style="z-index:100;background:radial-gradient(ellipse at 30% 0%,#8b5cff55,transparent 60%),radial-gradient(ellipse at 90% 100%,#ff5ca844,transparent 50%),#100d1c">
  <div class="modal" style="text-align:center;padding:30px 24px;max-height:96vh;overflow:auto">
-  <svg width="96" height="96" aria-hidden="true" viewBox="0 0 50 50" aria-label="ApexSquad"><defs><linearGradient id="lgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset=".5" stop-color="#a142f4"/><stop offset="1" stop-color="#ff4f9a"/></linearGradient><linearGradient id="lgw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4dcff"/></linearGradient></defs><rect width="50" height="50" rx="15" fill="url(#lgs)"/><path d="M0 15A15 15 0 0115 0h20a15 15 0 0115 15v3C34 12 16 12 0 21z" fill="#fff" opacity=".13"/><path d="M9.5 39 22.3 13.6a3 3 0 015.4 0L40.5 39" fill="none" stroke="url(#lgw2)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 32 25 26.5l8.5 5.5" fill="none" stroke="#2ee6a8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M39 5l1.4 3.4 3.4 1.4-3.4 1.4L39 14.6l-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#ffd84d"/></svg>
+  <img id="siLogo" src="/logo/base.svg" width="120" height="120" alt="" style="filter:drop-shadow(0 10px 24px #0008)">
   <h1 style="font-size:44px;margin:12px 0 4px">ApexSquad</h1>
   <p class="note" style="font-size:16px">Chat with friends and play Chess, Kart, Draw &amp; Guess and more, right inside your chats. Free, no ads.</p>
   <div id="siMain">
@@ -1183,6 +1183,40 @@ html{-webkit-tap-highlight-color:transparent}
   <p class="note" style="margin-top:12px">For ages 13 and up. Be kind: messages can be reported.</p>
  </div></div>
 <script>
+// ===== seasonal ApexSquad logo: switches by date (seasons + holidays) =====
+(function(){
+const LUNAR={2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23'},HOLI={2027:'03-22',2028:'03-11',2029:'03-01',2030:'03-20',2031:'03-09'},RAKHI={2027:'08-17',2028:'08-05',2029:'08-23',2030:'08-13',2031:'08-02'},NAVRATRI={2027:'09-30',2028:'09-19',2029:'10-08',2030:'09-28',2031:'09-17'},DIWALI={2027:'10-29',2028:'10-17',2029:'11-05',2030:'10-26',2031:'11-14'};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+function key(now){const y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate(),md=m*100+d,today=new Date(y,m-1,d);
+ const near=(dt,b,a)=>{if(!dt)return false;const x=(today-dt)/864e5;return x>=-b&&x<=a;},fromTbl=(t,b,a)=>t[y]&&near(new Date(y,+t[y].slice(0,2)-1,+t[y].slice(3)),b,a);
+ if(md>=1231||md<=102)return 'newyear';
+ if(md>=1218&&md<=1230)return 'christmas';
+ if((md>=125&&md<=127)||(md>=814&&md<=816))return 'india';
+ if(fromTbl(LUNAR,1,3))return 'lunar';
+ if(md>=212&&md<=214)return 'valentine';
+ if(md>=316&&md<=317)return 'stpatrick';
+ if(fromTbl(HOLI,1,1))return 'holi';
+ if(md===401)return 'aprilfools';
+ if(md===422)return 'earthday';
+ if(fromTbl(RAKHI,1,1))return 'rakhi';
+ if(fromTbl(NAVRATRI,0,9))return 'navratri';
+ if(near(easter(y),3,1))return 'easter';
+ if(fromTbl(DIWALI,2,2))return 'diwali';
+ if(md>=1025&&md<=1031)return 'halloween';
+ if(md>=1104&&md<=1106)return 'bonfire';
+ return m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn';}
+const KEYS=['base','winter','spring','summer','autumn','christmas','newyear','valentine','easter','diwali','halloween','india','lunar','stpatrick','holi','aprilfools','earthday','rakhi','navratri','bonfire'];
+let cur='';
+function apply(){let k=key(new Date());try{const q=new URLSearchParams(location.search).get('logo');if(q&&KEYS.includes(q))k=q;}catch(e){}
+ if(k===cur)return;cur=k;const u='/logo/'+k+'.svg';
+ for(const id of ['apxLogo','siLogo']){const el=document.getElementById(id);if(el)el.src=u;}
+ let ic=document.querySelector('link[rel="icon"]');if(!ic){ic=document.createElement('link');ic.rel='icon';document.head.appendChild(ic);}ic.type='image/svg+xml';ic.href=u;
+ document.documentElement.dataset.logo=k;}
+window.__apxLogoKey=key;
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+setInterval(apply,30*60*1000);
+})();
+
 {
 const __SITE=1,__PACKS={"games": "p/games.b816a40f7c.js", "revise": "p/revise.d86efde134.js"};
 (()=>{const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="p/ascf.2a0c57e10b.css";document.head.appendChild(l);};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300));})();
