@@ -31,6 +31,7 @@ body.autogas #touch .tb.gas{display:none}body.autogas #touch .tb.brk{width:96px;
 @media (max-width:600px){.seg[data-opt=mode]{flex-wrap:wrap}.seg[data-opt=mode] button{flex:1 1 30%;font-size:15px}.seg button{font-size:15px}.brand p{font-size:14px}h1.logo{font-size:44px!important;line-height:.95}}
 @media (max-height:500px) and (orientation:landscape){.brand{padding:2px 0 10px;margin-bottom:12px}.brand p{display:none}h1.logo{font-size:36px!important;line-height:.95}.tb{width:64px;height:64px}.tb.gas{width:76px;height:100px}.tb.brk{width:68px;height:68px}.tb.drs{width:56px;height:38px;font-size:14px}}
 @media (max-width:420px) and (orientation:portrait){.tb{width:66px;height:66px}.tb.gas{width:78px;height:108px}.tb.brk{width:70px;height:70px}.tb.drs{width:56px;height:40px;font-size:14px}#touch .row2{gap:6px}}
+#touch .tb{opacity:.78}@media (orientation:portrait) and (max-width:520px){#touch .tb{opacity:.6}}
 </style>
 </head>
 <body>
@@ -694,7 +695,7 @@ const TRACKS=TRACK_DEFS.map(buildBase);
 /* =====================================================================
    SETTINGS + STORAGE
    ===================================================================== */
-const S={slaps:3,cal:'random',custom:[],slen:'6',track:0,laps:3,diff:'medium',team:0,tyre:'M',grid:'random',cam:'tcam',line:'on',mode:'quick',tod:'auto',aero:'mid',gears:'auto',setup:{fw:6,rw:6,gr:6,bb:56,su:6,fuel:'std'},assist:'off',autogas:(matchMedia('(pointer:coarse)').matches?'on':'off'),tilt:'off',field:'20',damage:'on',wknd:'race',players:'1',weather:'random',sc:'on',rule:'two',comm:'on',quali:'1',pens:'std',helmet:'#ffd400'};
+const S={slaps:3,cal:'random',custom:[],slen:'6',track:0,laps:3,diff:'medium',team:0,tyre:'M',grid:'random',cam:'tcam',line:'on',mode:'quick',tod:'auto',aero:'mid',gears:'auto',setup:{fw:6,rw:6,gr:6,bb:56,su:6,fuel:'std'},assist:(matchMedia('(pointer:coarse)').matches?'on':'off'),autogas:(matchMedia('(pointer:coarse)').matches?'on':'off'),tilt:'off',field:'20',damage:'on',wknd:'race',players:'1',weather:'random',sc:'on',rule:'two',comm:'on',quali:'1',pens:'std',helmet:'#ffd400'};
 try{const o=JSON.parse(localStorage.getItem('apexgp3d.settings')||'{}');
  if(o.track>=0&&o.track<TRACKS.length)S.track=o.track|0;if([3,5,10].includes(o.laps))S.laps=o.laps;if(DIFF[o.diff])S.diff=o.diff;
  if(o.team>=0&&o.team<TEAMS.length)S.team=o.team|0;if(COMP[o.tyre])S.tyre=o.tyre;if(['front','mid','back','random'].includes(o.grid))S.grid=o.grid;if(['on','off'].includes(o.line))S.line=o.line;if(['on','off'].includes(o.autogas))S.autogas=o.autogas;if(['on','off'].includes(o.tilt))S.tilt=o.tilt;if(['quick','season','career','tt','daily'].includes(o.mode))S.mode=o.mode;if(['6','12','23'].includes(o.slen))S.slen=o.slen;else if(o.slen==='10')S.slen='12';else if(o.slen==='17')S.slen='23';if(Number.isInteger(o.slaps)&&o.slaps>=1&&o.slaps<=20)S.slaps=o.slaps;if(['random','custom'].includes(o.cal))S.cal=o.cal;if(Array.isArray(o.custom))S.custom=[...new Set(o.custom.filter(v=>Number.isInteger(v)&&v>=0&&v<TRACK_DEFS.length))];for(const [k,v] of [['tod',['auto','day','dusk','night']],['aero',['low','mid','high']],['assist',['off','on']],['field',['10','15','20']],['damage',['on','off']],['quali',['off','1','3']],['weather',['dry','rain','mixed','random']],['wknd',['race','full','sprint']],['players',['1','2']],['sc',['on','off']],['rule',['off','two']],['comm',['on','off']],['pens',['off','std','strict']]])if(v.includes(o[k]))S[k]=o[k];if(typeof o.helmet==='string'&&/^#[0-9a-f]{6}$/i.test(o.helmet))S.helmet=o.helmet;
@@ -2602,10 +2603,10 @@ function renderView(dt,P,cam,cs,mode,vx,vy,vw,vh,mirror){
  const rd=R3.renderer;
  const yaw=wrapA(P.a-cs.prevA)/Math.max(dt,1e-3);cs.prevA=P.a;
  cs.roll+=(clamp(-P.vf*yaw/14000,-0.025,0.025)-cs.roll)*Math.min(1,dt*2);
- cs.a+=wrapA(P.a+(mode==='chase'?-(P.beta||0)*0.2:0)-cs.a)*Math.min(1,dt*(mode==='chase'?3.2:mode==='tcam'?10:10));
+ cs.a+=wrapA(P.a+(mode==='chase'?-(P.beta||0)*0.2:0)-cs.a)*Math.min(1,dt*(mode==='chase'||(mode==='tcam'&&PHP()&&vh>vw*1.1)?3.6:10));
  cs.kick+=((P.boosting?1:0)+P.tow*0.6-cs.kick)*Math.min(1,dt*3);
  const ha=cs.a,fx=Math.cos(ha),fz=Math.sin(ha),rx=-fz,rz=fx;
- const M={cockpit:[-1.2,8.4,48,5.6],tcam:[-5.4,15.8,70,5],chase:[-74-cs.kick*10,22,40,8]}[mode];
+ const pp=PHP()&&vh>vw*1.1,M=pp?{cockpit:[-1.2,8.4,48,5.6],tcam:[-46-cs.kick*8,27,70,6],chase:[-88-cs.kick*10,40,60,8]}[mode]:{cockpit:[-1.2,8.4,48,5.6],tcam:[-5.4,15.8,70,5],chase:[-74-cs.kick*10,22,40,8]}[mode];
  const vib=Math.min(1,Math.abs(P.vf)/700)*(P.surf===1?0.25:P.surf>=2?0.4:0.03);
  const sx=(shake+vib)*(Math.random()-.5),sy=(shake+vib)*(Math.random()-.5);
  const hP_=HT(P.x,P.y)+liftC(P);cam.position.set(P.x+fx*M[0]+rx*sx,0.6+M[1]+sy+hP_,P.y+fz*M[0]+rz*sx);
@@ -2616,7 +2617,7 @@ function renderView(dt,P,cam,cs,mode,vx,vy,vw,vh,mirror){
  {const ch_=HT(cam.position.x,cam.position.z)+(mode==='cockpit'?4:9);if(cam.position.y<ch_&&!liftC(P))cam.position.y=ch_;}const lx_=P.x+fx*M[2]+rx*look,lz_=P.y+fz*M[2]+rz*look;cam.up.set(0,1,0);cam.lookAt(lx_,0.6+M[3]+(mode==='cockpit'?HT(lx_,lz_)+liftC(P):hP_+(HT(lx_,lz_)+liftC(P)-hP_)*0.6),lz_);
  if(mode!=='chase')cam.rotateZ(cs.roll);
  if(P.pitState===2&&P.stop&&state==='race'){const T=TR,i=P.idx|0,nx=-T.pside*T.NX[i],ny=-T.pside*T.NY[i],tx=T.TX[i],ty=T.TY[i],h=HT(P.x,P.y);cam.position.set(P.x-nx*24+tx*44,h+36,P.y-ny*24+ty*44);cam.up.set(0,1,0);cam.lookAt(P.x-tx*4+nx*4,h+2,P.y-ty*4+ny*4);}
- const asp=vw/vh,hf=(mode==='cockpit'?84:78)+Math.abs(P.vf)*0.008+cs.kick*4,vfv=clamp(2*Math.atan(Math.tan(hf*Math.PI/360)/asp)*180/Math.PI,52,104);
+ const asp=vw/vh,hf=(mode==='cockpit'?84:78)+Math.abs(P.vf)*0.008+cs.kick*4,vfv=clamp(2*Math.atan(Math.tan(hf*Math.PI/360)/asp)*180/Math.PI,52,pp?84:104);
  if(Math.abs(cam.fov-vfv)>0.05||cam.aspect!==asp){cam.fov=vfv;cam.aspect=asp;cam.updateProjectionMatrix();}
  R3.sky.position.set(cam.position.x,0,cam.position.z);
  // sun shadow box follows the player
@@ -2724,7 +2725,7 @@ function drawMini(x,y,s){
 function drawDash(cmp){
  const P=player,dw=cmp?252:316,dh=cmp?86:100;
  let x=(W-dw)/2,y=H-dh-12-safe.b;
- if(touchOn&&W-2*(touchW+24)<dw)y=H-safe.b-touchH-dh-26;
+ const _k=window.__phK||1;if(touchOn&&W-2*(touchW/_k+24)<dw)y=H-safe.b-touchH/_k-dh-26;
  else if(!touchOn&&S.cam==='cockpit'&&!cmp)x=W-dw-16-safe.r;
  panel(x,y,dw,dh,10,.84);
  const g=gearInfo(P),n=16,lw=(dw-24)/n,lit=race.phase==='lights'?(P.thr&&P.brk?0.9:0.22):g.r,flash=g.lim&&Math.floor(performance.now()/70)%2;
@@ -2799,13 +2800,19 @@ function drawSpeedFx(){
    ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);ctx.lineTo(cx+Math.cos(a)*(r0+len),cy+Math.sin(a)*(r0+len));ctx.stroke();}}
  if(R3.mirrorRect){const m=R3.mirrorRect;ctx.strokeStyle='#0b0d11';ctx.lineWidth=7;rr(m.x-3,m.y-3,m.w+6,m.h+6,10);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1;rr(m.x-6,m.y-6,m.w+12,m.h+12,12);ctx.stroke();}
 }
-function drawHUD(dt){
+// phones: draw the whole HUD smaller so the track stays visible; upright phones also drop the timing tower
+const PHN=()=>Math.min(W,H)<540&&matchMedia('(pointer:coarse)').matches,PHP=()=>PHN()&&H>W;let _rotHint=0;
+function drawHUD(dt){if(!PHN()){window.__phP=0;window.__phK=1;return drawHUD0(dt);}
+ const k=H>W?0.68:0.78,W0=W,H0=H,D0=DPR;window.__phP=H>W;window.__phK=k;
+ if(state==='race'&&H>W&&!_rotHint){_rotHint=1;setTimeout(()=>toast('Turn sideways for a wider view ↔','#fff',4),5000);}
+ W=W0/k;H=H0/k;DPR=D0*k;try{drawHUD0(dt);}finally{W=W0;H=H0;DPR=D0;}}
+function drawHUD0(dt){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
  const cmp=W<760||H<520,P=player;
  drawFlare();
  drawSpeedFx();
- drawTower(cmp);
- const cw=cmp?112:158,rx=W-cw-10-safe.r;let ry=10+safe.t+52;
+ if(!window.__phP)drawTower(cmp);
+ const cw=cmp?112:158,rx=W-cw-10-safe.r,top0=10+safe.t+(window.__phK&&window.__phK<1?58/window.__phK-10:52);let ry=top0;
  panel(rx,ry,cw,cmp?56:70);
  ctx.textAlign='left';ctx.fillStyle='#8d95a4';ctx.font=FNT(600,cmp?12:14);ctx.fillText('POSITION',rx+10,ry+(cmp?16:20));
  ctx.textAlign='right';ctx.fillText('LAP',rx+cw-10,ry+(cmp?16:20));
@@ -2815,7 +2822,7 @@ function drawHUD(dt){
  if(posFx.t>0){posFx.t-=dt;const up=posFx.d>0,t=(up?'\u25B2':'\u25BC')+Math.abs(posFx.d);ctx.globalAlpha=clamp(posFx.t*2,0,1);ctx.font=FNT(800,cmp?16:20);const tw2=ctx.measureText(t).width+18;ctx.fillStyle=up?'#2bd46a':'#ff1e2d';rr(rx-tw2-8,ry+(cmp?14:20),tw2,cmp?26:30,6);ctx.fill();ctx.fillStyle='#0b0d11';ctx.textAlign='center';ctx.fillText(t,rx-8-tw2/2,ry+(cmp?33:41));ctx.globalAlpha=1;}
  drawFlag(rx,ry,cmp);
  ry+=(cmp?56:70)+8;
- if(isPh()&&W>H){drawMini(rx-82,10+safe.t+52,74);}else{drawMini(rx,ry,cw);ry+=cw+8;}
+ if(isPh()&&W>H){drawMini(rx-82,top0,74);}else{drawMini(rx,ry,cw);ry+=cw+8;}
  const cur=race.phase==='go'&&!P.finished&&!(race.q&&(P.lap<1||race.qDone))?race.t-P.lapStart:0,rec=getBestCached();
  panel(rx,ry,cw,cmp?60:96);ctx.textAlign='left';ctx.fillStyle='#8d95a4';ctx.font=FNT(600,12);ctx.fillText('LAP TIME',rx+10,ry+16);
  ctx.fillStyle=race.q&&P.qInv?'#ff1e2d':'#fff';ctx.font=FNT(700,cmp?22:26);ctx.fillText(fmt(cur),rx+10,ry+(cmp?38:42));
