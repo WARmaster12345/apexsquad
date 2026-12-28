@@ -20,7 +20,7 @@ service cloud.firestore {
       allow update: if isOwner() || (signedIn() && request.auth.uid == uid && notBanned()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(lockedKeys())
         && eqOk('style') && eqOk('frame') && eqOk('bubble') && eqOk('badge') && eqOk('banner') && eqOk('kart') && eqOk('board') && eqOk('pieces') && eqOk('title')
-        && eqOk('gpcar') && eqOk('gphelm') && eqOk('crbat') && eqOk('golfset') && eqOk('golffit') && eqOk('fcboot') && eqOk('fckit') && eqOk('crkit') && eqOk('golftrail') && eqOk('theme') && eqOk('wall')
+        && eqOk('gpcar') && eqOk('gphelm') && eqOk('crbat') && eqOk('golfset') && eqOk('golffit') && eqOk('fcboot') && eqOk('fckit') && eqOk('crkit') && eqOk('golftrail') && eqOk('bship') && eqOk('theme') && eqOk('wall')
         && request.resource.data.get('avimg', '').size() < 60000
         && request.resource.data.get('gearcfg', {}).size() < 150);
       allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
