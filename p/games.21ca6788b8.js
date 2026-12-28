@@ -369,7 +369,7 @@ GT.kart={n:'Kart',d:'Drift, boost and throw bananas in a live race against frien
   if(isPl(G)){live.me=ktNewKart(ME,T,slots.indexOf(ME));live.me.me=true;live.me.lapT0=st.start;}else live.me=null;
   if(G.host===ME)live.k.bots=bots.map((id,i)=>Object.assign(ktNewKart(id,T,slots.indexOf(id)),{lapT0:st.start,skill:.86+((i*37)%11)/100,lane:((i*53)%7-3)/3*T.W*.22,useT:0}));
   const cv=el.querySelector('canvas');let last=performance.now();
-  const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const G=GAMES[live.gid];if(!G||G.status!=='playing'||!live.k){ktEngine(false);return;}GT.kart.step(G,dt);GT.kart.draw(G,cv,el);live.raf=requestAnimationFrame(loop);};live.raf=requestAnimationFrame(loop);},
+  const gid=G.id;const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(!live.k||live.gid!==gid||!cv.isConnected){ktEngine(false);return;}const G=GAMES[gid];if(!G||G.status!=='playing'){if(G&&G.status&&G.status!=='playing'&&G.status!=='lobby'){ktEngine(false);return;}live.raf=requestAnimationFrame(loop);return;}try{GT.kart.step(G,dt);GT.kart.draw(G,cv,el);}catch(e){console.error(e);}live.raf=requestAnimationFrame(loop);};live.raf=requestAnimationFrame(loop);},
  stop(){ktEngine(false);liveStop();live.k=null;},
  // everyone the local client can see, with progress for positions
  karts(G){const K=live.k,T=K.T,out=[];if(live.me)out.push({id:ME,k:live.me,x:live.me.x,y:live.me.y,a:live.me.a,prog:ktProg(T,live.me),mine:1});
@@ -545,7 +545,7 @@ GT.tag={n:'Tag',d:"Live tag in an arena. Whoever is 'it' chases the others. Spen
  init:pl=>{const s=Date.now()+5000;return {start:s,dur:90000,it:pick(pl),tagAt:s,itT:{}};},turn:()=>null,
  mount(G,el){el.innerHTML=`<div class="cv"><canvas></canvas><div class="hud"><span class="hl"></span><span class="hr"></span></div><div class="big3"></div>${isPl(G)?padHTML('tag'):''}</div>`;bindPad(el);liveJoin(G);
   const pl=plOf(G),i=Math.max(0,pl.indexOf(ME)),a=i/pl.length*Math.PI*2;live.me={x:700+Math.cos(a)*420,y:450+Math.sin(a)*300,itMs:0,sent:false};tagCollide(live.me);
-  const cv=el.querySelector('canvas');let last=performance.now();const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const G=GAMES[live.gid];if(!G||G.status!=='playing')return;GT.tag.step(G,dt);GT.tag.draw(G,cv,el);live.raf=requestAnimationFrame(loop);};live.raf=requestAnimationFrame(loop);},
+  const cv=el.querySelector('canvas');let last=performance.now();const gid=G.id;const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(live.gid!==gid||!cv.isConnected)return;const G=GAMES[gid];if(!G||G.status!=='playing'){if(G&&G.status&&G.status!=='playing'&&G.status!=='lobby')return;live.raf=requestAnimationFrame(loop);return;}try{GT.tag.step(G,dt);GT.tag.draw(G,cv,el);}catch(e){console.error(e);}live.raf=requestAnimationFrame(loop);};live.raf=requestAnimationFrame(loop);},
  stop(){liveStop();},
  step(G,dt){const st=G.st,m=live.me,K=live.keys,now=Date.now();if(!isPl(G)||!m)return;const on=now>=st.start&&now<st.start+st.dur;
   if(on){let dx=(K['arrowright']||K['d']?1:0)-(K['arrowleft']||K['a']?1:0),dy=(K['arrowdown']||K['s']?1:0)-(K['arrowup']||K['w']?1:0);if(live.joy){dx=live.joy[0];dy=live.joy[1];}const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}
