@@ -2104,6 +2104,33 @@ function treeCanopy(){const r=rng(17),parts=[],det=R3.mobile?1:2,lumps=(R3.mobil
 // one ragged tier of a pine, darker at the bottom
 function pineTier(rad,h,y){const g=new THREE.ConeGeometry(rad,h,R3.mobile?10:16,2,true),p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){let vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i);const t=(vy+h/2)/h;if(vy<-h/2+1e-3){const a=Math.atan2(vz,vx),k=1+0.14*Math.sin(a*7);vx*=k;vz*=k;vy-=0.06*Math.abs(Math.sin(a*7));}
   p.setXYZ(i,vx,vy+y,vz);c.push(.5+.5*t,.55+.45*t,.5+.5*t);}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g;}
+// paints the whole sky as one panorama: gradient, horizon haze, sun glare, clouds (or stars at night)
+function skyTex(sk,sunDir,r){const W=R3.mobile?1024:2048,H=W/2,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),hz=H/2;
+ const top=C(sk.top),hor=C(sk.hor),hx=c=>'#'+c.getHexString(),mix=(a,b,t)=>hx(a.clone().lerp(b,t));
+ const gr=g.createLinearGradient(0,0,0,hz);gr.addColorStop(0,hx(top));gr.addColorStop(.45,mix(top,hor,.35));gr.addColorStop(.8,mix(top,hor,.75));gr.addColorStop(1,hx(hor));g.fillStyle=gr;g.fillRect(0,0,W,hz);
+ g.fillStyle=hx(hor);g.fillRect(0,hz,W,H-hz);
+ // sun position on the panorama
+ const phi=Math.atan2(sunDir.z,-sunDir.x),su=((phi/(Math.PI*2))%1+1)%1,sv=Math.acos(Math.max(-1,Math.min(1,sunDir.y)))/Math.PI,sx=su*W,sy=sv*H;
+ // warm glow along the horizon under the sun
+ const hg=g.createRadialGradient(sx,hz,0,sx,hz,W*.35);hg.addColorStop(0,sk.dusk?'rgba(255,170,90,.55)':'rgba(255,245,225,.35)');hg.addColorStop(1,'rgba(255,240,220,0)');g.fillStyle=hg;g.fillRect(0,0,W,H);
+ if(sk.night){for(let i=0;i<1400;i++){const y=Math.pow(r(),1.6)*hz*.95;g.fillStyle=`rgba(255,255,255,${.25+r()*.7})`;g.fillRect(r()*W,y,r()<.92?1:2,r()<.92?1:2);}
+  const mg=g.createRadialGradient(sx,sy,0,sx,sy,40);mg.addColorStop(0,'#f3f6ff');mg.addColorStop(.3,'#dfe6ff');mg.addColorStop(1,'rgba(200,210,255,0)');g.fillStyle=mg;g.beginPath();g.arc(sx,sy,40,0,7);g.fill();}
+ // clouds: small crisp cumulus near the horizon, bigger and fewer higher up, lit from the sun's side
+ const N=sk.night?0:Math.round((sk.clouds||10)*(sk.clouds>30?2.2:1.6)),lit=sk.dusk?'255,206,165':'255,255,255',shade=sk.dusk?'176,118,110':sk.clouds>30?'168,176,188':'206,216,230';
+ const puff=(px,py,pr,toSun)=>{for(const ox of [0,-W,W]){const x=px+ox;if(x<-pr*2||x>W+pr*2)continue;const pg=g.createRadialGradient(x+toSun*pr*.3,py-pr*.35,pr*.1,x,py,pr);pg.addColorStop(0,`rgba(${lit},.95)`);pg.addColorStop(.45,`rgba(${lit},.8)`);pg.addColorStop(.75,`rgba(${shade},.32)`);pg.addColorStop(1,`rgba(${shade},0)`);g.fillStyle=pg;g.beginPath();g.arc(x,py,pr,0,7);g.fill();}};
+ for(let c=0;c<N;c++){const hgt=Math.pow(r(),1.8),cy=hz*(.93-hgt*.5),sz=W*(.006+r()*.014)*(1+hgt*1.6),n=6+Math.floor(r()*9),cx=r()*W,toSun=Math.sign(((sx-cx+W*1.5)%W)-W/2)||1;
+  // flat-ish base, rounded tops
+  for(let k=0;k<n;k++){const t=k/(n-1||1),px=cx+(t-.5)*sz*4.2+(r()-.5)*sz*.6,pr=sz*(.55+.6*Math.sin(t*Math.PI)+r()*.25),py=cy-pr*.55;puff(px,py,pr,toSun);}
+  for(let k=0;k<Math.floor(n/2);k++){const px=cx+(r()-.5)*sz*2.2,pr=sz*(.5+r()*.45);puff(px,cy-sz*(.9+r()*.5),pr,toSun);}}
+ // high wispy streaks
+ if(!sk.night)for(let i=0;i<(sk.clouds>30?4:14);i++){const y=hz*(.15+r()*.45),x=r()*W,l=W*(.08+r()*.15);g.strokeStyle=`rgba(${lit},${.08+r()*.12})`;g.lineWidth=2+r()*5;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l*.5,y-8+r()*16,x+l,y+(r()-.5)*20);g.stroke();}
+ // overcast: grey veil
+ if(sk.clouds>30){g.fillStyle='rgba(200,206,214,.35)';g.fillRect(0,0,W,hz);}
+ // sun disc and glare
+ if(!sk.night){const sg=g.createRadialGradient(sx,sy,0,sx,sy,W*.06);sg.addColorStop(0,'rgba(255,255,250,1)');sg.addColorStop(.06,'rgba(255,252,235,.95)');sg.addColorStop(.2,sk.dusk?'rgba(255,190,120,.45)':'rgba(255,248,225,.35)');sg.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=sg;g.fillRect(sx-W*.06,sy-W*.06,W*.12,W*.12);}
+ // haze band right at the horizon
+ const hb=g.createLinearGradient(0,hz-H*.06,0,hz+H*.02);hb.addColorStop(0,'rgba(255,255,255,0)');hb.addColorStop(.7,hx(C(sk.fog))+'aa');hb.addColorStop(1,hx(C(sk.fog)));g.fillStyle=hb;g.fillRect(0,hz-H*.06,W,H*.08);
+ const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;KEEP&&KEEP.add&&0;return t;}
 function buildScene(T){
  if(R3.trackId===T.id+'|'+S.tod&&R3.scene)return;
  if(R3.scene){R3.scene.remove(R3.camera);disposeObj(R3.scene);if(R3.envRT)R3.envRT.dispose();}
@@ -2127,10 +2154,10 @@ function buildScene(T){
  const sg=new THREE.SphereGeometry(60000,32,16),cols=[],spa=sg.attributes.position;
  for(let k=0;k<spa.count;k++){const t=clamp(spa.getY(k)/60000,0,1),c=hor.clone().lerp(top,Math.pow(t,0.5));cols.push(c.r,c.g,c.b);}
  sg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
- const sky=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-2;skyG.add(sky);
+ const sky=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({map:skyTex(sk,sunDir,r),side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-2;skyG.add(sky);
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:tex.glow,color:C(sk.sun),blending:THREE.AdditiveBlending,fog:false,depthWrite:false,transparent:true}));glow.scale.setScalar(sk.night?3500:sk.dusk?26000:16000);glow.position.copy(sunDir).multiplyScalar(52000);glow.renderOrder=-1;skyG.add(glow);R3.glow=glow;
  {const ov=new THREE.Mesh(new THREE.SphereGeometry(59000,24,12),new THREE.MeshBasicMaterial({color:C(sk.night?'#0c0f15':sk.dusk?'#4b4852':'#8c939c'),side:THREE.BackSide,fog:false,depthWrite:false,transparent:true,opacity:0}));ov.renderOrder=-1;skyG.add(ov);R3.over=ov;}
- for(let k=0;k<(sk.clouds||0);k++){const a=r()*Math.PI*2,rad=30000+r()*16000,cl=new THREE.Sprite(new THREE.SpriteMaterial({map:tex.cloud,color:C(sk.cloud||'#ffffff'),fog:false,depthWrite:false,transparent:true,opacity:0.7+r()*0.3}));
+ for(let k=0;k<(sk.clouds>30?8:0);k++){const a=r()*Math.PI*2,rad=30000+r()*16000,cl=new THREE.Sprite(new THREE.SpriteMaterial({map:tex.cloud,color:C(sk.cloud||'#ffffff'),fog:false,depthWrite:false,transparent:true,opacity:0.7+r()*0.3}));
   cl.position.set(Math.cos(a)*rad,4000+r()*9000,Math.sin(a)*rad);cl.scale.set(14000+r()*12000,5500+r()*4000,1);cl.renderOrder=-1;skyG.add(cl);}
  sc.add(skyG);R3.sky=skyG;
  // ground with mowing stripes
@@ -2143,13 +2170,20 @@ function buildScene(T){
  const gg=new THREE.PlaneGeometry(ext*2,ext*2,340,340);gg.rotateX(-Math.PI/2);
  const ground=new THREE.Mesh(gg,new THREE.MeshLambertMaterial({map:gtex}));ground.position.set(cx,0,cz);ground.userData.gnd=true;ground.receiveShadow=true;sc.add(ground);
  // distant hills or mountains
- if(T.hills){for(const layer of[0,1]){const R=ext*(0.62+layer*0.22),n=128,pos=[],col=[],hs=(T.hills===2?5600:3400)*(1-layer*0.15),base=C(T.hills===2?'#6f7d78':'#4a6a4c').lerp(C(sk.fog),0.35+layer*0.25),peak=C(T.hills===2?'#b9c1c2':'#7d9a7a').lerp(C(sk.fog),0.45+layer*0.2);
-  const hts=[];for(let k=0;k<n;k++)hts.push(hs*(0.25+0.75*Math.pow(Math.abs(Math.sin(k*0.23+layer*2+r()*0.25)*Math.sin(k*0.07+1.3)),0.8)));hts.push(hts[0]);
+ if(T.hills){for(const layer of[0,1]){const R=ext*(0.62+layer*0.22),n=360,pos=[],col=[],hs=(T.hills===2?5600:3400)*(1-layer*0.15),base=C(T.hills===2?'#6f7d78':'#4a6a4c').lerp(C(sk.fog),0.35+layer*0.25),peak=C(T.hills===2?'#b9c1c2':'#7d9a7a').lerp(C(sk.fog),0.45+layer*0.2);
+  const hts=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2,f=0.5*Math.abs(Math.sin(a*3+layer*2.1))+0.28*Math.abs(Math.sin(a*7.3+1.7+layer))+0.14*Math.abs(Math.sin(a*17.1+.4))+0.08*(r()-.3);hts.push(hs*(0.2+0.8*Math.pow(Math.max(0,f),T.hills===2?1.3:0.9)));}hts.push(hts[0]);
   for(let k=0;k<n;k++){const a0=k/n*Math.PI*2,a1=(k+1)/n*Math.PI*2,x0=cx+Math.cos(a0)*R,z0=cz+Math.sin(a0)*R,x1=cx+Math.cos(a1)*R,z1=cz+Math.sin(a1)*R;
    pos.push(x0,-40,z0,x1,-40,z1,x0,hts[k],z0,x0,hts[k],z0,x1,-40,z1,x1,hts[k+1],z1);
    const t0=base.clone().lerp(peak,hts[k]/hs),t1=base.clone().lerp(peak,hts[k+1]/hs);col.push(base.r,base.g,base.b,base.r,base.g,base.b,t0.r,t0.g,t0.b,t0.r,t0.g,t0.b,base.r,base.g,base.b,t1.r,t1.g,t1.b);}
   const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));hg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   sc.add(new THREE.Mesh(hg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false})));}}
+ // a forest tree line on the horizon all round the circuit
+ if(!T.pave&&T.scen!=='desert'&&!sk.night){const rad=Math.hypot(b.maxX-b.minX,b.maxY-b.minY)/2+2600,hgt=520;
+  const tl=canvasTex(1024,128,(g,w,h)=>{g.clearRect(0,0,w,h);const rr=rng(11),fc=C(T.hills===2?'#2f4a3a':'#2c4a2a').lerp(C(sk.fog),.35),fc2=fc.clone().lerp(C(sk.fog),.25);
+   for(let pass=0;pass<2;pass++){g.fillStyle='#'+(pass?fc:fc2).getHexString();for(let x=-20;x<w+20;x+=6+rr()*10){const ht=h*(pass?.45+rr()*.4:.6+rr()*.35),wd=10+rr()*20;if(rr()<.35){g.beginPath();g.moveTo(x-wd*.5,h);g.lineTo(x,h-ht);g.lineTo(x+wd*.5,h);g.fill();}else{g.beginPath();g.ellipse(x,h-ht*.62,wd*.62,ht*.42,0,0,7);g.fill();g.fillRect(x-wd*.6,h-ht*.62,wd*1.2,ht*.62);}}}
+   const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.25)');g.globalCompositeOperation='source-atop';g.fillStyle=gr;g.fillRect(0,0,w,h);},true);
+  tl.wrapS=THREE.RepeatWrapping;tl.repeat.set(Math.round(rad*2*Math.PI/2400),1);
+  const tm=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,hgt,160,1,true),new THREE.MeshBasicMaterial({map:tl,transparent:true,alphaTest:.3,side:THREE.DoubleSide,fog:true}));tm.position.set(cx,hgt/2-20,cz);sc.add(tm);}
  // run-off: city pavement, painted stripes outside the kerbs, gravel traps
  const L0=i=>-(hw+T.RUN[0][i]),R0=i=>hw+T.RUN[1][i];
  if(T.pave)sc.add(ribbon(T,L0,R0,0.3,null,new THREE.MeshStandardMaterial({color:C('#6f7175'),roughness:0.95,side:THREE.DoubleSide})));
