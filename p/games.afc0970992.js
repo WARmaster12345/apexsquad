@@ -267,7 +267,7 @@ const KTRACKS=[
   th:{bg:'#e6eff7',bg2:'#dce8f2',road:'#5f7389',k1:'#3b82f6',k2:'#ffffff',line:'#ffffff66',deco:'pine'},pads:[.12,.5],boxes:[.25,.6,.9]},
  {n:'Neon City',W:145,grip:1,C:[[300,300],[1200,250],[1300,600],[1700,650],[1800,250],[2300,300],[2300,1300],[1700,1350],[1600,950],[1100,950],[1000,1350],[300,1300]],
   th:{bg:'#070b18',bg2:'#0b1124',road:'#1a2033',k1:'#ec4899',k2:'#22d3ee',line:'#22d3ee77',deco:'tower',night:1},pads:[.08,.38,.68],boxes:[.2,.52,.85]}];
-const KBOT=['Turbo','Blaze','Nova','Ziggy','Rocket','Pixel','Comet'],KBC=['#f59e0b','#a855f7','#06b6d4','#84cc16','#f43f5e','#eab308','#14b8a6'];
+const KBOT=['Turbo','Blaze','Nova','Ziggy','Rocket','Pixel','Comet'];
 const KITEM={boost:'🍄',boost3:'🍄🍄🍄',banana:'🍌',shell:'🔴',shield:'🛡️'};
 function ktPrep(i){const T=KTRACKS[i]||KTRACKS[0];if(T.pts)return T;const C=T.C,n=C.length,pts=[];
  for(let i=0;i<n;i++){const p0=C[(i-1+n)%n],p1=C[i],p2=C[(i+1)%n],p3=C[(i+2)%n];for(let t=0;t<1;t+=1/40){const t2=t*t,t3=t2*t;const f=k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);pts.push([f(0),f(1)]);}}
