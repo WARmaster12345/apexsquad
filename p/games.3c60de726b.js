@@ -260,21 +260,23 @@ function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePix
 // =============== KART ===============
 const KTRACKS=[
  {n:'Sunny Circuit',W:150,grip:1,C:[[400,1150],[300,700],[500,300],[1000,220],[1300,450],[1700,300],[2100,450],[2150,900],[1800,1150],[1400,1000],[1100,1250],[700,1350]],
-  th:{bg:'#3f9b4b',bg2:'#47a654',road:'#3b3f47',k1:'#ef4444',k2:'#f3f4f6',line:'#ffffff55',deco:'tree'},pads:[.3,.62],boxes:[.15,.47,.8]},
+  th:{bg:'#3f9b4b',bg2:'#47a654',road:'#3b3f47',k1:'#ef4444',k2:'#f3f4f6',line:'#ffffff55',deco:'tree'},pads:[.3,.45,.62,.88],boxes:[.08,.25,.47,.65,.8]},
  {n:'Desert Dunes',W:160,grip:.85,C:[[300,800],[350,350],[800,200],[1150,450],[1400,250],[1900,200],[2250,500],[2000,800],[2300,1150],[1900,1400],[1300,1250],[900,1450],[450,1300]],
-  th:{bg:'#d9b26f',bg2:'#d2a962',road:'#6e5136',k1:'#f97316',k2:'#fde68a',line:'#ffffff44',deco:'cactus'},pads:[.22,.55,.83],boxes:[.1,.4,.7]},
+  th:{bg:'#d9b26f',bg2:'#d2a962',road:'#6e5136',k1:'#f97316',k2:'#fde68a',line:'#ffffff44',deco:'cactus'},pads:[.22,.38,.55,.83],boxes:[.1,.28,.4,.58,.7,.9]},
  {n:'Frosty Peaks',W:165,grip:.42,C:[[400,400],[1000,300],[1500,500],[2000,300],[2300,700],[1900,1000],[1500,850],[1200,1100],[1500,1400],[900,1450],[500,1200],[700,800]],
-  th:{bg:'#e6eff7',bg2:'#dce8f2',road:'#5f7389',k1:'#3b82f6',k2:'#ffffff',line:'#ffffff66',deco:'pine'},pads:[.12,.5],boxes:[.25,.6,.9]},
+  th:{bg:'#e6eff7',bg2:'#dce8f2',road:'#5f7389',k1:'#3b82f6',k2:'#ffffff',line:'#ffffff66',deco:'pine'},pads:[.12,.32,.5,.75],boxes:[.05,.25,.42,.6,.9]},
  {n:'Neon City',W:145,grip:1,C:[[300,300],[1200,250],[1300,600],[1700,650],[1800,250],[2300,300],[2300,1300],[1700,1350],[1600,950],[1100,950],[1000,1350],[300,1300]],
-  th:{bg:'#070b18',bg2:'#0b1124',road:'#1a2033',k1:'#ec4899',k2:'#22d3ee',line:'#22d3ee77',deco:'tower',night:1},pads:[.08,.38,.68],boxes:[.2,.52,.85]}];
+  th:{bg:'#070b18',bg2:'#0b1124',road:'#1a2033',k1:'#ec4899',k2:'#22d3ee',line:'#22d3ee77',deco:'tower',night:1},pads:[.08,.24,.38,.68,.8],boxes:[.15,.32,.52,.7,.85]}];
 const KBOT=['Turbo','Blaze','Nova','Ziggy','Rocket','Pixel','Comet'];
 const KITEM={boost:'🍄',boost3:'🍄🍄🍄',banana:'🍌',shell:'🔴',shield:'🛡️'};
-function ktPrep(i){const T=KTRACKS[i]||KTRACKS[0];if(T.pts)return T;const C=T.C,n=C.length,pts=[];
- for(let i=0;i<n;i++){const p0=C[(i-1+n)%n],p1=C[i],p2=C[(i+1)%n],p3=C[(i+2)%n];for(let t=0;t<1;t+=1/40){const t2=t*t,t3=t2*t;const f=k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);pts.push([f(0),f(1)]);}}
+function ktPrep(i){const T=KTRACKS[i]||KTRACKS[0];if(T.pts)return T;
+ // tracks are stretched 1.6x around their middle: longer straights, wider corners, ~60% longer laps
+ const C0=T.C,SC=1.6,cx=C0.reduce((a,p)=>a+p[0],0)/C0.length,cy=C0.reduce((a,p)=>a+p[1],0)/C0.length,C=C0.map(p=>[cx+(p[0]-cx)*SC,cy+(p[1]-cy)*SC]),n=C.length,pts=[];
+ for(let i=0;i<n;i++){const p0=C[(i-1+n)%n],p1=C[i],p2=C[(i+1)%n],p3=C[(i+2)%n];for(let t=0;t<1;t+=1/60){const t2=t*t,t3=t2*t;const f=k=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);pts.push([f(0),f(1)]);}}
  const N=pts.length,tg=pts.map((p,i)=>{const q=pts[(i+1)%N],r=pts[(i-1+N)%N];const a=Math.atan2(q[1]-r[1],q[0]-r[0]);return [Math.cos(a),Math.sin(a),a];});
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
  let s=7+i*13;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const deco=[];
- for(let k=0;k<900&&deco.length<110;k++){const x=x0-450+rnd()*(x1-x0+900),y=y0-450+rnd()*(y1-y0+900);let d=1e9;for(const p of pts)d=Math.min(d,(p[0]-x)**2+(p[1]-y)**2);if(Math.sqrt(d)>T.W/2+75)deco.push([x,y,.7+rnd()*.7,rnd()]);}
+ for(let k=0;k<2400&&deco.length<260;k++){const x=x0-450+rnd()*(x1-x0+900),y=y0-450+rnd()*(y1-y0+900);let d=1e9;for(const p of pts)d=Math.min(d,(p[0]-x)**2+(p[1]-y)**2);if(Math.sqrt(d)>T.W/2+75)deco.push([x,y,.7+rnd()*.7,rnd()]);}
  const box=[];T.boxes.forEach((f,j)=>{const i=Math.floor(f*N),p=pts[i],t=tg[i];[-.3,0,.3].forEach((o,q)=>box.push({id:j*3+q,x:p[0]-t[1]*o*T.W,y:p[1]+t[0]*o*T.W}));});
  Object.assign(T,{pts,tg,N,deco,box,bb:[x0,y0,x1,y1],padI:T.pads.map(f=>Math.floor(f*N))});
  const path=new Path2D();pts.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));path.closePath();T.path=path;return T;}
@@ -388,9 +390,9 @@ GT.kart={n:'Kart',d:'Drift, boost and throw bananas in a live race against frien
    const wasDone=m.done;spd=ktPhys(m,inp,dt,T,started,now);
    if((edge('x')||edge('e'))&&started&&!m.done&&m.spin<=0)ktUseItem(m,K,T,now/1000);
    if(st.tt&&started){K.rec=K.rec||[];
-    if(m.lapEv===now){if(m.lap>=1&&m.last){const key='kghost'+st.tr,g=LS.get(key,null);if(!g||m.last<g.t){LS.set(key,{t:Math.round(m.last),p:K.rec.slice(0,3000)});K.ghost=null;if(g)toast('👻 New best lap!','You beat your ghost by '+((g.t-m.last)/1000).toFixed(2)+'s');}}K.rec=[];K.recT=0;}
+    if(m.lapEv===now){if(m.lap>=1&&m.last){const key='kghost2_'+st.tr,g=LS.get(key,null);if(!g||m.last<g.t){LS.set(key,{t:Math.round(m.last),p:K.rec.slice(0,5000)});K.ghost=null;if(g)toast('👻 New best lap!','You beat your ghost by '+((g.t-m.last)/1000).toFixed(2)+'s');}}K.rec=[];K.recT=0;}
     if(!K.recT||now-K.recT>=100){K.recT=now;K.rec.push([now-m.lapT0,Math.round(m.x),Math.round(m.y),+m.a.toFixed(2)]);}
-    const g=K.ghost||(K.ghost=LS.get('kghost'+st.tr,null)||{p:[]});const t=now-m.lapT0;K.gpos=null;if(g.p.length>1&&m.lap>=0&&!m.done){let i=0;while(i<g.p.length-2&&g.p[i+1][0]<t)i++;const a=g.p[i],b=g.p[i+1],f=Math.max(0,Math.min(1,(t-a[0])/Math.max(1,b[0]-a[0])));if(t<=g.p[g.p.length-1][0])K.gpos={x:a[1]+(b[1]-a[1])*f,y:a[2]+(b[2]-a[2])*f,a:a[3]+ktWrap(b[3]-a[3])*f};}}
+    const g=K.ghost||(K.ghost=LS.get('kghost2_'+st.tr,null)||{p:[]});const t=now-m.lapT0;K.gpos=null;if(g.p.length>1&&m.lap>=0&&!m.done){let i=0;while(i<g.p.length-2&&g.p[i+1][0]<t)i++;const a=g.p[i],b=g.p[i+1],f=Math.max(0,Math.min(1,(t-a[0])/Math.max(1,b[0]-a[0])));if(t<=g.p[g.p.length-1][0])K.gpos={x:a[1]+(b[1]-a[1])*f,y:a[2]+(b[2]-a[2])*f,a:a[3]+ktWrap(b[3]-a[3])*f};}}
    if(m.lap>=st.laps&&!m.done){m.done=true;const ms=now-st.start;gwrite(G.id,{st:{fin:{[ME]:ms},...(m.best?{lap:{[ME]:Math.round(m.best)}}:{})}});toast('🏁 Finished in '+(ms/1000).toFixed(1)+'s!');ktSnd(523,1046,.5,'square',.06);}
    if(m.lapEv&&now-m.lapEv<50&&m.lap>=1&&m.lap<st.laps){K.flash={t:now,txt:m.lap===st.laps-1?'FINAL LAP!':'Lap '+(m.lap+1)};ktSnd(660,990,.25,'square',.05);}
    const tg=T.tg[m.ti];if(started&&!m.done&&spd>120&&(Math.cos(m.a)*tg[0]+Math.sin(m.a)*tg[1])<-.4)K.wrong+=dt;else K.wrong=0;}
