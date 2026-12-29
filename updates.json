@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-29-gpai",
+  "date": "2026-12-29",
+  "title": "🧠 Smarter Grand Prix rivals",
+  "body": "CPU drivers in Grand Prix now race properly instead of weaving around: they follow the racing line through corners, only pull out to overtake when they're faster and close, commit to one side (usually the inside of the next corner), sit in your slipstream when they can't pass, make one defensive move per straight, and their mistakes are lock-ups and running wide rather than wobbling."
+ },
+ {
   "id": "2026-12-29-gpfix",
   "date": "2026-12-29",
   "title": "🏎️ Grand Prix fixes",
