@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-29-gpfix",
+  "date": "2026-12-29",
+  "title": "🏎️ Grand Prix fixes",
+  "body": "No more false \"Give the place back\" warnings: it now only appears if you really pass a car under yellow flags or the safety car and stay ahead, never for passing a slow or damaged car, and not again straight after you've given a place back. T-cam is moved back behind the driver so you can see your helmet under the halo."
+ },
+ {
   "id": "2026-12-28-gpsky",
   "date": "2026-12-28",
   "title": "🌤️ Grand Prix: real skies and horizons",

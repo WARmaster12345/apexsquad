@@ -1314,11 +1314,15 @@ function raceControl(h){
   else{P.blueT=Math.max(0,(P.blueT||0)-h*0.5);P.blueSaid=0;}
   // overtaking under yellow or the safety car: give the place back or take a penalty
   const pr=ranked.indexOf(P);
-  if(P.owe){const oi=ranked.indexOf(P.owe.car);if(pr>oi||P.owe.car.pitState||P.owe.car.inPit){P.owe=null;toast('PLACE RETURNED','#2bd46a',1.4);}
-   else if(R.t-P.owe.t>8){if(S.pens!=='off')penalize(P,5,'overtaking '+P.owe.why);P.owe=null;}}
-  else if(R.prevP!==undefined&&pr<R.prevP&&(R.scs||inYellow(P))){const x=ranked[pr+1];
-   if(x&&!x.pitState&&!x.inPit&&!x.finished&&Math.abs(x.spin)<1&&Math.hypot(x.vx,x.vy)>80&&Math.abs(sdist(P.s,x.s))<200){P.owe={car:x,t:R.t,why:R.scs?(R.scs.mode==='vsc'?'under the VSC':'under the safety car'):'under yellow flags'};
-    toast('GIVE THE PLACE BACK','#ffb000',2.2);radio('You overtook '+sur(x)+' '+P.owe.why+'. Give the place back.');}}
+  if(P.owe){const oi=ranked.indexOf(P.owe.car);if(pr>oi||P.owe.car.pitState||P.owe.car.inPit||P.owe.car.ret||!(R.scs||inYellow(P))&&R.t-P.owe.t>3){P.owe=null;P.oweCD=R.t+8;toast('PLACE RETURNED','#2bd46a',1.4);}
+   else if(R.t-P.owe.t>10){if(S.pens!=='off')penalize(P,5,'overtaking '+P.owe.why);P.owe=null;P.oweCD=R.t+8;}}
+  // a real pass only: you must still be clearly ahead a second later, the car wasn't slow or damaged, and there's a cool-down after the last one
+  else if(P.oweP){const x=P.oweP.car,xi=ranked.indexOf(x);
+   if(xi<pr||x.pitState||x.inPit||x.finished||!(R.scs||inYellow(P)))P.oweP=null;
+   else if(R.t-P.oweP.t>1.1){if((P.prog||0)-(x.prog||0)>14){P.owe={car:x,t:R.t,why:R.scs?(R.scs.mode==='vsc'?'under the VSC':'under the safety car'):'under yellow flags'};
+     toast('GIVE THE PLACE BACK','#ffb000',2.2);radio('You overtook '+sur(x)+' '+P.owe.why+'. Give the place back.');}P.oweP=null;}}
+  else if(R.prevP!==undefined&&pr<R.prevP&&(R.scs||inYellow(P))&&R.t>(P.oweCD||0)){const x=ranked[pr+1],xs=x?Math.hypot(x.vx,x.vy):0,ps=Math.hypot(P.vx,P.vy);
+   if(x&&!x.pitState&&!x.inPit&&!x.finished&&!x.ret&&!x.engD&&Math.abs(x.spin)<1&&xs>80&&xs>ps*0.72&&Math.abs(sdist(P.s,x.s))<200)P.oweP={car:x,t:R.t};}
   R.prevP=pr;
  }
  updateSC(h);
@@ -2783,7 +2787,7 @@ function renderView(dt,P,cam,cs,mode,vx,vy,vw,vh,mirror){
  cs.a+=wrapA(P.a+(mode==='chase'?-(P.beta||0)*0.2:0)-cs.a)*Math.min(1,dt*(mode==='chase'||(mode==='tcam'&&PHP()&&vh>vw*1.1)?3.6:10));
  cs.kick+=((P.boosting?1:0)+P.tow*0.6-cs.kick)*Math.min(1,dt*3);
  const ha=cs.a,fx=Math.cos(ha),fz=Math.sin(ha),rx=-fz,rz=fx;
- const pp=PHP()&&vh>vw*1.1,M=pp?{cockpit:[-1.2,8.4,48,5.6],tcam:[-46-cs.kick*8,27,70,6],chase:[-88-cs.kick*10,40,60,8]}[mode]:{cockpit:[-1.2,8.4,48,5.6],tcam:[-5.4,15.8,70,5],chase:[-74-cs.kick*10,22,40,8]}[mode];
+ const pp=PHP()&&vh>vw*1.1,M=pp?{cockpit:[-1.2,8.4,48,5.6],tcam:[-46-cs.kick*8,27,70,6],chase:[-88-cs.kick*10,40,60,8]}[mode]:{cockpit:[-1.2,8.4,48,5.6],tcam:[-12.5,12.6,80,5.4],chase:[-74-cs.kick*10,22,40,8]}[mode];
  const vib=Math.min(1,Math.abs(P.vf)/700)*(P.surf===1?0.25:P.surf>=2?0.4:0.03);
  const sx=(shake+vib)*(Math.random()-.5),sy=(shake+vib)*(Math.random()-.5);
  const hP_=HT(P.x,P.y)+liftC(P);cam.position.set(P.x+fx*M[0]+rx*sx,0.6+M[1]+sy+hP_,P.y+fz*M[0]+rz*sx);
