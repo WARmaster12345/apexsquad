@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-30-chessbots",
+  "date": "2026-12-30",
+  "title": "♟️ Chess bots: 12 opponents from 250 to 2200 Elo",
+  "body": "Tap Chess and pick a bot, from Pebble (250) for beginners all the way up to Grandmaster Vex (2200). Choose White, Black or Random. The bots run a real chess engine in the background, so the page never freezes while they think."
+ },
+ {
   "id": "2026-12-30-bots",
   "date": "2026-12-30",
   "title": "🤖 Play against bots: Easy, Medium or Hard",

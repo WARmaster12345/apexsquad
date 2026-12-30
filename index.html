@@ -1109,6 +1109,15 @@ html{-webkit-tap-highlight-color:transparent}
 .bpSeg input:focus-visible+span{outline:2px dashed #ffffff66;outline-offset:2px}
 .bpN{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
 .bpN select{width:auto;margin:0}
+.cbList{display:flex;flex-direction:column;gap:6px;max-height:min(46vh,380px);overflow:auto;padding:2px}
+.cbItem{cursor:pointer}.cbItem input{position:absolute;opacity:0;pointer-events:none}
+.cbItem span{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:2px solid #ffffff14;background:#ffffff06;transition:.15s}
+.cbItem i{font-style:normal;font-size:26px;text-align:center}
+.cbItem b{display:flex;flex-direction:column;font-weight:800;line-height:1.2}.cbItem b small{font-weight:500;opacity:.65;font-size:12px}
+.cbItem em{font-style:normal;font-weight:900;font-size:13px;padding:4px 9px;border-radius:99px;background:#ffffff12}
+.cbItem input:checked+span{border-color:var(--gold,#fbbf24);background:linear-gradient(135deg,#fbbf2426,#f9731618)}
+.cbItem input:checked+span em{background:var(--gold,#fbbf24);color:#1b1530}
+.bpBox h4 small{font:600 12px var(--bd,inherit);opacity:.6;margin-left:6px}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -1354,7 +1363,7 @@ setInterval(apply,30*60*1000);
 })();
 
 {
-const __SITE=1,__PACKS={"games": "p/games.3560b311a1.js", "revise": "p/revise.d86efde134.js"};
+const __SITE=1,__PACKS={"games": "p/games.fc817770f1.js", "revise": "p/revise.d86efde134.js"};
 (()=>{const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="p/ascf.2a0c57e10b.css";document.head.appendChild(l);};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300));})();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1775,7 +1784,7 @@ let _gpN=0;function gearPv(k,x,cf){const d=x.d||{},n=++_gpN,cfg=cf||(x.asc?gearC
 const AVIMG_OK=s=>typeof s==='string'&&s.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
 function avMode(id){const p=P(id)||{};const m=p.avm||(p.char?'char':'name');if(m==='img'&&AVIMG_OK(p.avimg)&&!isJr(id))return 'img';if(m==='char'&&p.char)return 'char';return 'name';}
 function avBg(id){const p=P(id)||{},m=avMode(id);return m==='img'?`${colOf(id)} url('${p.avimg}') center/cover`:m==='char'?`url('${charURL(p.char)}') center/cover`:colOf(id);}
-function avTxt(id){if(String(id).startsWith('bot:'))return '🤖';return avMode(id)==='name'?esc(initials(realName(id))):'';}
+var BOTAV={};function avTxt(id){if(String(id).startsWith('bot:'))return BOTAV[id]||'🤖';return avMode(id)==='name'?esc(initials(realName(id))):'';}
 // ---- the creator ----
 let CHC=null;
 function chcOpen(force){if(document.getElementById('chc'))return;const p=myP()||{};CHC={c:Object.assign(charRand(ME),p.char||{}),tab:'face',force:!!force&&!p.char};
@@ -2966,7 +2975,21 @@ async function gfinish(G,win,sum,extra={}){if(finishing[G.id]||G.status==='done'
  if(ok&&G.chat)await send({k:'result',t:sum,gid:G.id},G.chat);}
 
 let botRT={};function botRefresh(gid){if(botRT[gid])return;botRT[gid]=setTimeout(()=>{botRT[gid]=0;onGames();if(GV===gid)renderGV();},0);}
-const BOTGAMES=['c4','bs','wild','draw','imp','type','lava','tag','kart','gpmp'],BOTDN={easy:'Easy',medium:'Medium',hard:'Hard'};
+// chess bots, weakest to strongest. elo is a rough guide.  d=depth cap, ms=time cap, nz=random noise in centipawns, bl=chance of a random move, q=look at captures to the end
+const CHB=[
+ ['pebble','Pebble','🐣',250,'Just learned how the pieces move.',{d:1,ms:300,nz:350,bl:.4,q:0}],
+ ['sprout','Sprout','🌱',400,'Loves moving pawns. Forgets about the queen.',{d:1,ms:300,nz:240,bl:.28,q:0}],
+ ['buttons','Buttons','🐶',550,'Chases your pieces everywhere.',{d:1,ms:300,nz:170,bl:.2,q:1}],
+ ['ziggy','Ziggy','🦊',700,'Sneaky, and sometimes sets little traps.',{d:2,ms:500,nz:130,bl:.13,q:1}],
+ ['shelly','Shelly','🐢',850,'Slow and careful. Rarely hangs a piece.',{d:2,ms:500,nz:90,bl:.08,q:1}],
+ ['maya','Maya','🎨',1000,'A creative club player who likes to attack.',{d:2,ms:600,nz:60,bl:.05,q:1}],
+ ['archer','Archer','🏹',1200,'Spots forks and pins from far away.',{d:3,ms:800,nz:40,bl:.03,q:1}],
+ ['owlbert','Owlbert','🦉',1400,'A wise old player who knows his openings.',{d:3,ms:1000,nz:25,bl:.015,q:1}],
+ ['blaze','Blaze','🔥',1600,'Fast, sharp and aggressive.',{d:4,ms:1200,nz:15,bl:.007,q:1}],
+ ['shadow','Shadow','🥷',1800,'Punishes every mistake you make.',{d:5,ms:1600,nz:8,bl:0,q:1}],
+ ['titan','Titan','🗿',2000,'Solid as a rock. Very hard to beat.',{d:6,ms:2400,nz:3,bl:0,q:1}],
+ ['vex','Vex','👑',2200,'The grandmaster boss. Thinks deep and never gives up.',{d:8,ms:3500,nz:0,bl:0,q:1}]];
+const BOTGAMES=['chess','c4','bs','wild','draw','imp','type','lava','tag','kart','gpmp'],BOTDN={easy:'Easy',medium:'Medium',hard:'Hard'};
 // ---------- create, join, start ----------
 async function createGame(type,cid){const g=GT[type];if(!g||!db)return;{const ch=cid&&CHATS.find(x=>x.id===cid);if(ch&&ch.data.ann){toast('Games can’t be started in Announcements','Start one in a chat with your friends instead');return;}}if(g.solo){openEmbed(type);if(cid)send({k:'game',g:type,gid:''},cid);return;}
  const id='g'+newId();const G={type,chat:cid||'',host:ME,pm:{[ME]:Date.now()},pl:[],status:'lobby',at:Date.now(),st:{}};
@@ -2999,7 +3022,7 @@ $('#gvClose').onclick=closeGame;
 $('#gvQuit').onclick=async()=>{const G=GAMES[GV];if(!G)return;if(G.status==='lobby'){await leaveLobby(G);closeGame();return;}
  if(G.status==='playing'&&isPl(G)&&await confirmIt('Give up this game?','The others win.','Give up')){const rest=plOf(G).filter(x=>x!==ME);gfinish(G,rest.length===1?rest:[],nm1(ME)+' gave up '+GT[G.type].n+(rest.length===1?' · '+nm1(rest[0])+' wins':''));}};
 function renderGV(){if(!packOn('games'))return;const G=GAMES[GV];if(!G){$('#gvBody').innerHTML='<p class="note" style="margin:auto">Loading game…</p>';return;}const g=GT[G.type];
- $('#gvName').textContent=g.n+(G.local?' · 🤖 '+(BOTDN[G.diff]||''):'');const pl=plOf(G);$('#gvPls').innerHTML=pl.map(id=>avatar(id,'s')).join('');
+ $('#gvName').textContent=g.n+(G.local?' · 🤖 '+(G.dl||BOTDN[G.diff]||''):'');const pl=plOf(G);$('#gvPls').innerHTML=pl.map(id=>avatar(id,'s')).join('');
  $('#gvQuit').classList.toggle('hide',!(isPl(G)&&G.status!=='done'));$('#gvQuit').textContent=G.status==='lobby'?'Leave':'Give up';
  const key=G.id+':'+G.status;const body=$('#gvBody');
  if(key!==gvKey){if(gvKey&&GT[G.type].stop)GT[G.type].stop();gvKey=key;body.innerHTML='';body.__init=false;body.__fin=false;}
@@ -3013,7 +3036,7 @@ function renderLobby(G,el){const g=GT[G.type],pl=plOf(G),host=G.host===ME,me=isP
   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">${!me&&pl.length<g.max?'<button class="btn pri" data-gjoin>Join game</button>':''}${host?`<button class="btn mint" data-gstart ${pl.length<g.min?'disabled':''}>Start game</button>`:me?'<span class="chip">Waiting for the host to start</span>':''}</div>
   ${G.chat?'<p class="note" style="margin-top:14px">Everyone in the chat can tap the game card to join.</p>':''}</div>`;}
 $('#gvBody').addEventListener('change',e=>{const G=GAMES[GV];const s=e.target.closest('[data-gopt]');if(!G||!s||G.host!==ME||G.status!=='lobby')return;gwrite(G.id,{opt:{[s.dataset.gopt]:+s.value}});});
-$('#gvBody').addEventListener('click',e=>{const G=GAMES[GV];if(!G)return;if(e.target.closest('[data-gjoin]'))joinGame(G);if(e.target.closest('[data-gstart]'))startGame(G);if(e.target.closest('[data-rematch]')){if(G.local)PK.botGame(G.type,{d:G.diff,n:G.nb});else createGame(G.type,G.chat);}if(e.target.closest('[data-tochat]')){closeGame();if(G.chat)openChat(G.chat);}});
+$('#gvBody').addEventListener('click',e=>{const G=GAMES[GV];if(!G)return;if(e.target.closest('[data-gjoin]'))joinGame(G);if(e.target.closest('[data-gstart]'))startGame(G);if(e.target.closest('[data-rematch]')){if(G.local)PK.botGame(G.type,{d:G.diff,n:G.nb,col:G.col});else createGame(G.type,G.chat);}if(e.target.closest('[data-tochat]')){closeGame();if(G.chat)openChat(G.chat);}});
 function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const order=[...win,...pl.filter(x=>!win.includes(x))];const rimg='';
  el.innerHTML=`<div class="result">${win.length?'<div class="trophy">🏆</div>':gIcon(G.type)}<h2>${win.includes(ME)?'You won! 🏆':win.length?esc(win.map(nm1).join(' & '))+' won':'Game over'}</h2><p class="note">${esc(G.sum||'')}</p>
  ${rimg}<div class="podium">${order.slice(0,3).map((id,i)=>`<div class="pod">${avatar(id,'l')}<span>${esc(nm1(id))}</span><span class="bar" style="height:${[110,80,60][i]}px;background:${win.includes(id)?'linear-gradient(#ffd34d,#e0a800)':'var(--panel3)'}">${win.includes(id)?'🏆':i+1}</span></div>`).join('')}</div>
@@ -3036,14 +3059,17 @@ function onGames(){if(!packOn('games')){if(Object.values(GAMES).some(G=>isPl(G)&
  $('#pipGames').textContent=myTurn;$('#pipGames').classList.toggle('hide',!myTurn);if(VIEW==='games')renderGamesHub();}
 function renderGamesHub(){try{if(PK.renderLB)PK.renderLB();else ensurePack('games').then(ok=>{if(ok&&VIEW==='games'&&PK.renderLB)PK.renderLB();});}catch(e){}const tile=([k,g])=>`<button type="button" class="gtile" data-hub="${k}" style="background:linear-gradient(150deg,${g.c},${g.c2})">${gIcon(k)}<h3>${esc(g.n)}</h3><p>${esc(g.d)}</p><span class="meta"><span>${esc(g.pp)}</span>${g.live?'<span>Live</span>':''}${g.solo&&g.pp!=='Solo'?'<span>Solo</span>':''}${BOTGAMES.includes(k)?'<span>🤖 Bots</span>':''}</span></button>`;const E=Object.entries(GT);$('#ggrid').innerHTML=E.map(tile).join('');
  const mine=Object.values(GAMES).filter(G=>isPl(G)&&G.status!=='done').sort((a,b)=>b.at-a.at);$('#liveBox').classList.toggle('hide',!mine.length);
- $('#liveList').innerHTML=mine.map(G=>{const g=GT[G.type],t=g.turn&&G.status==='playing'?g.turn(G):null;const c=CHATS.find(x=>x.id===G.chat);return `<div class="prow">${gIcon(G.type)}<div class="nm"><b>${esc(g.n)}</b><small>${esc((G.local?'🤖 vs bots · '+(BOTDN[G.diff]||'')+' · ':c?chatName(c)+' · ':'')+(G.status==='lobby'?'Waiting for players':t===ME?'Your turn!':t?nm1(t)+"'s turn":'In progress'))}</small></div><button class="btn sm ${t===ME?'mint':'pri'}" data-open="${esc(G.id)}">${t===ME?'Play':'Open'}</button></div>`;}).join('');}
+ $('#liveList').innerHTML=mine.map(G=>{const g=GT[G.type],t=g.turn&&G.status==='playing'?g.turn(G):null;const c=CHATS.find(x=>x.id===G.chat);return `<div class="prow">${gIcon(G.type)}<div class="nm"><b>${esc(g.n)}</b><small>${esc((G.local?'🤖 vs bots · '+(G.dl||BOTDN[G.diff]||'')+' · ':c?chatName(c)+' · ':'')+(G.status==='lobby'?'Waiting for players':t===ME?'Your turn!':t?nm1(t)+"'s turn":'In progress'))}</small></div><button class="btn sm ${t===ME?'mint':'pri'}" data-open="${esc(G.id)}">${t===ME?'Play':'Open'}</button></div>`;}).join('');}
 $('#v-games').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){openGame(o.dataset.open);return;}const b=e.target.closest('[data-hub]');if(!b)return;const k=b.dataset.hub;if(GT[k].solo){openEmbed(k);return;}
  const g=GT[k],bots=BOTGAMES.includes(k),lo=Math.max(1,(g.min||2)-1),hi=Math.min(7,(g.max||2)-1),def=k==='kart'?Math.min(hi,5):Math.min(hi,Math.max(lo,3)),dsel=LS.get('botd','medium');
  const nSel=k==='gpmp'?'<p class="note">You race 19 computer drivers. Pick how good they are in the game’s settings.</p>':hi>lo?`<label class="lb bpN">How many bots <select class="field" name="n">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(n=>`<option value="${n}" ${n===def?'selected':''}>${n}</option>`).join('')}</select></label>`:'';
- const p=modal(`<h3>Play ${esc(g.n)}</h3>${bots?`<div class="bpBox"><h4>🤖 Play against bots</h4>${k==='gpmp'?'':`<div class="bpSeg">${['easy','medium','hard'].map(d=>`<label><input type="radio" name="d" value="${d}" ${d===dsel?'checked':''}><span>${{easy:'😊 Easy',medium:'😎 Medium',hard:'🔥 Hard'}[d]}</span></label>`).join('')}</div>`}${nSel}<button type="button" class="btn mint" data-bplay>Play now</button></div>`:`<div class="bpBox"><h4>🤖 Bots</h4><p class="note">Bots for ${esc(g.n)} are coming soon.</p></div>`}
+ const cbs=LS.get('chbot','maya'),ccol=LS.get('chcol','r');
+ const chessBox=`<div class="bpBox"><h4>🤖 Play a chess bot <small>weakest to strongest</small></h4><div class="cbList">${CHB.map(([id,nm,em,elo,tag])=>`<label class="cbItem"><input type="radio" name="cb" value="${id}" ${id===cbs?'checked':''}><span><i>${em}</i><b>${esc(nm)}<small>${esc(tag)}</small></b><em>${elo}</em></span></label>`).join('')}</div>
+  <div class="bpSeg">${[['w','⚪ White'],['r','🎲 Random'],['b','⚫ Black']].map(([v,t])=>`<label><input type="radio" name="col" value="${v}" ${v===ccol?'checked':''}><span>${t}</span></label>`).join('')}</div><p class="note">Elo numbers are a rough guide to each bot’s strength.</p><button type="button" class="btn mint" data-bplay>Play now</button></div>`;
+ const p=modal(`<h3>Play ${esc(g.n)}</h3>${k==='chess'?chessBox:bots?`<div class="bpBox"><h4>🤖 Play against bots</h4>${k==='gpmp'?'':`<div class="bpSeg">${['easy','medium','hard'].map(d=>`<label><input type="radio" name="d" value="${d}" ${d===dsel?'checked':''}><span>${{easy:'😊 Easy',medium:'😎 Medium',hard:'🔥 Hard'}[d]}</span></label>`).join('')}</div>`}${nSel}<button type="button" class="btn mint" data-bplay>Play now</button></div>`:`<div class="bpBox"><h4>🤖 Bots</h4><p class="note">Bots for ${esc(g.n)} are coming soon.</p></div>`}
   <div class="bpBox"><h4>👥 Play with friends</h4>${CHATS.length?`<p class="note">Pick the chat to play in. Everyone there can join.</p><select class="field" name="c">${CHATS.map(c=>`<option value="${esc(c.id)}" ${c.id===CUR?'selected':''}>${esc(chatName(c))}</option>`).join('')}</select><button type="button" class="btn pri" data-fplay>Create game</button>`:'<p class="note">Start a chat with a friend first, then play together there.</p><button type="button" class="btn" data-fadd>Find friends</button>'}</div><div class="row"><button type="button" class="btn ghost" data-x>Close</button></div>`,{noBtns:true});
  const w=[...document.querySelectorAll('.modalBg')].pop();w.addEventListener('click',e=>{const v=n=>{const x=w.querySelector(n);return x?x.value:null;};
-  if(e.target.closest('[data-bplay]')){const d=(w.querySelector('[name=d]:checked')||{}).value||'medium';LS.set('botd',d);w.__done({m:'b',d,n:+(v('[name=n]')||def)});}
+  if(e.target.closest('[data-bplay]')){if(k==='chess'){const d=(w.querySelector('[name=cb]:checked')||{}).value||'maya',col=(w.querySelector('[name=col]:checked')||{}).value||'r';LS.set('chbot',d);LS.set('chcol',col);w.__done({m:'b',d,col});return;}const d=(w.querySelector('[name=d]:checked')||{}).value||'medium';LS.set('botd',d);w.__done({m:'b',d,n:+(v('[name=n]')||def)});}
   else if(e.target.closest('[data-fplay]'))w.__done({m:'f',c:v('[name=c]')});else if(e.target.closest('[data-fadd]')){w.__done(null);location.hash='#friends';}});
  const r=await p;if(!r)return;if(r.m==='f')createGame(k,r.c);else if(r.m==='b'){if(needPack('games',()=>PK.botGame(k,r),'Loading game…'))return;PK.botGame(k,r);}});
 

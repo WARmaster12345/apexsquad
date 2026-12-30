@@ -32,11 +32,12 @@ GT.chess={n:'Chess',d:'The classic. Checkmate your friend’s king to win.',pp:'
   if(G.status==='playing'&&S.ts&&left(S.t)<=0&&!GT.chess._to){const loser=S.t==='w'?pl[0]:pl[1],winner=pl.find(x=>x!==loser);if(isPl(G)){GT.chess._to=1;setTimeout(()=>GT.chess._to=0,4000);gfinish(G,[winner],nm1(winner)+' beat '+nm1(loser)+' on time ⏱',{st:{...S,clk:{...S.clk,[S.t]:0}}});}}},
  resultImg(G){if(!G.st||!G.st.b)return'';const mt=(G.win||[]).length&&CH.inCheck(G.st);return `<div class="chWin">${chImg(G,320)}<p>${mt?'Checkmate! The winning move: ':'Final move: '}<b>${esc(chMoveTxt(G))}</b></p><button class="btn sm" type="button" data-chsave="${esc(G.id)}">⬇ Save image</button></div>`;},
  tap(G,i){const S=G.st,pl=plOf(G),mySide=pl[0]===ME?'w':pl[1]===ME?'b':null;if(G.status!=='playing'||mySide!==S.t)return;
-  if(chSel>=0){const m=CH.legal(S).find(x=>x.f===chSel&&x.t===i);if(m){chSel=-1;const N=CH.apply(S,m);const opp=pl.find(x=>x!==ME);const nl=CH.legal(N);
+  if(chSel>=0){const m=CH.legal(S).find(x=>x.f===chSel&&x.t===i);if(m){chSel=-1;chCommit(G,m);return;}}
+  chSel=CH.side(S.b[i])===mySide?i:-1;GT.chess.update(G,$('#gvBody'));}};
+function chCommit(G,m){const S=G.st,pl=plOf(G);{const N=CH.apply(S,m);const opp=pl.find(x=>x!==ME);const nl=CH.legal(N);
     {const pc=S.b[m.f],sq=k=>'abcdefgh'[k&7]+(8-(k>>3));N.mv=[...(S.mv||[]),CH.glyph[pc.toUpperCase()]+'\uFE0E'+sq(m.f)+(S.b[m.t]!=='.'||m.ep?'×':'→')+sq(m.t)+(CH.inCheck(N)?(nl.length?'+':'#'):'')].slice(-300);if(S.clk){const now=Date.now(),used=S.ts?now-S.ts:0;N.clk={...S.clk,[S.t]:Math.max(0,S.clk[S.t]-used)};N.ts=now;N.mins=S.mins;}}
     if(!nl.length){if(CH.inCheck(N))gfinish(G,[ME],nm1(ME)+' beat '+nm1(opp)+' by checkmate',{st:N});else gfinish(G,[],'Chess ended in stalemate',{st:N});}
-    else{const left=N.b.replace(/[.Kk]/g,'');if(!left)gfinish(G,[],'Chess ended in a draw (only kings left)',{st:N});else gwrite(G.id,{st:N});}return;}}
-  chSel=CH.side(S.b[i])===mySide?i:-1;GT.chess.update(G,$('#gvBody'));}};
+    else{const left=N.b.replace(/[.Kk]/g,'');if(!left)gfinish(G,[],'Chess ended in a draw (only kings left)',{st:N});else gwrite(G.id,{st:N});}}}
 
 // =============== BATTLESHIP ===============
 const BSZ=[5,4,3,3,2];const LAYOUT={};
@@ -667,6 +668,9 @@ function asBot(id,fn){const me=ME;ME=id;try{return fn();}finally{ME=me;}}
 const botW={};// waits: one timer per game state
 function botAfter(G,key,ms){const w=botW[G.id+'|'+key];if(!w){botW[G.id+'|'+key]=Date.now()+ms;return false;}return Date.now()>=w;}
 function botGame(type,o){o=o||{};if(type==='gpmp'){openEmbed('gp');return;}const g=GT[type];if(!g||!g.init)return;
+ if(type==='chess'){const cb=CHB.find(x=>x[0]===o.d)||CHB[5];const b='bot:'+cb[0];NAMES[b]=cb[1];BOTAV[b]=cb[2];const col=o.col==='w'||o.col==='b'?o.col:(Math.random()<.5?'w':'b');
+  const pl=col==='w'?[ME,b]:[b,ME];const id='bot-'+newId();const G={id,type,local:1,diff:cb[0],dl:cb[1]+' ('+cb[3]+')',col:o.col||'r',nb:1,chat:'',host:ME,pm:{[pl[0]]:1,[pl[1]]:2},pl,status:'playing',at:Date.now(),t0:Date.now()};
+  G.st=g.init(pl,G);GAMES[id]=G;botTickOn();openGame(id);onGames();return;}
  const d=['easy','medium','hard'].includes(o.d)?o.d:'medium';const lo=Math.max(type==='kart'||type==='type'?0:1,(g.min||2)-1),hi=Math.min(7,(g.max||2)-1);
  const n=type==='kart'?0:Math.max(lo,Math.min(hi,+o.n||Math.min(hi,Math.max(lo,3))));
  const id='bot-'+newId();const bots=shuffle(BOTN).slice(0,n).map(nm=>{const b='bot:'+nm.toLowerCase();NAMES[b]=nm+' Bot';return b;});
@@ -806,6 +810,85 @@ function tagBots(G,dt){const st=G.st,now=Date.now(),on=now>=st.start&&now<st.sta
    if(it&&now-st.tagAt>2000+[700,300,0][lv]){for(const o of pl){if(o===b)continue;const q=pos(o);if(q&&Math.hypot(q.x-p.x,q.y-p.y)<TAG.R*2.1){gwrite(G.id,{st:{it:o,tagAt:now}});if(o===ME)toast(nm1(b)+" tagged you! You're it");break;}}}}
   if(now>=st.start+st.dur&&(st.itT||{})[b]==null&&!p.sent){p.sent=true;gwrite(G.id,{st:{itT:{[b]:Math.round(p.itMs)}}});}}}
 BOT.tag=G=>{const st=G.st;if(GV!==G.id&&Date.now()>st.start+st.dur+3000){const pl=plOf(G),it=st.itT||{};const sc=pl.filter(p=>it[p]!=null).sort((a,b)=>it[a]-it[b]);gfinish(G,sc.slice(0,1),'Tag: '+(sc.length?sc.map(p=>nm1(p)+' '+(it[p]/1000).toFixed(1)+'s as it').join(', '):'nobody finished'));}};
+
+// ---- Chess: a real engine (alpha-beta search) that runs in the background so the page never freezes ----
+function CHE(){
+ const V=[0,100,320,330,500,900,0];
+ const T={1:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+ 2:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+ 3:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+ 4:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+ 5:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+ 6:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20],
+ 7:[-50,-40,-30,-20,-20,-30,-40,-50,-30,-20,-10,0,0,-10,-20,-30,-30,-10,20,30,30,20,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,20,30,30,20,-10,-30,-30,-30,0,0,0,0,-30,-30,-50,-30,-30,-30,-30,-30,-30,-50]};
+ const PC={P:1,N:2,B:3,R:4,Q:5,K:6};const NJ=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],KJ=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ const NT=[],KT=[];for(let s=0;s<64;s++){const r=s>>3,c=s&7;NT[s]=NJ.map(([a,b])=>[r+a,c+b]).filter(([a,b])=>a>=0&&a<8&&b>=0&&b<8).map(([a,b])=>a*8+b);KT[s]=KJ.map(([a,b])=>[r+a,c+b]).filter(([a,b])=>a>=0&&a<8&&b>=0&&b<8).map(([a,b])=>a*8+b);}
+ const DB=[[1,1],[1,-1],[-1,1],[-1,-1]],DR=[[1,0],[-1,0],[0,1],[0,-1]];
+ let bd=new Int8Array(64),side=1,cas=0,ep=-1,kp=[0,0],nodes=0,stopAt=0,stop=false;const und=[];
+ const ki=s=>s>0?0:1;
+ function attacked(sq,by){const r=sq>>3,c=sq&7;for(const t of NT[sq])if(bd[t]===2*by)return true;for(const t of KT[sq])if(bd[t]===6*by)return true;
+  const pr=r+by;if(pr>=0&&pr<8){if(c>0&&bd[pr*8+c-1]===by)return true;if(c<7&&bd[pr*8+c+1]===by)return true;}
+  for(const [dr,dc] of DB){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const p=bd[rr*8+cc];if(p){if(p===3*by||p===5*by)return true;break;}rr+=dr;cc+=dc;}}
+  for(const [dr,dc] of DR){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const p=bd[rr*8+cc];if(p){if(p===4*by||p===5*by)return true;break;}rr+=dr;cc+=dc;}}return false;}
+ const inChk=sd=>attacked(kp[ki(sd)],-sd);
+ function gen(caps){const out=[],sd=side;const add=(f,t,fl)=>out.push(f|t<<6|fl<<12);
+  for(let f=0;f<64;f++){const p=bd[f]*sd;if(p<=0)continue;const r=f>>3,c=f&7;
+   if(p===1){const d=sd===1?-8:8,r1=r+(sd===1?-1:1),last=sd===1?0:7,start=sd===1?6:1;const t=f+d;
+    if(r1>=0&&r1<8){if(!bd[t]&&(!caps||r1===last)){add(f,t,r1===last?1:0);if(!caps&&r===start&&!bd[t+d])add(f,t+d,5);}
+     for(const dc of [-1,1]){const cc=c+dc;if(cc<0||cc>7)continue;const x=r1*8+cc;if(bd[x]*sd<0)add(f,x,r1===last?1:0);else if(x===ep)add(f,x,2);}}}
+   else if(p===2||p===6){for(const t of (p===2?NT:KT)[f]){const q=bd[t]*sd;if(q>0)continue;if(caps&&!q)continue;add(f,t,0);}
+    if(p===6&&!caps){const home=sd===1?60:4;if(f===home){const kb=sd===1?1:4,qb=sd===1?2:8;
+     if(cas&kb&&!bd[f+1]&&!bd[f+2]&&bd[f+3]===4*sd&&!attacked(f,-sd)&&!attacked(f+1,-sd))add(f,f+2,3);
+     if(cas&qb&&!bd[f-1]&&!bd[f-2]&&!bd[f-3]&&bd[f-4]===4*sd&&!attacked(f,-sd)&&!attacked(f-1,-sd))add(f,f-2,4);}}}
+   else{const D=p===3?DB:p===4?DR:[...DB,...DR];for(const [dr,dc] of D){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const t=rr*8+cc,q=bd[t]*sd;if(q>0)break;if(!caps||q<0)add(f,t,0);if(q)break;rr+=dr;cc+=dc;}}}}
+  return out;}
+ function make(m){const f=m&63,t=m>>6&63,fl=m>>12;const p=bd[f];let cap=bd[t],cs=t;
+  if(fl===2){cs=t+(p>0?8:-8);cap=bd[cs];bd[cs]=0;}und.push([m,cap,cs,cas,ep]);bd[t]=fl===1?5*Math.sign(p):p;bd[f]=0;
+  if(fl===3){bd[f+1]=bd[f+3];bd[f+3]=0;}else if(fl===4){bd[f-1]=bd[f-4];bd[f-4]=0;}
+  if(p===6){cas&=~3;kp[0]=t;}else if(p===-6){cas&=~12;kp[1]=t;}
+  if(f===63||t===63)cas&=~1;if(f===56||t===56)cas&=~2;if(f===7||t===7)cas&=~4;if(f===0||t===0)cas&=~8;
+  ep=fl===5?(f+t)>>1:-1;side=-side;}
+ function unmake(){const [m,cap,cs,c0,e0]=und.pop();const f=m&63,t=m>>6&63,fl=m>>12;side=-side;let p=bd[t];if(fl===1)p=side;bd[f]=p;bd[t]=0;bd[cs]=cap;
+  if(fl===3){bd[f+3]=bd[f+1];bd[f+1]=0;}else if(fl===4){bd[f-4]=bd[f-1];bd[f-1]=0;}if(p===6)kp[0]=f;else if(p===-6)kp[1]=f;cas=c0;ep=e0;}
+ function evaluate(){let s=0,mat=[0,0],q=0;for(let i=0;i<64;i++){const p=bd[i];if(!p)continue;const a=Math.abs(p);if(a===5)q++;if(a!==6&&a!==1)mat[p>0?0:1]+=V[a];}
+  const eg=q===0||mat[0]+mat[1]<2600;
+  for(let i=0;i<64;i++){const p=bd[i];if(!p)continue;const a=Math.abs(p),tb=T[a===6&&eg?7:a];if(p>0)s+=V[a]+tb[i];else s-=V[a]+tb[i^56];}
+  // in a won ending, push the lone king to the edge and walk our king over
+  const lone=mat[1]===0&&!bd.some(x=>x===-1)?1:mat[0]===0&&!bd.some(x=>x===1)?-1:0;
+  if(lone&&Math.abs(s)>300){const L=kp[ki(-lone)],W=kp[ki(lone)];const cd=Math.max(3-(L>>3),(L>>3)-4)+Math.max(3-(L&7),(L&7)-4);const kd=Math.abs((L>>3)-(W>>3))+Math.abs((L&7)-(W&7));s+=lone*(cd*12+(14-kd)*6);}
+  return s*side;}
+ const MV=m=>{const t=m>>6&63,f=m&63;const v=Math.abs(bd[t]);return (v?V[v]*10-V[Math.abs(bd[f])]:0)+((m>>12)===1?8000:0);};
+ const MATE=100000;let killer=[];
+ function qs(a,b,ply){nodes++;const sp=evaluate();if(sp>=b)return b;if(sp>a)a=sp;if(ply>30)return a;const ms=gen(true).sort((x,y)=>MV(y)-MV(x));
+  for(const m of ms){make(m);if(inChk(-side)){unmake();continue;}const sc=-qs(-b,-a,ply+1);unmake();if(sc>=b)return b;if(sc>a)a=sc;}return a;}
+ function search(d,a,b,ply,useQ){if((++nodes&1023)===0&&Date.now()>stopAt)stop=true;if(stop)return 0;
+  const chk=inChk(side);if(chk&&ply<14)d++;if(d<=0)return useQ?qs(a,b,ply):evaluate();
+  const ms=gen(false),k=killer[ply];ms.sort((x,y)=>(MV(y)+(y===k?500:0))-(MV(x)+(x===k?500:0)));let legal=0,best=-MATE*2;
+  for(const m of ms){make(m);if(inChk(-side)){unmake();continue;}legal++;const sc=-search(d-1,-b,-a,ply+1,useQ);unmake();if(stop)return 0;
+   if(sc>best)best=sc;if(sc>a)a=sc;if(a>=b){if(!bd[m>>6&63])killer[ply]=m;break;}}
+  if(!legal)return chk?-MATE+ply:0;return best;}
+ function load(S){bd=new Int8Array(64);for(let i=0;i<64;i++){const ch=S.b[i];if(ch==='.')continue;const v=PC[ch.toUpperCase()];bd[i]=ch===ch.toUpperCase()?v:-v;if(ch==='K')kp[0]=i;if(ch==='k')kp[1]=i;}
+  side=S.t==='w'?1:-1;cas=(S.c.includes('K')?1:0)|(S.c.includes('Q')?2:0)|(S.c.includes('k')?4:0)|(S.c.includes('q')?8:0);ep=S.ep==null?-1:S.ep;und.length=0;killer=[];}
+ function best(S,o){load(S);nodes=0;stop=false;const t0=Date.now();stopAt=t0+(o.ms||1000);
+  const root=gen(false).filter(m=>{make(m);const ok=!inChk(-side);unmake();return ok;});if(!root.length)return null;
+  if(o.bl&&Math.random()<o.bl){const m=root[Math.floor(Math.random()*root.length)];return {f:m&63,t:m>>6&63};}
+  let scores=root.map(()=>0),done=0;
+  for(let d=1;d<=(o.d||3);d++){const sc=[];let a=-MATE*2;const order=root.map((m,i)=>i).sort((x,y)=>scores[y]-scores[x]);
+   for(const i of order){make(root[i]);const v=-search(d-1,o.nz?-MATE*2:-MATE*2,o.nz?MATE*2:-a,1,!!o.q);unmake();if(stop)break;sc[i]=v;if(v>a)a=v;}
+   if(stop)break;scores=root.map((m,i)=>sc[i]);done=d;if(Date.now()-t0>(o.ms||1000)*.55)break;}
+  let bi=0,bv=-1e9;root.forEach((m,i)=>{const g=o.nz?(Math.random()+Math.random()+Math.random()-1.5)*o.nz*1.4:0;const v=scores[i]+(Math.abs(scores[i])>MATE-200?0:g);if(v>bv){bv=v;bi=i;}});
+  const m=root[bi];return {f:m&63,t:m>>6&63,depth:done,nodes};}
+ return {best};}
+let chW=null,chWF=false,chEng=null;const chAsk={};
+function chThink(S,o,cb){if(!chW&&!chWF){try{chW=new Worker(URL.createObjectURL(new Blob(['const E=('+CHE.toString()+')();onmessage=e=>postMessage({id:e.data.id,r:E.best(e.data.S,e.data.o)});'],{type:'text/javascript'})));chW.onmessage=e=>{const f=chAsk[e.data.id];delete chAsk[e.data.id];if(f)f(e.data.r);};chW.onerror=()=>{chWF=true;chW=null;};}catch(e){chWF=true;}}
+ if(chW){const id=newId();chAsk[id]=cb;chW.postMessage({id,S:{b:S.b,t:S.t,c:S.c,ep:S.ep},o});return;}
+ if(!chEng)chEng=CHE();setTimeout(()=>cb(chEng.best(S,{...o,ms:Math.min(o.ms,900)})),30);}
+const chBusy={};
+BOT.chess=G=>{const S=G.st,pl=plOf(G),bot=S.t==='w'?pl[0]:pl[1];if(!isBot(bot)||chBusy[G.id])return;const cb=CHB.find(x=>x[0]===G.diff)||CHB[5],o=cb[5];
+ const key=G.id+S.b+S.t;chBusy[G.id]=key;const t0=Date.now(),minT=brnd(500,1300)+Math.min(1200,(S.mv||[]).length*25);
+ chThink(S,o,r=>{const go=()=>{const g=GAMES[G.id];if(!g||g.status!=='playing'||g.st.b+g.st.t!==S.b+S.t){chBusy[G.id]=0;return;}
+   const m=r&&CH.legal(g.st).find(x=>x.f===r.f&&x.t===r.t)||pick(CH.legal(g.st));chBusy[G.id]=0;if(m)asBot(bot,()=>chCommit(g,m));};
+  const wait=minT-(Date.now()-t0);if(wait>0)setTimeout(go,wait);else go();});};
 
 // =============== SOLO ARCADE: 2048, Snake, Sky Hop, Minesweeper, Stack ===============
 const ARC={gv:'',key:null};
