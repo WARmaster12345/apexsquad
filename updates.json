@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-30-mobile",
+  "date": "2026-12-30",
+  "title": "📱 Easier to play on phones and iPads",
+  "body": "Game headers now fit on one line on phones, the Draw & Guess guess box sits right under the picture, chess chat buttons are one swipeable row, buttons are bigger for fingers on iPads, double-tapping no longer zooms the page, tapping a text box no longer zooms in on iPhone, and 'Your turn' pop-ups no longer cover live games like Kart and Tag."
+ },
+ {
   "id": "2026-12-30-wallfix",
   "date": "2026-12-30",
   "title": "🖼️ Chat wallpapers stay put",

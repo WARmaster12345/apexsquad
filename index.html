@@ -1132,6 +1132,38 @@ html{-webkit-tap-highlight-color:transparent}
 .ctChips button{border:1px solid #ffffff22;background:#ffffff0a;color:inherit;font:700 13px inherit;padding:6px 11px;border-radius:99px;cursor:pointer}
 .ctChips button:hover{background:#ffffff18}
 @keyframes ctIn{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+
+/* ===== easier to play on phones and iPads ===== */
+#gv{-webkit-tap-highlight-color:transparent}
+#gvBody{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#gvBody input,#gvBody textarea,#gvBody .passage{-webkit-user-select:text;user-select:text}
+#gvBody button,#gvBody [data-card],#gvBody [data-fire],#gvBody .sq{touch-action:manipulation}
+@media (max-width:760px){
+ #gvHead{gap:6px;padding:6px 8px}
+ #gvHead h2{font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+ #gvHead .pls{flex:0 0 auto;flex-wrap:nowrap;gap:0;padding-left:10px}
+ #gvHead .pls>*{margin-left:-12px;flex:none}
+ #gvHead .pls>*:nth-child(n+5){display:none}
+ #gvQuit{white-space:nowrap;flex:none;padding:7px 11px;font-size:13px}
+ /* draw & guess: guess box right under the picture */
+ .dgside .dgf{order:-1}
+ .dgside .guesses{max-height:150px}
+ .dgf .field{font-size:16px}
+ /* chess chat: one swipeable row of buttons */
+ .ctChips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:2px;scrollbar-width:none}
+ .ctChips::-webkit-scrollbar{display:none}
+ .ctChips button{flex:none;font-size:12.5px;padding:7px 10px}
+ .ctLog{max-height:92px}
+ .ctMsg p{font-size:13px}
+ /* text boxes at 16px stop iPhones zooming in when you tap them */
+ #gvBody .field,#gvBody input{font-size:16px}
+}
+/* iPad and tablets: bigger tap targets */
+@media (pointer:coarse){
+ #gvBody .btn{min-height:44px}
+ .ctChips button{min-height:36px}
+ .bpSeg span{padding:12px 4px}
+}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -1377,7 +1409,7 @@ setInterval(apply,30*60*1000);
 })();
 
 {
-const __SITE=1,__PACKS={"games": "p/games.9b82f37b3f.js", "revise": "p/revise.d86efde134.js"};
+const __SITE=1,__PACKS={"games": "p/games.73ec9f9c49.js", "revise": "p/revise.d86efde134.js"};
 (()=>{const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="p/ascf.2a0c57e10b.css";document.head.appendChild(l);};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300));})();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3065,7 +3097,7 @@ const statusLine=(txt,mine)=>`<div class="status ${mine?'mine':''}">${esc(txt)}<
 let prevTurn={},gamesReady=false;
 function onGames(){if(!packOn('games')){if(Object.values(GAMES).some(G=>isPl(G)&&G.status!=='done'))setTimeout(()=>ensurePack('games').then(ok=>ok&&onGames()),1500);return;}for(const G of Object.values(GAMES)){const g=GT[G.type];if(!g||!isPl(G))continue;
   if(G.status==='done'&&!G.local&&(G.end||0)>Date.now()-6*3600e3)rewardGame(G);
-  if(G.status==='playing'){const t=g.turn?g.turn(G):null;if(gamesReady&&t===ME&&prevTurn[G.id]!==ME&&GV!==G.id){ding(true);toast('Your turn in '+g.n,'',()=>openGame(G.id));if(typeof ntOnTurn==='function'&&!G.local)ntOnTurn(G,g);}prevTurn[G.id]=t;
+  if(G.status==='playing'){const t=g.turn?g.turn(G):null;if(gamesReady&&t===ME&&prevTurn[G.id]!==ME&&GV!==G.id&&!(GV&&(String(GV).startsWith('solo-')||(GAMES[GV]&&GT[GAMES[GV].type]&&GT[GAMES[GV].type].live)))){ding(true);toast('Your turn in '+g.n,'',()=>openGame(G.id));if(typeof ntOnTurn==='function'&&!G.local)ntOnTurn(G,g);}prevTurn[G.id]=t;
    if(g.bg)g.bg(G);}
   else prevTurn[G.id]=null;}
  gamesReady=true;
