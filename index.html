@@ -1097,6 +1097,18 @@ html{-webkit-tap-highlight-color:transparent}
 .gtile.g-fckit .g3i,.gtile.g-crkit .g3i,.gtile.g-golffit .g3i{width:118px;margin:-8px 0 -10px}.gtile.g-fcboot .g3i,.gtile.g-golfset .g3i{width:150px;margin:-6px 0}.gtile.g-crbat .g3i{width:156px;margin:-6px 0}
 .fsheet .fpv .g3i.g3-fckit,.fsheet .fpv .g3i.g3-crkit,.fsheet .fpv .g3i.g3-golffit{width:46%}
 .gePv .g3i.g3-fckit,.gePv .g3i.g3-crkit{max-width:60%;margin:auto}
+/* play-with-bots picker */
+.bpBox{background:var(--panel2,#ffffff0d);border:1px solid #ffffff14;border-radius:16px;padding:14px;margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.bpBox h4{margin:0;font:900 17px var(--hd)}
+.bpBox .btn{align-self:stretch}
+.bpSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bpSeg label{cursor:pointer}
+.bpSeg input{position:absolute;opacity:0;pointer-events:none}
+.bpSeg span{display:block;text-align:center;padding:10px 4px;border-radius:12px;font-weight:800;border:2px solid #ffffff1f;background:#ffffff08;transition:.15s}
+.bpSeg input:checked+span{border-color:var(--gold,#fbbf24);background:linear-gradient(135deg,#fbbf2433,#f9731622);box-shadow:0 0 0 3px #fbbf2422}
+.bpSeg input:focus-visible+span{outline:2px dashed #ffffff66;outline-offset:2px}
+.bpN{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
+.bpN select{width:auto;margin:0}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -1202,7 +1214,7 @@ html{-webkit-tap-highlight-color:transparent}
 
 <section class="view scroll" id="v-games">
  <div class="wrap">
-  <div class="head"><h1>Games</h1><span class="note" style="max-width:420px">Start any game from a chat with the controller button, and everyone in that chat can join. You earn coins every time you play.</span></div>
+  <div class="head"><h1>Games</h1><span class="note" style="max-width:420px">Tap any game to play against bots (easy, medium or hard) or with friends in a chat. You earn coins when you play with friends.</span></div>
   <div id="liveBox" class="hide"><div class="sec"><h2>Your games</h2></div><div class="plist" id="liveList"></div></div>
   <div class="sec"><h2>🏆 Leaderboards</h2></div>
   <div class="card" id="lbBox"></div>
@@ -1342,7 +1354,7 @@ setInterval(apply,30*60*1000);
 })();
 
 {
-const __SITE=1,__PACKS={"games": "p/games.3c60de726b.js", "revise": "p/revise.d86efde134.js"};
+const __SITE=1,__PACKS={"games": "p/games.3560b311a1.js", "revise": "p/revise.d86efde134.js"};
 (()=>{const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="p/ascf.2a0c57e10b.css";document.head.appendChild(l);};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300));})();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1763,7 +1775,7 @@ let _gpN=0;function gearPv(k,x,cf){const d=x.d||{},n=++_gpN,cfg=cf||(x.asc?gearC
 const AVIMG_OK=s=>typeof s==='string'&&s.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
 function avMode(id){const p=P(id)||{};const m=p.avm||(p.char?'char':'name');if(m==='img'&&AVIMG_OK(p.avimg)&&!isJr(id))return 'img';if(m==='char'&&p.char)return 'char';return 'name';}
 function avBg(id){const p=P(id)||{},m=avMode(id);return m==='img'?`${colOf(id)} url('${p.avimg}') center/cover`:m==='char'?`url('${charURL(p.char)}') center/cover`:colOf(id);}
-function avTxt(id){return avMode(id)==='name'?esc(initials(realName(id))):'';}
+function avTxt(id){if(String(id).startsWith('bot:'))return '🤖';return avMode(id)==='name'?esc(initials(realName(id))):'';}
 // ---- the creator ----
 let CHC=null;
 function chcOpen(force){if(document.getElementById('chc'))return;const p=myP()||{};CHC={c:Object.assign(charRand(ME),p.char||{}),tab:'face',force:!!force&&!p.char};
@@ -2947,12 +2959,14 @@ const nm1=id=>realName(id).split(' ')[0];
 const GQ={};
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function deepMerge(a,b){for(const k in b){if(isObj(b[k])&&isObj(a[k]))deepMerge(a[k],b[k]);else a[k]=isObj(b[k])?JSON.parse(JSON.stringify(b[k])):b[k];}return a;}
-function gwrite(gid,patch){const q=GQ[gid]||(GQ[gid]={busy:false,pend:null,ws:[]});q.pend=q.pend?deepMerge(q.pend,patch):deepMerge({},patch);return new Promise(r=>{q.ws.push(r);pump(gid);});}
+function gwrite(gid,patch){if(String(gid).startsWith('bot-')){const G=GAMES[gid];if(G)deepMerge(G,patch);botRefresh(gid);return Promise.resolve(!!G);}const q=GQ[gid]||(GQ[gid]={busy:false,pend:null,ws:[]});q.pend=q.pend?deepMerge(q.pend,patch):deepMerge({},patch);return new Promise(r=>{q.ws.push(r);pump(gid);});}
 async function pump(gid){const q=GQ[gid];if(q.busy||!q.pend)return;q.busy=true;const p=q.pend,ws=q.ws;q.pend=null;q.ws=[];let ok=true;try{await db.doc('games/'+gid).update(p);}catch(e){ok=false;fail(e);}q.busy=false;ws.forEach(r=>r(ok));pump(gid);}
 const finishing={};
 async function gfinish(G,win,sum,extra={}){if(finishing[G.id]||G.status==='done')return;finishing[G.id]=1;const ok=await gwrite(G.id,{...extra,status:'done',win,sum,end:Date.now()});
  if(ok&&G.chat)await send({k:'result',t:sum,gid:G.id},G.chat);}
 
+let botRT={};function botRefresh(gid){if(botRT[gid])return;botRT[gid]=setTimeout(()=>{botRT[gid]=0;onGames();if(GV===gid)renderGV();},0);}
+const BOTGAMES=['c4','bs','wild','draw','imp','type','lava','tag','kart','gpmp'],BOTDN={easy:'Easy',medium:'Medium',hard:'Hard'};
 // ---------- create, join, start ----------
 async function createGame(type,cid){const g=GT[type];if(!g||!db)return;{const ch=cid&&CHATS.find(x=>x.id===cid);if(ch&&ch.data.ann){toast('Games can’t be started in Announcements','Start one in a chat with your friends instead');return;}}if(g.solo){openEmbed(type);if(cid)send({k:'game',g:type,gid:''},cid);return;}
  const id='g'+newId();const G={type,chat:cid||'',host:ME,pm:{[ME]:Date.now()},pl:[],status:'lobby',at:Date.now(),st:{}};
@@ -2962,9 +2976,9 @@ async function leaveLobby(G){await gwrite(G.id,{pm:{[ME]:null}});}
 async function startGame(G){const g=GT[G.type],pl=plOf(G);if(pl.length<g.min){toast(g.n+' needs at least '+g.min+' players');return;}
  const st=g.init(pl.slice(0,g.max),G);await gwrite(G.id,{status:'playing',pl:pl.slice(0,g.max),st,t0:Date.now()});}
 $('#gamePick').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(!b)return;$('#gamePick').classList.add('hide');createGame(b.dataset.new,CUR);});
-function fillPicker(){const multi=Object.entries(GT).filter(([,g])=>!g.solo),solo=Object.entries(GT).filter(([,g])=>g.solo&&!g.custom);
+function fillPicker(){const all=Object.entries(GT).filter(([,g])=>!g.custom);
  const o=([k,g])=>`<button type="button" class="gopt" data-new="${k}">${gIcon(k)}${esc(g.n)}<small>${esc(g.pp)}</small></button>`;
- $('#gamePick').innerHTML=`<h4>Play together</h4>${multi.map(o).join('')}<h4>Solo</h4>${solo.map(o).join('')}`;}
+ $('#gamePick').innerHTML=`<h4>Games</h4>${all.map(o).join('')}`;}
 
 // ---------- chat card ----------
 function gameCard(m){const g=GT[m.g];if(!g)return'<span class="t">🎮 A game</span>';
@@ -2985,7 +2999,7 @@ $('#gvClose').onclick=closeGame;
 $('#gvQuit').onclick=async()=>{const G=GAMES[GV];if(!G)return;if(G.status==='lobby'){await leaveLobby(G);closeGame();return;}
  if(G.status==='playing'&&isPl(G)&&await confirmIt('Give up this game?','The others win.','Give up')){const rest=plOf(G).filter(x=>x!==ME);gfinish(G,rest.length===1?rest:[],nm1(ME)+' gave up '+GT[G.type].n+(rest.length===1?' · '+nm1(rest[0])+' wins':''));}};
 function renderGV(){if(!packOn('games'))return;const G=GAMES[GV];if(!G){$('#gvBody').innerHTML='<p class="note" style="margin:auto">Loading game…</p>';return;}const g=GT[G.type];
- $('#gvName').textContent=g.n;const pl=plOf(G);$('#gvPls').innerHTML=pl.map(id=>avatar(id,'s')).join('');
+ $('#gvName').textContent=g.n+(G.local?' · 🤖 '+(BOTDN[G.diff]||''):'');const pl=plOf(G);$('#gvPls').innerHTML=pl.map(id=>avatar(id,'s')).join('');
  $('#gvQuit').classList.toggle('hide',!(isPl(G)&&G.status!=='done'));$('#gvQuit').textContent=G.status==='lobby'?'Leave':'Give up';
  const key=G.id+':'+G.status;const body=$('#gvBody');
  if(key!==gvKey){if(gvKey&&GT[G.type].stop)GT[G.type].stop();gvKey=key;body.innerHTML='';body.__init=false;body.__fin=false;}
@@ -2999,7 +3013,7 @@ function renderLobby(G,el){const g=GT[G.type],pl=plOf(G),host=G.host===ME,me=isP
   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">${!me&&pl.length<g.max?'<button class="btn pri" data-gjoin>Join game</button>':''}${host?`<button class="btn mint" data-gstart ${pl.length<g.min?'disabled':''}>Start game</button>`:me?'<span class="chip">Waiting for the host to start</span>':''}</div>
   ${G.chat?'<p class="note" style="margin-top:14px">Everyone in the chat can tap the game card to join.</p>':''}</div>`;}
 $('#gvBody').addEventListener('change',e=>{const G=GAMES[GV];const s=e.target.closest('[data-gopt]');if(!G||!s||G.host!==ME||G.status!=='lobby')return;gwrite(G.id,{opt:{[s.dataset.gopt]:+s.value}});});
-$('#gvBody').addEventListener('click',e=>{const G=GAMES[GV];if(!G)return;if(e.target.closest('[data-gjoin]'))joinGame(G);if(e.target.closest('[data-gstart]'))startGame(G);if(e.target.closest('[data-rematch]'))createGame(G.type,G.chat);if(e.target.closest('[data-tochat]')){closeGame();if(G.chat)openChat(G.chat);}});
+$('#gvBody').addEventListener('click',e=>{const G=GAMES[GV];if(!G)return;if(e.target.closest('[data-gjoin]'))joinGame(G);if(e.target.closest('[data-gstart]'))startGame(G);if(e.target.closest('[data-rematch]')){if(G.local)PK.botGame(G.type,{d:G.diff,n:G.nb});else createGame(G.type,G.chat);}if(e.target.closest('[data-tochat]')){closeGame();if(G.chat)openChat(G.chat);}});
 function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const order=[...win,...pl.filter(x=>!win.includes(x))];const rimg='';
  el.innerHTML=`<div class="result">${win.length?'<div class="trophy">🏆</div>':gIcon(G.type)}<h2>${win.includes(ME)?'You won! 🏆':win.length?esc(win.map(nm1).join(' & '))+' won':'Game over'}</h2><p class="note">${esc(G.sum||'')}</p>
  ${rimg}<div class="podium">${order.slice(0,3).map((id,i)=>`<div class="pod">${avatar(id,'l')}<span>${esc(nm1(id))}</span><span class="bar" style="height:${[110,80,60][i]}px;background:${win.includes(id)?'linear-gradient(#ffd34d,#e0a800)':'var(--panel3)'}">${win.includes(id)?'🏆':i+1}</span></div>`).join('')}</div>
@@ -3013,19 +3027,25 @@ const statusLine=(txt,mine)=>`<div class="status ${mine?'mine':''}">${esc(txt)}<
 // ---------- watcher: notifications, rewards, battleship answers ----------
 let prevTurn={},gamesReady=false;
 function onGames(){if(!packOn('games')){if(Object.values(GAMES).some(G=>isPl(G)&&G.status!=='done'))setTimeout(()=>ensurePack('games').then(ok=>ok&&onGames()),1500);return;}for(const G of Object.values(GAMES)){const g=GT[G.type];if(!g||!isPl(G))continue;
-  if(G.status==='done'&&(G.end||0)>Date.now()-6*3600e3)rewardGame(G);
-  if(G.status==='playing'){const t=g.turn?g.turn(G):null;if(gamesReady&&t===ME&&prevTurn[G.id]!==ME&&GV!==G.id){ding(true);toast('Your turn in '+g.n,'',()=>openGame(G.id));if(typeof ntOnTurn==='function')ntOnTurn(G,g);}prevTurn[G.id]=t;
+  if(G.status==='done'&&!G.local&&(G.end||0)>Date.now()-6*3600e3)rewardGame(G);
+  if(G.status==='playing'){const t=g.turn?g.turn(G):null;if(gamesReady&&t===ME&&prevTurn[G.id]!==ME&&GV!==G.id){ding(true);toast('Your turn in '+g.n,'',()=>openGame(G.id));if(typeof ntOnTurn==='function'&&!G.local)ntOnTurn(G,g);}prevTurn[G.id]=t;
    if(g.bg)g.bg(G);}
   else prevTurn[G.id]=null;}
  gamesReady=true;
  const mine=Object.values(GAMES).filter(G=>isPl(G)&&G.status!=='done');const myTurn=mine.filter(G=>G.status==='playing'&&GT[G.type].turn&&GT[G.type].turn(G)===ME).length;
  $('#pipGames').textContent=myTurn;$('#pipGames').classList.toggle('hide',!myTurn);if(VIEW==='games')renderGamesHub();}
-function renderGamesHub(){try{if(PK.renderLB)PK.renderLB();else ensurePack('games').then(ok=>{if(ok&&VIEW==='games'&&PK.renderLB)PK.renderLB();});}catch(e){}const tile=([k,g])=>`<button type="button" class="gtile" data-hub="${k}" style="background:linear-gradient(150deg,${g.c},${g.c2})">${gIcon(k)}<h3>${esc(g.n)}</h3><p>${esc(g.d)}</p><span class="meta"><span>${esc(g.pp)}</span>${g.live?'<span>Live</span>':''}${g.solo&&g.pp!=='Solo'?'<span>Solo</span>':''}</span></button>`;const E=Object.entries(GT);$('#ggrid').innerHTML='<div class="gsec">👥 Play with friends <small>start from any chat</small></div>'+E.filter(([,g])=>!g.solo).map(tile).join('')+'<div class="gsec">🕹️ Solo games <small>beat your best</small></div>'+E.filter(([,g])=>g.solo).map(tile).join('');
+function renderGamesHub(){try{if(PK.renderLB)PK.renderLB();else ensurePack('games').then(ok=>{if(ok&&VIEW==='games'&&PK.renderLB)PK.renderLB();});}catch(e){}const tile=([k,g])=>`<button type="button" class="gtile" data-hub="${k}" style="background:linear-gradient(150deg,${g.c},${g.c2})">${gIcon(k)}<h3>${esc(g.n)}</h3><p>${esc(g.d)}</p><span class="meta"><span>${esc(g.pp)}</span>${g.live?'<span>Live</span>':''}${g.solo&&g.pp!=='Solo'?'<span>Solo</span>':''}${BOTGAMES.includes(k)?'<span>🤖 Bots</span>':''}</span></button>`;const E=Object.entries(GT);$('#ggrid').innerHTML=E.map(tile).join('');
  const mine=Object.values(GAMES).filter(G=>isPl(G)&&G.status!=='done').sort((a,b)=>b.at-a.at);$('#liveBox').classList.toggle('hide',!mine.length);
- $('#liveList').innerHTML=mine.map(G=>{const g=GT[G.type],t=g.turn&&G.status==='playing'?g.turn(G):null;const c=CHATS.find(x=>x.id===G.chat);return `<div class="prow">${gIcon(G.type)}<div class="nm"><b>${esc(g.n)}</b><small>${esc((c?chatName(c)+' · ':'')+(G.status==='lobby'?'Waiting for players':t===ME?'Your turn!':t?nm1(t)+"'s turn":'In progress'))}</small></div><button class="btn sm ${t===ME?'mint':'pri'}" data-open="${esc(G.id)}">${t===ME?'Play':'Open'}</button></div>`;}).join('');}
+ $('#liveList').innerHTML=mine.map(G=>{const g=GT[G.type],t=g.turn&&G.status==='playing'?g.turn(G):null;const c=CHATS.find(x=>x.id===G.chat);return `<div class="prow">${gIcon(G.type)}<div class="nm"><b>${esc(g.n)}</b><small>${esc((G.local?'🤖 vs bots · '+(BOTDN[G.diff]||'')+' · ':c?chatName(c)+' · ':'')+(G.status==='lobby'?'Waiting for players':t===ME?'Your turn!':t?nm1(t)+"'s turn":'In progress'))}</small></div><button class="btn sm ${t===ME?'mint':'pri'}" data-open="${esc(G.id)}">${t===ME?'Play':'Open'}</button></div>`;}).join('');}
 $('#v-games').addEventListener('click',async e=>{const o=e.target.closest('[data-open]');if(o){openGame(o.dataset.open);return;}const b=e.target.closest('[data-hub]');if(!b)return;const k=b.dataset.hub;if(GT[k].solo){openEmbed(k);return;}
- if(!CHATS.length){toast('Start a chat with a friend first','Games are played inside chats');location.hash='#friends';return;}
- const r=await modal(`<h3>Play ${esc(GT[k].n)}</h3><p class="note">Pick the chat to play in. Everyone there can join.</p><select class="field" name="c">${CHATS.map(c=>`<option value="${esc(c.id)}" ${c.id===CUR?'selected':''}>${esc(chatName(c))}</option>`).join('')}</select>`,{ok:'Create game'});if(r)createGame(k,r.c);});
+ const g=GT[k],bots=BOTGAMES.includes(k),lo=Math.max(1,(g.min||2)-1),hi=Math.min(7,(g.max||2)-1),def=k==='kart'?Math.min(hi,5):Math.min(hi,Math.max(lo,3)),dsel=LS.get('botd','medium');
+ const nSel=k==='gpmp'?'<p class="note">You race 19 computer drivers. Pick how good they are in the game’s settings.</p>':hi>lo?`<label class="lb bpN">How many bots <select class="field" name="n">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(n=>`<option value="${n}" ${n===def?'selected':''}>${n}</option>`).join('')}</select></label>`:'';
+ const p=modal(`<h3>Play ${esc(g.n)}</h3>${bots?`<div class="bpBox"><h4>🤖 Play against bots</h4>${k==='gpmp'?'':`<div class="bpSeg">${['easy','medium','hard'].map(d=>`<label><input type="radio" name="d" value="${d}" ${d===dsel?'checked':''}><span>${{easy:'😊 Easy',medium:'😎 Medium',hard:'🔥 Hard'}[d]}</span></label>`).join('')}</div>`}${nSel}<button type="button" class="btn mint" data-bplay>Play now</button></div>`:`<div class="bpBox"><h4>🤖 Bots</h4><p class="note">Bots for ${esc(g.n)} are coming soon.</p></div>`}
+  <div class="bpBox"><h4>👥 Play with friends</h4>${CHATS.length?`<p class="note">Pick the chat to play in. Everyone there can join.</p><select class="field" name="c">${CHATS.map(c=>`<option value="${esc(c.id)}" ${c.id===CUR?'selected':''}>${esc(chatName(c))}</option>`).join('')}</select><button type="button" class="btn pri" data-fplay>Create game</button>`:'<p class="note">Start a chat with a friend first, then play together there.</p><button type="button" class="btn" data-fadd>Find friends</button>'}</div><div class="row"><button type="button" class="btn ghost" data-x>Close</button></div>`,{noBtns:true});
+ const w=[...document.querySelectorAll('.modalBg')].pop();w.addEventListener('click',e=>{const v=n=>{const x=w.querySelector(n);return x?x.value:null;};
+  if(e.target.closest('[data-bplay]')){const d=(w.querySelector('[name=d]:checked')||{}).value||'medium';LS.set('botd',d);w.__done({m:'b',d,n:+(v('[name=n]')||def)});}
+  else if(e.target.closest('[data-fplay]'))w.__done({m:'f',c:v('[name=c]')});else if(e.target.closest('[data-fadd]')){w.__done(null);location.hash='#friends';}});
+ const r=await p;if(!r)return;if(r.m==='f')createGame(k,r.c);else if(r.m==='b'){if(needPack('games',()=>PK.botGame(k,r),'Loading game…'))return;PK.botGame(k,r);}});
 
 // =============== CONNECT 4 ===============
 
@@ -3199,7 +3219,7 @@ function sortChats(){CHATS.sort((a,b)=>rank(b)-rank(a)||((b.data.last&&b.data.la
   if(!s.metadata.fromCache)notifyNew();renderChats();paintHead();
   if(CUR&&!CHATS.find(c=>c.id===CUR)){CUR=null;$('#composeBar').classList.add('hide');}
   if(!CUR){let pick=LS.get('chat',null);if(!CHATS.find(c=>c.id===pick))pick=CHATS[0]&&CHATS[0].id;if(pick&&innerWidth>760)openChat(pick,false);}},()=>{clearTimeout(t);$('#chatList').innerHTML="<p class=\"note\" style=\"padding:10px\">Couldn't load chats.</p>";});
- db.collection('games').orderBy('at','desc').limit(150).onSnapshot(async s=>{const old=GAMES;GAMES={};let touchCur=false;for(const d of s.docs){const G={id:d.id,...d.data()};GAMES[d.id]=G;if(CUR&&G.chat===CUR&&old[d.id]!==undefined&&JSON.stringify(old[d.id])!==JSON.stringify(G))touchCur=true;if(CUR&&G.chat===CUR&&!old[d.id])touchCur=true;}
+ db.collection('games').orderBy('at','desc').limit(150).onSnapshot(async s=>{const old=GAMES;GAMES=Object.fromEntries(Object.entries(old).filter(([,v])=>v&&v.local));let touchCur=false;for(const d of s.docs){const G={id:d.id,...d.data()};GAMES[d.id]=G;if(CUR&&G.chat===CUR&&old[d.id]!==undefined&&JSON.stringify(old[d.id])!==JSON.stringify(G))touchCur=true;if(CUR&&G.chat===CUR&&!old[d.id])touchCur=true;}
   await resolveNames(Object.values(GAMES).flatMap(plOf));onGames();if(GV&&GAMES[GV])renderGV();if(touchCur){clearTimeout(msgsT);msgsT=setTimeout(renderMsgs,60);}},()=>{});
  const makeAnn=()=>db.doc('chats/'+ANN).set({name:'📢 Announcements',ann:true,members:[ME],by:ME,at:Date.now(),last:{t:'Welcome to ApexSquad!',by:'',at:Date.now()}});
  let annTries=0;const subAnn=()=>{const un=db.doc('chats/'+ANN).onSnapshot(s=>{ANNC=s.exists&&s.data().ann?{id:ANN,data:s.data()}:null;

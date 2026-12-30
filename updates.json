@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-30-bots",
+  "date": "2026-12-30",
+  "title": "🤖 Play against bots: Easy, Medium or Hard",
+  "body": "All games are now in one list. Tap any game to play straight away against bots, picking Easy, Medium or Hard, or play with friends in a chat. Bots work in Connect 4, Battleship, Wild Cards, Draw & Guess (bots draw and guess too), Imposter, Type Race, Lava Words, Tag and Kart. Chess bots are coming soon. Bot games don't earn coins, so play with friends to earn them."
+ },
+ {
   "id": "2026-12-29-gpai",
   "date": "2026-12-29",
   "title": "🧠 Smarter Grand Prix rivals",
