@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-30-wallfix",
+  "date": "2026-12-30",
+  "title": "🖼️ Chat wallpapers stay put",
+  "body": "Picture wallpapers like Palm Sunset now fit your screen like a normal background and stay still while you scroll your messages, instead of being stretched down the whole chat."
+ },
+ {
   "id": "2026-12-30-chessfix",
   "date": "2026-12-30",
   "title": "🛠️ Smarter chess chat and Type Race results fixed",

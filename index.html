@@ -1853,7 +1853,7 @@ const _wURL=svg=>"url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g
 (function injectDeco(){let css='';
  for(const t of SHOP_THEMES){const d=t.d;css+=`[data-skin="t-${t.id}"]{${d.light?'color-scheme:light;':''}--bg:${d.bg};--bg2:${d.bg2};--panel:${d.panel};--panel2:${d.panel2};--panel3:${d.panel3};--line:${d.line};--ink:${d.ink};--mute:${d.mute};--acc:${d.acc};--acc2:${d.acc2};--me:${d.me};--glow:${d.glow};--rail:${d.rail}}\n`;if(d.body)css+=`[data-skin="t-${t.id}"] body{background:${d.body}}\n`;}
  for(const w of SHOP_WALLS){const d=w.d,u=_wURL(d.svg);
-  if(d.cover)css+=`#conv.wall-w-${w.id} #msgs{background:linear-gradient(#0005,#0005),${u} center/cover no-repeat;background-attachment:local}\n`;
+  if(d.cover)css+=`#conv.wall-w-${w.id} #msgs{background:linear-gradient(#0005,#0005),${u} center/cover no-repeat;background-attachment:scroll}\n`;
   else{const [sw,sh]=d.sz.split(' ').map(parseFloat);css+=`#conv.wall-w-${w.id} #msgs{background:${u} 0 0/${d.sz} repeat${d.anim?`;animation:wa-${w.id} ${parseFloat(d.anim.split(' ')[1])||12}s linear infinite`:''}}\n`;
    if(d.anim)css+=`@keyframes wa-${w.id}{to{background-position:${d.anim.startsWith('wTw')?sw+'px '+sh/2+'px':'0 '+(d.anim.startsWith('wUp')?-sh:sh)+'px'}}}\n`;}}
  const s=document.createElement('style');s.id='decoCSS';s.textContent=css;document.head.appendChild(s);})();
