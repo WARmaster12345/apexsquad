@@ -1377,7 +1377,7 @@ setInterval(apply,30*60*1000);
 })();
 
 {
-const __SITE=1,__PACKS={"games": "p/games.e079386ba4.js", "revise": "p/revise.d86efde134.js"};
+const __SITE=1,__PACKS={"games": "p/games.6fc6b44f00.js", "revise": "p/revise.d86efde134.js"};
 (()=>{const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="p/ascf.2a0c57e10b.css";document.head.appendChild(l);};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300));})();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3051,7 +3051,7 @@ function renderLobby(G,el){const g=GT[G.type],pl=plOf(G),host=G.host===ME,me=isP
   ${G.chat?'<p class="note" style="margin-top:14px">Everyone in the chat can tap the game card to join.</p>':''}</div>`;}
 $('#gvBody').addEventListener('change',e=>{const G=GAMES[GV];const s=e.target.closest('[data-gopt]');if(!G||!s||G.host!==ME||G.status!=='lobby')return;gwrite(G.id,{opt:{[s.dataset.gopt]:+s.value}});});
 $('#gvBody').addEventListener('click',e=>{const G=GAMES[GV];if(!G)return;if(e.target.closest('[data-gjoin]'))joinGame(G);if(e.target.closest('[data-gstart]'))startGame(G);if(e.target.closest('[data-rematch]')){if(G.local)PK.botGame(G.type,{d:G.diff,n:G.nb,col:G.col});else createGame(G.type,G.chat);}if(e.target.closest('[data-tochat]')){closeGame();if(G.chat)openChat(G.chat);}});
-function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);const order=[...win,...pl.filter(x=>!win.includes(x))];const rimg='';
+function renderResult(G,el){const g=GT[G.type],win=G.win||[],pl=plOf(G);let order=[...win,...pl.filter(x=>!win.includes(x))];if(g.rank){try{const r=g.rank(G);if(r&&r.length)order=[...win.filter(x=>!r.includes(x)),...r];}catch(e){}}const rimg='';
  el.innerHTML=`<div class="result">${win.length?'<div class="trophy">🏆</div>':gIcon(G.type)}<h2>${win.includes(ME)?'You won! 🏆':win.length?esc(win.map(nm1).join(' & '))+' won':'Game over'}</h2><p class="note">${esc(G.sum||'')}</p>
  ${rimg}<div class="podium">${order.slice(0,3).map((id,i)=>`<div class="pod">${avatar(id,'l')}<span>${esc(nm1(id))}</span><span class="bar" style="height:${[110,80,60][i]}px;background:${win.includes(id)?'linear-gradient(#ffd34d,#e0a800)':'var(--panel3)'}">${win.includes(id)?'🏆':i+1}</span></div>`).join('')}</div>
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn pri" data-rematch>Rematch</button>${G.chat?'<button class="btn" data-tochat>Back to chat</button>':''}</div>

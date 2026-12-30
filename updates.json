@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-30-chessfix",
+  "date": "2026-12-30",
+  "title": "🛠️ Smarter chess chat and Type Race results fixed",
+  "body": "Chess bots now only comment on what really happened: they name the exact piece and square when you leave something hanging, call out even trades, tell you when your move was the best one, warn you when a checkmate is coming, and the 💬 tips look at your actual position. Type Race results now rank everyone by finishing time, and then by how far they got."
+ },
+ {
   "id": "2026-12-30-chesstalk",
   "date": "2026-12-30",
   "title": "💬 Chess bots now talk",

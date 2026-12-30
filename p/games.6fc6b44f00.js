@@ -34,11 +34,11 @@ GT.chess={n:'Chess',d:'The classic. Checkmate your friend’s king to win.',pp:'
  tap(G,i){const S=G.st,pl=plOf(G),mySide=pl[0]===ME?'w':pl[1]===ME?'b':null;if(G.status!=='playing'||mySide!==S.t)return;
   if(chSel>=0){const m=CH.legal(S).find(x=>x.f===chSel&&x.t===i);if(m){chSel=-1;chCommit(G,m);return;}}
   chSel=CH.side(S.b[i])===mySide?i:-1;GT.chess.update(G,$('#gvBody'));}};
-function chCommit(G,m){const S=G.st,pl=plOf(G);{const N=CH.apply(S,m);const opp=pl.find(x=>x!==ME);const nl=CH.legal(N);
+function chCommit(G,m){const S=G.st,pl=plOf(G),S0={b:S.b,t:S.t,c:S.c,ep:S.ep,last:S.last,mv:S.mv};{const N=CH.apply(S,m);const opp=pl.find(x=>x!==ME);const nl=CH.legal(N);
     {const pc=S.b[m.f],sq=k=>'abcdefgh'[k&7]+(8-(k>>3));N.mv=[...(S.mv||[]),CH.glyph[pc.toUpperCase()]+'\uFE0E'+sq(m.f)+(S.b[m.t]!=='.'||m.ep?'×':'→')+sq(m.t)+(CH.inCheck(N)?(nl.length?'+':'#'):'')].slice(-300);if(S.clk){const now=Date.now(),used=S.ts?now-S.ts:0;N.clk={...S.clk,[S.t]:Math.max(0,S.clk[S.t]-used)};N.ts=now;N.mins=S.mins;}}
     if(!nl.length){if(CH.inCheck(N))gfinish(G,[ME],nm1(ME)+' beat '+nm1(opp)+' by checkmate',{st:N});else gfinish(G,[],'Chess ended in stalemate',{st:N});}
     else{const left=N.b.replace(/[.Kk]/g,'');if(!left)gfinish(G,[],'Chess ended in a draw (only kings left)',{st:N});else gwrite(G.id,{st:N});}
-    if(G.local)chAfter(G,S,m,N,nl);}}
+    if(G.local)chAfter(G,S0,m,N,nl);}}
 
 // =============== BATTLESHIP ===============
 const BSZ=[5,4,3,3,2];const LAYOUT={};
@@ -216,6 +216,7 @@ GT.type={n:'Type Race',d:'Type the passage as fast as you can. First to the fini
   el.querySelector('.trst').innerHTML=left>0?`<div class="status mine">Get ready… ${Math.ceil(left/1000)}</div>`:statusLine(((st.p||{})[ME]||{}).done?'You finished! Waiting for the others':'Go! Type!',true);
   const inp=el.querySelector('.trin');if(left<=0&&!inp.disabled&&isPl(G)&&document.activeElement!==inp&&!((st.p||{})[ME]||{}).done)inp.focus();
   if(G.host===ME){const all=pl.every(p=>((st.p||{})[p]||{}).done);if(all||Date.now()-st.start>150000){const fin=pl.filter(p=>((st.p||{})[p]||{}).done).sort((a,b)=>st.p[a].done-st.p[b].done);gfinish(G,fin.slice(0,1),fin.length?'Type Race: '+fin.map(p=>nm1(p)+' '+st.p[p].wpm+' wpm').join(', '):'Nobody finished the Type Race');}}},
+ rank(G){const st=G.st,P=st.p||{},pl=plOf(G);return pl.slice().sort((a,b)=>{const x=P[a]||{},y=P[b]||{};if(x.done&&y.done)return x.done-y.done;if(x.done)return -1;if(y.done)return 1;return (y.c||0)-(x.c||0);});},
  update(G,el){const st=G.st,pl=plOf(G);el.querySelector('.lanes').innerHTML=pl.map(id=>{const p=(st.p||{})[id]||{};const pc=Math.min(100,100*(p.c||0)/st.txt.length);return `<div class="lane"><span style="width:70px;font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis">${esc(nm1(id))}</span><div class="road"><span class="car" style="left:${Math.max(4,pc)}%">${avatar(id,'s',{dot:false})}</span></div><span style="width:60px;text-align:right;font-weight:800;font-size:13px">${p.done?p.wpm+' wpm':Math.round(pc)+'%'}</span></div>`;}).join('');
   const inp=el.querySelector('.trin');inp.classList.toggle('hide',!isPl(G));const mine=(st.p||{})[ME]||{};let c=0;const v=inp.value;while(c<v.length&&v[c]===st.txt[c])c++;GT.type.paintPassage(st,el,c,v.length);if(mine.done)inp.disabled=true;GT.type.tick(G,el);}};
 
@@ -889,8 +890,7 @@ BOT.chess=G=>{const S=G.st,pl=plOf(G),bot=S.t==='w'?pl[0]:pl[1];if(!isBot(bot)||
  const key=G.id+S.b+S.t;chBusy[G.id]=key;const t0=Date.now(),minT=brnd(500,1300)+Math.min(1200,(S.mv||[]).length*25);
  chThink(S,o,r=>{const go=()=>{const g=GAMES[G.id];if(!g||g.status!=='playing'||g.st.b+g.st.t!==S.b+S.t){chBusy[G.id]=0;return;}
    const m=r&&CH.legal(g.st).find(x=>x.f===r.f&&x.t===r.t)||pick(CH.legal(g.st));chBusy[G.id]=0;
-   if(r&&r.sc!=null&&o.d>=2&&o.nz<=130){if(g._exp!=null&&Math.abs(r.sc)<90000&&Math.abs(g._exp)<90000){const dl=r.sc-g._exp;if(dl>=Math.max(170,o.nz*2.2))chSay(g,'blunder');else if(dl<=-Math.max(110,o.nz*1.6))chSay(g,'good');}
-    if(r.sc>99000-30&&o.d>=4&&!g._mateSaid){g._mateSaid=1;chSay(g,'mate',{n:Math.ceil((100000-r.sc)/2)});}g._exp=r.sc;}
+   if(r&&r.sc!=null&&r.sc>99000-30&&o.d>=4&&!g._mateSaid){g._mateSaid=1;chSay(g,'mate',{n:Math.ceil((100000-r.sc)/2)});}
    if(m)asBot(bot,()=>chCommit(g,m));};
   const wait=minT-(Date.now()-t0);if(wait>0)setTimeout(go,wait);else go();});};
 
@@ -900,38 +900,59 @@ const CHHI={pebble:'Hi! I just learned chess today! 🐣',sprout:'Hello! I hope 
  shelly:'Hello there. Let’s take this nice and slow. 🐢',maya:'Ready for some fireworks? I love an attack! 🎨',archer:'I’ve got my eye on every fork and pin on this board. 🏹',owlbert:'Ah, a new student. Let us begin with a sound opening. 🦉',
  blaze:'No warm-up. Let’s go fast! 🔥',shadow:'Every mistake you make, I will find. 🥷',titan:'I do not crack. Try to break me. 🗿',vex:'Welcome. I have seen a thousand games. Show me yours. 👑'};
 const CHL={
- kid:{capT:['Yum! I took your {p}! 😋','I got your {p}! Is that allowed? 😄','Ooh, a free {p}!'],capL:['Hey! That was my {p}! 😢','Nooo, not my {p}!','Aww, you took my {p}.'],chkT:['Check! Did I do that right? 🙈','Check! Your king has to run!'],chkL:['Uh oh, my king is in trouble!','Eek! Check!'],
-  blunder:['Wait… did you mean to do that?','Ooh, is that piece for me?'],good:['Wow, how did you do that?','That was a cool move!'],idle:['Hmm… which piece should I move?','I like the horsies best. 🐴','Thinking… thinking…','Is it my turn? Yay!'],castle:['I hid my king in the corner!'],promo:['My pawn became a queen! 👑'],
-  win:['I won?! Yay! 🎉','Did I really win? Wow!'],lose:['Good game! You’re really good! 🏆','You beat me! Teach me that next time!'],draw:['A draw! That’s like a tie, right?'],mate:['I think I see something good…'],
-  hiR:['Hi hi! 👋','Hello friend! 😊'],nice:['Thanks! I’m trying! 😊','Really? Yay!'],gg:['Good game! 😊','You’re fun to play with!'],hint:['Maybe try your {p} to {sq}?','I would move the {p} to {sq}!'],talk:['Chess is fun!','My favourite piece is the horsie.','I’m still learning!']},
- club:{capT:['I’ll take that {p}, thank you.','Your {p} is mine now.','Thanks for the {p}!'],capL:['Fair enough, you win the {p}.','Ouch, I missed that. There goes my {p}.','Good spot. My {p} is gone.'],chkT:['Check.','Check! Where will your king go?'],chkL:['Check, hmm. I need to be careful.','You’re putting pressure on my king.'],
-  blunder:['Are you sure about that move?','That might be a mistake…','I think you just left something loose.'],good:['Nice move! I didn’t expect that.','Strong move. I need to think now.','Ooh, that’s a good one.'],idle:['Let me improve my position.','Centre control matters.','Developing my pieces…'],castle:['Castling. Safety first.'],promo:['Promotion! New queen.'],
-  win:['Good game! Better luck next time.','Checkmate! That was a fun one.'],lose:['Well played! You earned that.','You got me. Good game!'],draw:['A draw. Neither of us could break through.'],mate:['I think I’ve got a mate coming…'],
-  hiR:['Hi! Good luck.','Hello! Enjoy the game.'],nice:['Thanks! You’re playing well too.','Appreciated!'],gg:['Good game!','GG, well played.'],hint:['If I were you, I’d play {p} to {sq}.','Have a look at {p} to {sq}.'],talk:['Keep your pieces protected!','Knights love the centre.','Always check what your opponent is threatening.']},
- master:{capT:['Your {p} was hanging.','I’ll take the {p}.','Material is material.'],capL:['A trade. Acceptable.','You may have the {p}. I have a plan.','Hm. The {p} falls. Interesting.'],chkT:['Check.','Check. Your king is exposed.'],chkL:['A check. It changes nothing.','Bold. But my king is safe.'],
-  blunder:['A mistake. I will punish it.','That move loses material.','You should not have done that.'],good:['Excellent move. I am impressed.','Precise. You found the best move.','Strong. Very strong.'],idle:['Calculating…','Every move has a purpose.','Patience wins games.'],castle:['King safety first.'],promo:['A new queen. The end is near.'],
-  win:['Checkmate. Study this game.','Victory. You fought well.'],lose:['Remarkable. You have beaten me.','Well played. That was a true win.'],draw:['A draw. Respectable.'],mate:['Mate in {n}. It is already over.','I see a forced mate in {n}.'],
-  hiR:['Greetings.','Hello. Focus on the board.'],nice:['Thank you. Now find the best reply.','Of course.'],gg:['Good game.','A fine game.'],hint:['The strongest move is {p} to {sq}.','Consider {p} to {sq}.'],talk:['Control the centre. Then attack.','Do not rush. Calculate.','A threat is stronger than its execution.']}};
+ kid:{capT:['Yum! I took your {p} on {sq}! 😋','I got your {p}! 😄'],capL:['Hey! You took my {p} on {sq}! 😢','Nooo, not my {p}!'],chkT:['Check! Your king has to move! 🙈','Check! Did I do that right?'],chkL:['Eek! My king is in check!','Uh oh, check!'],
+  blunder:['Ooh… can I take your {p} on {sq}? 👀','Wait, your {p} on {sq} has no friends protecting it!'],blunderMate:['Hmm… I think I can checkmate you now!'],good:['Wow! {p} to {sq} was really smart!'],castle:['I hid my king in the corner!'],trade:['We swapped pieces! 🔁'],promo:['My pawn turned into a queen! 👑'],
+  win:['I won?! Yay! 🎉'],lose:['You beat me! You’re really good! 🏆'],draw:['A draw! That’s like a tie, right?'],mate:['I think I see something good…'],
+  hiR:['Hi hi! 👋'],nice:['Thanks! 😊'],ngood:['Hehe, thanks!'],gg:['Good game! 😊'],hint:['Maybe move your {p} to {sq}?'],
+  tipHang:['Watch out! Your {p} on {sq} could get taken!'],tipCastle:['My teacher says to hide your king by castling!'],tipDev:['Try getting your horsies and bishops out!'],tipGen:['Look at what my pieces can take before you move!']},
+ club:{capT:['I’ll take your {p} on {sq}, thanks.','Your {p} on {sq} is mine now.'],capL:['Good spot, you win my {p} on {sq}.','Ouch, I missed that. There goes my {p}.'],chkT:['Check.','Check! Where will your king go?'],chkL:['Check, hmm. I need to be careful.'],
+  blunder:['Careful, your {p} on {sq} isn’t protected.','Are you sure? That leaves your {p} on {sq} hanging.'],blunderMate:['That move lets me checkmate you in {n}.'],blunderGen:['Hmm, that move gives me a good chance.'],good:['Nice move! {p} to {sq} was the best move there.','Strong move: {p} to {sq}. I need to think now.'],castle:['Castling. King safety first.'],trade:['Fair trade.','Okay, we swap.'],promo:['Promotion! New queen.'],
+  win:['Checkmate! Good game.'],lose:['Well played! You earned that win.'],draw:['A draw. Neither of us could break through.'],mate:['I think I’ve got a checkmate coming…'],
+  hiR:['Hi! Good luck.'],nice:['Thanks!'],ngood:['Thanks, but you’re doing well too.'],gg:['Good game!'],hint:['If I were you, I’d play {p} to {sq}.'],
+  tipHang:['Your {p} on {sq} is under attack right now.'],tipCastle:['Your king is still in the middle. Think about castling.'],tipDev:['You still have pieces on the back row. Get them into the game.'],tipGen:['Before each move, check what I’m threatening.']},
+ master:{capT:['Your {p} on {sq} was undefended.','I take the {p} on {sq}.'],capL:['You may have my {p}. I have a plan.','The {p} on {sq} falls. Interesting.'],chkT:['Check.','Check. Your king is exposed.'],chkL:['A check. It changes nothing.'],
+  blunder:['A mistake. Your {p} on {sq} is now lost.','That move drops your {p} on {sq}.'],blunderMate:['That was the decisive error. Mate in {n}.'],blunderGen:['Inaccurate. Your position just got worse.'],good:['Precise. {p} to {sq} was the best move.','Excellent: {p} to {sq}. I am impressed.'],castle:['King safety first.'],trade:['An even exchange.'],promo:['A new queen. The end is near.'],
+  win:['Checkmate. Study this game.'],lose:['Remarkable. You have beaten me.'],draw:['A draw. Respectable.'],mate:['I see a forced checkmate in {n}.'],
+  hiR:['Greetings.'],nice:['Thank you.'],ngood:['It was adequate.'],gg:['A fine game.'],hint:['The strongest move is {p} to {sq}.'],
+  tipHang:['Your {p} on {sq} is attacked and undefended.'],tipCastle:['Your king is unsafe in the centre. Castle.'],tipDev:['Develop your minor pieces before attacking.'],tipGen:['Calculate my best reply before you move.']}};
 const chTier=G=>{const i=CHB.findIndex(x=>x[0]===G.diff);return i<4?'kid':i<8?'club':'master';};
 const chBotOf=G=>plOf(G).find(isBot);
 const chSqN=i=>'abcdefgh'[i&7]+(8-(i>>3));
 function chSay(G,cat,v){if(!G.talk)G.talk=[];let txt;if(cat==='hi')txt=CHHI[G.diff]||'Hello!';else{const L=(CHL[chTier(G)]||{})[cat];if(!L)return;txt=pick(L);}
  txt=txt.replace(/\{(\w+)\}/g,(m,k)=>v&&v[k]!=null?v[k]:'');G.talk.push({b:1,txt,at:Date.now()});G.talk=G.talk.slice(-30);chTalkRender(G);}
-function chAfter(G,S,m,N,nl){const mover=ME,bot=chBotOf(G),byBot=mover===bot;const cap=S.b[m.t]!=='.'?S.b[m.t]:m.ep?'p':null,cp=cap&&cap.toUpperCase(),chk=CH.inCheck(N);
+const chPcAt=(b,i)=>PNM[b[i].toUpperCase()];
+// pieces of one side that can be taken for free (attacked and not defended, or attacked by a cheaper piece)
+function chHanging(b,side){const out=[],opp=side==='w'?'b':'w';for(let i=0;i<64;i++){const p=b[i];if(p==='.'||CH.side(p)!==side||p.toUpperCase()==='K')continue;if(!CH.attacked(b,i,opp))continue;
+  const def=CH.attacked(b.slice(0,i)+(side==='w'?'p':'P')+b.slice(i+1),i,side);if(!def||PVL[p.toUpperCase()]>=5)out.push(i);}return out.sort((x,y)=>PVL[b[y].toUpperCase()]-PVL[b[x].toUpperCase()]);}
+const JG={d:3,ms:700,nz:0,bl:0,q:1};
+function chAfter(G,S,m,N,nl){const mover=ME,bot=chBotOf(G),byBot=mover===bot,tier=chTier(G),judge=CHB.findIndex(x=>x[0]===G.diff)>=3;
+ const cap=S.b[m.t]!=='.'?S.b[m.t]:m.ep?'p':null,cp=cap&&cap.toUpperCase(),chk=CH.inCheck(N),sq=chSqN(m.t);
  if(!nl.length){setTimeout(()=>chSay(G,chk?(byBot?'win':'lose'):'draw'),500);return;}
  if(!N.b.replace(/[.Kk]/g,'')){setTimeout(()=>chSay(G,'draw'),500);return;}
- const say=(c,v,pr)=>{if(Math.random()<pr)setTimeout(()=>chSay(G,c,v),350);};
- if(byBot){if(chk)return say('chkT',0,.65);if(cp&&PVL[cp]>=3)return say('capT',{p:PNM[cp]},.75);if(m.cs)return say('castle',0,.5);if(m.pr)return say('promo',0,.9);if(cp)return say('capT',{p:PNM[cp]},.25);say('idle',0,.12);}
- else{if(cp&&PVL[cp]>=3)return say('capL',{p:PNM[cp]},.7);if(chk)return say('chkL',0,.5);}}
+ const say=(c,v)=>setTimeout(()=>chSay(G,c,v),350);const recap=!!(cp&&G._pc&&S.last&&S.last[1]===m.t);G._pc=!!cp;
+ if(recap&&!chk){if(Math.random()<.4)say('trade');if(!byBot)G._h1=null;if(byBot&&judge)chThink(N,JG,r=>{if(r&&r.sc!=null)G._h1={k:N.b+N.t,sc:r.sc,f:r.f,t:r.t};});return;}
+ if(byBot){if(judge)chThink(N,JG,r=>{if(r&&r.sc!=null)G._h1={k:N.b+N.t,sc:r.sc,f:r.f,t:r.t};});
+  if(chk)return say('chkT');if(cp&&PVL[cp]>=3&&Math.random()<.7)return say('capT',{p:PNM[cp],sq});if(m.cs)return say('castle');if(m.pr)return say('promo');return;}
+ // you moved: was it a mistake or the best move?
+ const h1=G._h1,prevK=S.b+S.t;G._h1=null;
+ if(judge&&h1&&h1.k===prevK)chThink(N,JG,r=>{const g=GAMES[G.id];if(!r||r.sc==null||!g||g.status!=='playing')return;const loss=h1.sc+r.sc;
+   if(r.sc>99000-30&&h1.sc<90000){chSay(g,'blunderMate',{n:Math.ceil((100000-r.sc)/2)});return;}
+   if(loss>=(tier==='kid'?260:170)){const hang=chHanging(N.b,N.t==='w'?'b':'w');const t=N.b[r.t]!=='.'?r.t:hang[0];if(t!=null&&N.b[t]!=='.')chSay(g,'blunder',{p:PNM[N.b[t].toUpperCase()],sq:chSqN(t)});else if(tier!=='kid')chSay(g,'blunderGen');return;}
+   if(m.f===h1.f&&m.t===h1.t&&loss<25&&(cp||chk||Math.random()<.35)&&(S.mv||[]).length>6)chSay(g,'good',{p:PNM[N.b[m.t].toUpperCase()],sq});});
+ if(cp&&PVL[cp]>=3)return say('capL',{p:PNM[cp],sq});if(chk)return say('chkL');}
+function chTip(G){const S=G.st,pl=plOf(G),my=pl[0]===ME?'w':'b';const hang=chHanging(S.b,my);if(hang.length)return ['tipHang',{p:chPcAt(S.b,hang[0]),sq:chSqN(hang[0])}];
+ const home=my==='w'?'RNBQKBNR':'rnbqkbnr',row=my==='w'?S.b.slice(56):S.b.slice(0,8),n=(S.mv||[]).length;
+ const undev=[1,2,5,6].filter(i=>row[i]===home[i]).length;if(n>=6&&undev>=2)return ['tipDev'];if(n>=14&&row[4]===home[4]&&S.c.includes(my==='w'?'K':'k'))return ['tipCastle'];return ['tipGen'];}
 function chTalkRender(G,el){el=el||(GV===G.id?$('#gvBody'):null);const box=el&&el.querySelector('.chtalk');if(!box)return;const bot=chBotOf(G),cb=CHB.find(x=>x[0]===G.diff)||[];
  const msgs=(G.talk||[]).slice(-2);
  box.innerHTML=`<div class="ctLog">${msgs.map((x,i)=>`<div class="ctMsg ${x.b?'bot':'me'} ${i===msgs.length-1?'new':''}">${x.b?`<i>${cb[2]||'🤖'}</i>`:''}<p>${x.b?`<b>${esc(cb[1]||nm1(bot))}</b>`:''}${esc(x.txt)}</p></div>`).join('')||`<div class="ctMsg bot"><i>${cb[2]||'🤖'}</i><p><b>${esc(cb[1]||'')}</b>…</p></div>`}</div>
   ${G.status==='playing'?`<div class="ctChips"><button type="button" data-ct="hiR">👋 Hi</button><button type="button" data-ct="hint">💡 Hint</button><button type="button" data-ct="nice">👏 Nice move</button><button type="button" data-ct="talk">💬 Any tips?</button><button type="button" data-ct="gg">🤝 Good game</button></div>`:''}`;
  const lg=box.querySelector('.ctLog');lg.scrollTop=lg.scrollHeight;
  if(!box._on){box._on=1;box.addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;const g=GAMES[GV];if(!g||!g.local)return;const k=b.dataset.ct;
-   const mine={hiR:'Hi! 👋',hint:'Can I have a hint?',nice:'Nice move!',talk:'Any tips?',gg:'Good game!'}[k];g.talk.push({b:0,txt:mine,at:Date.now()});chTalkRender(g);
-   if(k==='hint'){const S=g.st,pl=plOf(g),my=pl[0]===ME?'w':'b';if(S.t!==my){setTimeout(()=>chSay(g,'talk'),500);return;}
+   const mine={hiR:'Hi! 👋',hint:'Can I have a hint?',nice:'Nice move!',talk:'Any tips for me?',gg:'Good game!'}[k];g.talk.push({b:0,txt:mine,at:Date.now()});chTalkRender(g);
+   if(k==='hint'){const S=g.st,pl=plOf(g),my=pl[0]===ME?'w':'b';if(S.t!==my){g.talk.push({b:1,txt:'Wait for your turn, then ask me again!',at:Date.now()});setTimeout(()=>chTalkRender(g),400);return;}
     chThink(S,{d:3,ms:900,nz:0,bl:0,q:1},r=>{if(!r)return;const p=S.b[r.f];chSay(g,'hint',{p:PNM[p.toUpperCase()],sq:chSqN(r.t)});if(GAMES[GV]===g&&g.st.b===S.b){chSel=r.f;GT.chess.update(g,$('#gvBody'));}});return;}
+   if(k==='talk'){const [c,v]=chTip(g);setTimeout(()=>chSay(g,c,v),600);return;}
    setTimeout(()=>chSay(g,k),600+Math.random()*600);});}}
 
 // =============== SOLO ARCADE: 2048, Snake, Sky Hop, Minesweeper, Stack ===============
