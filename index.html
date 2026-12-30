@@ -1118,6 +1118,20 @@ html{-webkit-tap-highlight-color:transparent}
 .cbItem input:checked+span{border-color:var(--gold,#fbbf24);background:linear-gradient(135deg,#fbbf2426,#f9731618)}
 .cbItem input:checked+span em{background:var(--gold,#fbbf24);color:#1b1530}
 .bpBox h4 small{font:600 12px var(--bd,inherit);opacity:.6;margin-left:6px}
+/* chess bot chat */
+.chtalk{max-width:560px;margin:0 auto 12px;display:flex;flex-direction:column;gap:8px}
+.ctLog{display:flex;flex-direction:column;gap:5px;max-height:112px;overflow:auto;padding:2px}
+.ctMsg{display:flex;gap:8px;align-items:flex-end;opacity:.6}
+.ctMsg.new{opacity:1;animation:ctIn .3s ease-out}
+.ctMsg i{font-style:normal;font-size:24px;line-height:1;flex:none;width:32px;height:32px;display:grid;place-items:center;background:#ffffff10;border-radius:50%}
+.ctMsg p{margin:0;padding:6px 11px;border-radius:16px 16px 16px 4px;background:#ffffff12;font-size:14px;line-height:1.35}
+.ctMsg p b{display:block;font-size:11px;opacity:.7;margin-bottom:1px}
+.ctMsg.me{justify-content:flex-end}.ctMsg.me p{background:var(--pri,#7c5cff);color:#fff;border-radius:16px 16px 4px 16px}
+.ctMsg.bot.new p{background:linear-gradient(135deg,#fbbf2430,#ffffff12);border:1px solid #fbbf2440}
+.ctChips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ctChips button{border:1px solid #ffffff22;background:#ffffff0a;color:inherit;font:700 13px inherit;padding:6px 11px;border-radius:99px;cursor:pointer}
+.ctChips button:hover{background:#ffffff18}
+@keyframes ctIn{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -1363,7 +1377,7 @@ setInterval(apply,30*60*1000);
 })();
 
 {
-const __SITE=1,__PACKS={"games": "p/games.fc817770f1.js", "revise": "p/revise.d86efde134.js"};
+const __SITE=1,__PACKS={"games": "p/games.e079386ba4.js", "revise": "p/revise.d86efde134.js"};
 (()=>{const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="p/ascf.2a0c57e10b.css";document.head.appendChild(l);};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300));})();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

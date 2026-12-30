@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-30-chesstalk",
+  "date": "2026-12-30",
+  "title": "💬 Chess bots now talk",
+  "body": "Every chess bot has its own personality and comments on the game: it reacts when it takes your pieces or you take its pieces, warns you when you blunder, praises your good moves, and spots forced checkmates. Tap the chips to chat back, or ask for a 💡 Hint and the bot will highlight a good move for you."
+ },
+ {
   "id": "2026-12-30-chessbots",
   "date": "2026-12-30",
   "title": "♟️ Chess bots: 12 opponents from 250 to 2200 Elo",
