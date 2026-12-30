@@ -261,7 +261,7 @@ function padHTML(kind){return kind==='kart'?'<div class="pad"><div><button data-
 function bindPad(el){el.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();live.keys[k]=1;b.classList.add('on');},off=e=>{live.keys[k]=0;b.classList.remove('on');};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);});
  const j=el.querySelector('.joy');if(j){const knob=j.querySelector('i');let id=null;const mv=e=>{const r=j.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy),m=r.width/2-20;if(d>m){dx*=m/d;dy*=m/d;}knob.style.transform=`translate(${dx}px,${dy}px)`;live.joy=[dx/m,dy/m];};
   j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e);});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e);});const end=()=>{id=null;live.joy=null;knob.style.transform='';};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end);}}
-function fitCanvas(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}return d;}
+const COARSE=matchMedia('(pointer:coarse)').matches;function fitCanvas(cv,mx){if(!cv._ro&&'ResizeObserver' in window){cv._ro=new ResizeObserver(()=>{cv._r=null;});cv._ro.observe(cv);}const r=cv._r||(cv._r=cv.getBoundingClientRect()),d=Math.min(mx||(COARSE?1.5:2),devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}return d;}
 
 // =============== KART ===============
 const KTRACKS=[
@@ -338,12 +338,13 @@ function ktSkyline(c,th,W,hy,ca,d){const k=KSKY[th.deco]||KSKY.tree,off=((-ca/(M
   c.fillStyle='#ffffffcc';for(let i=0;i<40;i++){c.fillRect((i*97+off*.2)%W,(i*53)%(hy*.6),1.5*d,1.5*d);}return;}
  band(k[4]+'99',26,58,2,1.3,th.deco==='pine');band(k[3],18,30,3,4.1,false);}
 function ktSprite(c,sx,sy,s,L,r,f,steer,now){kDraw(c,sx,sy,s,L,r,f,steer,now);}
+function nowOk(K,t){if(t-(K.qc||0)<1500)return false;K.qc=t;return true;}
 function ktChase(c,G,K,T,th,CP,W,H,d,now,all){const k=KSKY[th.deco]||KSKY.tree,hy=CP.hy;c.setTransform(1,0,0,1,0,0);
  const sky=c.createLinearGradient(0,0,0,hy);sky.addColorStop(0,k[0]);sky.addColorStop(1,k[1]);c.fillStyle=sky;c.fillRect(0,0,W,hy+1);
  if(!th.night){c.fillStyle='#ffffffcc';for(let i=0;i<5;i++){const x=((i*W*.37-CP.ca/(Math.PI*2)*W*3)%(W*1.4)+W*1.4)%(W*1.4)-W*.2,y=hy*(.18+(i%3)*.14);c.beginPath();c.ellipse(x,y,46*d,13*d,0,0,7);c.ellipse(x+26*d,y-6*d,30*d,12*d,0,0,7);c.fill();}}
  ktSkyline(c,th,W,hy,CP.ca,d);
  c.fillStyle=th.bg;c.fillRect(0,hy,W,H-hy);
- const step=Math.max(1,Math.round(d));for(let y=H;y>hy+1;y-=step){const dd=CP.hh*CP.f/(y-hy);if(dd>1540)break;const d2=CP.hh*CP.f/Math.max(.5,y-step-hy),half=W/2*dd/CP.f,sh=Math.max(1,Math.min(300,d2-dd));try{c.drawImage(K.off,800-half,1560-dd-sh,half*2,sh,0,y-step,W,step);}catch(e){}}
+ const step=Math.max(1,Math.round(d*(K.fs||1)));for(let y=H;y>hy+1;y-=step){const dd=CP.hh*CP.f/(y-hy);if(dd>1540)break;const d2=CP.hh*CP.f/Math.max(.5,y-step-hy),half=W/2*dd/CP.f,sh=Math.max(1,Math.min(300,d2-dd));const os=K.offS||1;try{c.drawImage(K.off,(800-half)*os,(1560-dd-sh)*os,half*2*os,sh*os,0,y-step,W,step);}catch(e){}}
  const fg=c.createLinearGradient(0,hy,0,hy+H*.14);fg.addColorStop(0,k[2]);fg.addColorStop(1,k[2].slice(0,7)+'00');c.fillStyle=fg;c.fillRect(0,hy-1,W,H*.14);
  // things standing up: scenery, item boxes, karts (far ones first)
  const L=[];
@@ -448,7 +449,10 @@ GT.kart={n:'Kart',d:'Drift, boost and throw bananas in a live race against frien
   if(K.parts.length<320){if(k.drift&&k.dc>.7&&Math.random()<.8)for(const s of [-1,1])K.parts.push({x:k.x-fx*20-fy*s*13,y:k.y-fy*20+fx*s*13,vx:-fx*60+(Math.random()-.5)*120,vy:-fy*60+(Math.random()-.5)*120,l:.3,m:.3,c:k.dc>1.35?'#fb923c':'#60a5fa',s:4});
    if(k.boost>0)K.parts.push({x:k.x-fx*28,y:k.y-fy*28,vx:-fx*200+(Math.random()-.5)*60,vy:-fy*200+(Math.random()-.5)*60,l:.25,m:.25,c:Math.random()<.5?'#fde047':'#f97316',s:7});
    if(k.off&&spd>150&&Math.random()<.6)K.parts.push({x:k.x-fx*22,y:k.y-fy*22,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,l:.6,m:.6,c:T.th.deco==='pine'?'#ffffffcc':T.th.deco==='cactus'?'#b4884acc':'#7c5a2ecc',s:9});}},
- draw(G,cv,el){const st=G.st,K=live.k,T=K.T,th=T.th,d=fitCanvas(cv),main=cv.getContext('2d'),W=cv.width,H=cv.height,now=Date.now(),m=live.me;
+ draw(G,cv,el){const st=G.st,K=live.k,T=K.T,th=T.th;
+  // keep it smooth: if frames get slow, draw at a lower resolution and a coarser road
+  {const t=performance.now();if(!K.q){K.q=COARSE?1.5:2;K.fs=1;K.ft=16;}if(K.lt&&t-K.lt<1500)K.ft=K.ft*.85+(t-K.lt)*.15;K.lt=t;if(K.ft>23&&nowOk(K,t)){if(K.q>1)K.q=Math.max(1,K.q-.25);else if((K.os||1)>.45)K.os=Math.max(.45,(K.os||1)-.15);else K.fs=Math.min(2.5,K.fs+.5);}}
+  const d=fitCanvas(cv,K.q),main=cv.getContext('2d'),W=cv.width,H=cv.height,now=Date.now(),m=live.me;
   let c=main;const all=GT.kart.karts(G),fin=st.fin||{};
   for(const id in live.peers){const p=live.peers[id];p.rx+=(p.x-p.rx)*.35;p.ry+=(p.y-p.ry)*.35;p.ra+=ktWrap((p.a||0)-p.ra)*.35;}
   for(const id in K.rb){const r=K.rb[id];if(r.x==null)continue;r.rx+=(r.x-r.rx)*.35;r.ry+=(r.y-r.ry)*.35;r.ra+=ktWrap(r.a-r.ra)*.35;}
@@ -460,8 +464,8 @@ GT.kart={n:'Kart',d:'Drift, boost and throw bananas in a live race against frien
   let proj=(x,y)=>{const dx=(x-cam.x)*sc,dy=(y-cam.y)*sc;return [W/2+dx*cr-dy*sr,cy+dx*sr+dy*cr];};
   const ch=K.view!=='top';let CP=null;
   if(ch){K.ca=K.ca==null?foc.a:K.ca+ktWrap(foc.a-K.ca)*.1;const back=230,f=Math.min(W,H)*1.02,hy=Math.round(H*(W>H?.36:.34)),hh=(H*.76-hy)*back/f,fx=Math.cos(K.ca),fy=Math.sin(K.ca);
-   CP={f,hy,hh,fx,fy,ca:K.ca,cx:foc.x-fx*back,cy:foc.y-fy*back};if(!K.off){K.off=document.createElement('canvas');K.off.width=K.off.height=1600;}c=K.off.getContext('2d');}
-  c.setTransform(1,0,0,1,0,0);c.fillStyle=th.bg;if(ch){c.fillRect(0,0,1600,1600);c.translate(800,1560);c.rotate(-Math.PI/2-K.ca);c.translate(-CP.cx,-CP.cy);}else{c.fillRect(0,0,W,H);c.translate(W/2,cy);c.rotate(rot);c.scale(sc,sc);c.translate(-cam.x,-cam.y);}
+   CP={f,hy,hh,fx,fy,ca:K.ca,cx:foc.x-fx*back,cy:foc.y-fy*back};const os=K.os||(K.os=COARSE?.6:1);if(!K.off||K.offS!==os){K.off=document.createElement('canvas');K.off.width=K.off.height=Math.round(1600*os);K.offS=os;}c=K.off.getContext('2d');}
+  c.setTransform(1,0,0,1,0,0);c.fillStyle=th.bg;if(ch){const os=K.offS||1;c.fillRect(0,0,K.off.width,K.off.height);c.scale(os,os);c.translate(800,1560);c.rotate(-Math.PI/2-K.ca);c.translate(-CP.cx,-CP.cy);}else{c.fillRect(0,0,W,H);c.translate(W/2,cy);c.rotate(rot);c.scale(sc,sc);c.translate(-cam.x,-cam.y);}
   const [x0,y0,x1,y1]=T.bb;
   if(!T.pat){try{const pc=document.createElement('canvas');pc.width=pc.height=240;const q=pc.getContext('2d');q.fillStyle=th.bg;q.fillRect(0,0,240,240);q.fillStyle=th.bg2;q.fillRect(0,0,120,120);q.fillRect(120,120,120,120);T.pat=c.createPattern(pc,'repeat')||th.bg;}catch(e){T.pat=th.bg;}}
   c.fillStyle=T.pat;c.fillRect(x0-1600,y0-1600,x1-x0+3200,y1-y0+3200);

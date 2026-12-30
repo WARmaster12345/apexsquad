@@ -327,7 +327,7 @@ main{height:100dvh;overflow:hidden;position:relative}
 .passage .d{color:var(--mint)}.passage .x{background:var(--bad);color:#fff;border-radius:3px}.passage .c{border-left:2px solid var(--ink)}
 /* lava */
 .lava{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;position:relative;flex:1;overflow:hidden}
-.lava::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-20px;height:var(--lv,20%);background:radial-gradient(ellipse at 30% 0,#ffb300,#ff3d00 40%,#7f1d1d);border-radius:50% 50% 0 0/30px 30px 0 0;transition:height .5s;z-index:0;filter:drop-shadow(0 -10px 30px #ff3d00aa)}
+.lava::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-20px;height:100%;transform:translateY(calc(100% - var(--lv,20%)));will-change:transform;background:radial-gradient(ellipse at 30% 0,#ffb300,#ff3d00 40%,#7f1d1d);border-radius:50% 50% 0 0/30px 30px 0 0;transition:transform .5s;z-index:0;box-shadow:0 -10px 40px #ff3d0088}
 .lava>*{position:relative;z-index:1}
 .prompt{font:700 64px var(--hd);background:var(--panel);border-radius:24px;padding:10px 34px;letter-spacing:.05em;box-shadow:0 10px 40px #0006}
 .ring{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -1164,6 +1164,36 @@ html{-webkit-tap-highlight-color:transparent}
  .ctChips button{min-height:36px}
  .bpSeg span{padding:12px 4px}
 }
+
+/* ===== speed: don't draw or animate shop items that are off screen ===== */
+.ftile,.gtile{content-visibility:auto;contain-intrinsic-size:auto 175px auto 230px}
+.ftile.big{contain-intrinsic-size:auto 175px auto 300px}
+.frow,.fgrid{content-visibility:auto;contain-intrinsic-size:auto 260px}
+.decoSec,.lgSec,.gearSec,.ascSec{content-visibility:auto;contain-intrinsic-size:auto 900px}
+/* phones and tablets: lighter effects */
+@media (pointer:coarse){
+ .ftile:hover{transform:none}
+ .gAsc{filter:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
+
+/* phones and tablets: hold glow effects still instead of repainting them every frame */
+@media (pointer:coarse){
+@keyframes frglitch{0%,100%{box-shadow:-3px 0 0 2px #22d3ee,3px 0 0 2px #f43f5e}}
+@keyframes frdisco{0%,100%{box-shadow:0 0 0 3px #ef4444,0 0 14px #ef4444}}
+@keyframes frpulse{0%,100%{box-shadow:0 0 0 3px #f43f5e,0 0 0 0 #f43f5e88}}
+@keyframes frorbit{0%,100%{box-shadow:0 0 0 3px #1e1b4b,6px 0 0 3px #22d3ee}}
+@keyframes frgold{0%,100%{box-shadow:0 0 0 3px #b45309,0 0 10px #facc15}}
+@keyframes bbpulse{0%,100%{box-shadow:0 0 16px #f43f5e}}
+@keyframes frFlick{0%,100%{filter:drop-shadow(0 0 2px #f97316) brightness(1)}}
+@keyframes ascGlow{0%,100%{filter:drop-shadow(0 0 2px #ffd34d) drop-shadow(0 0 6px #ffd34d80)}}
+@keyframes ascPulse{0%,100%{box-shadow:0 0 12px 2px var(--fc,#ffd34d)}}
+@keyframes bbFire{0%,100%{box-shadow:0 0 0 1px #ffe066aa,0 4px 22px #ff6a0099}}
+@keyframes bbZap{0%,100%{box-shadow:0 0 0 1.5px #38bdf8,0 0 12px #38bdf888}}
+@keyframes bnZap{0%,100%{filter:none}}
+@keyframes bsLava{0%,100%{filter:brightness(1.18) saturate(1.2)}}
+@keyframes bsFire{0%,100%{transform:scale(1.12) rotate(14deg);filter:brightness(1.2)}}
+}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -1409,7 +1439,7 @@ setInterval(apply,30*60*1000);
 })();
 
 {
-const __SITE=1,__PACKS={"games": "p/games.73ec9f9c49.js", "revise": "p/revise.d86efde134.js"};
+const __SITE=1,__PACKS={"games": "p/games.d2b20fa5d2.js", "revise": "p/revise.d86efde134.js"};
 (()=>{const go=()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="p/ascf.2a0c57e10b.css";document.head.appendChild(l);};if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",()=>setTimeout(go,300));})();
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2311,7 +2341,10 @@ let _bsCss=0;function bsCss(){if(_bsCss)return;_bsCss=1;const st=document.create
 // shop showroom: a slowly turning kart on a glowing turntable
 let kpvOn=0;
 function kpvHTML(it,w=130,h=84){setTimeout(kpvKick,0);return `<canvas class="kpv" data-kv="${esc(it.id)}" style="width:${w}px;height:${h}px" width="${w*2}" height="${h*2}" aria-hidden="true"></canvas>`;}
-function kpvKick(){if(kpvOn)return;kpvOn=1;let idle=0;const loop=()=>{const cv=[...document.querySelectorAll('canvas.kpv')].filter(x=>x.offsetParent);if(!cv.length){if(++idle>120){kpvOn=0;return;}}else idle=0;const now=Date.now();
+// only animate the kart previews you can actually see, at 30 fps (this used to redraw every kart in the shop 60 times a second)
+const kpvVis=new Set(),kpvIO='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)kpvVis.add(e.target);else kpvVis.delete(e.target);}},{rootMargin:'80px'}):null;let kpvN=0,kpvT=0;
+function kpvKick(){if(kpvOn)return;kpvOn=1;let idle=0;const loop=ts=>{if(kpvN++%20===0){document.querySelectorAll('canvas.kpv:not([data-io])').forEach(el=>{el.dataset.io=1;if(kpvIO)kpvIO.observe(el);else kpvVis.add(el);});for(const el of kpvVis)if(!el.isConnected)kpvVis.delete(el);}
+ const cv=[...kpvVis];if(!cv.length){if(++idle>120){kpvOn=0;return;}requestAnimationFrame(loop);return;}idle=0;if(ts-kpvT<33||document.hidden){requestAnimationFrame(loop);return;}kpvT=ts;const now=Date.now();
  for(const el of cv){const it=CAT.kart.items.find(y=>y.id===el.dataset.kv);if(!it)continue;const c=el.getContext('2d'),W=el.width,H=el.height;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
   const s=Math.min(W/80,H/58),g=c.createRadialGradient(W/2,H*.72,2,W/2,H*.72,W*.46);g.addColorStop(0,it.asc?'#ffd34d55':'#ffffff26');g.addColorStop(1,'#fff0');c.fillStyle=g;c.beginPath();c.ellipse(W/2,H*.72,W*.46,H*.16,0,0,7);c.fill();
   c.strokeStyle=it.asc?'#ffd34d88':'#ffffff33';c.lineWidth=1.5;c.beginPath();c.ellipse(W/2,H*.72,W*.4,H*.13,0,0,7);c.stroke();

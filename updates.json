@@ -1,5 +1,11 @@
 [
  {
+  "id": "2026-12-30-speed",
+  "date": "2026-12-30",
+  "title": "⚡ Much faster on phones and iPads",
+  "body": "The Shop no longer slows everything down: items off screen aren't drawn or animated, and the kart previews only move when you can see them. Glowing frames hold still on phones instead of redrawing every frame. Kart automatically lowers its detail if your device is struggling, Golf and the canvas games draw at a lighter resolution on phones, and the Lava Words lava is smoother."
+ },
+ {
   "id": "2026-12-30-mobile",
   "date": "2026-12-30",
   "title": "📱 Easier to play on phones and iPads",
