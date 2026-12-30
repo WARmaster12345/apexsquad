@@ -881,9 +881,9 @@ function CHE(){
   let bi=0,bv=-1e9;root.forEach((m,i)=>{const g=o.nz?(Math.random()+Math.random()+Math.random()-1.5)*o.nz*1.4:0;const v=scores[i]+(Math.abs(scores[i])>MATE-200?0:g);if(v>bv){bv=v;bi=i;}});
   const m=root[bi];return {f:m&63,t:m>>6&63,depth:done,nodes,sc:done?scores[bi]:null};}
  return {best};}
-let chW=null,chWF=false,chEng=null;const chAsk={};
-function chThink(S,o,cb){if(!chW&&!chWF){try{chW=new Worker(URL.createObjectURL(new Blob(['const E=('+CHE.toString()+')();onmessage=e=>postMessage({id:e.data.id,r:E.best(e.data.S,e.data.o)});'],{type:'text/javascript'})));chW.onmessage=e=>{const f=chAsk[e.data.id];delete chAsk[e.data.id];if(f)f(e.data.r);};chW.onerror=()=>{chWF=true;chW=null;};}catch(e){chWF=true;}}
- if(chW){const id=newId();chAsk[id]=cb;chW.postMessage({id,S:{b:S.b,t:S.t,c:S.c,ep:S.ep},o});return;}
+let chW=null,chWF=false,chEng=null;const chAsk={},chAsk2={};
+function chThink(S,o,cb){if(!chW&&!chWF){try{chW=new Worker(URL.createObjectURL(new Blob(['const E=('+CHE.toString()+')();onmessage=e=>postMessage({id:e.data.id,r:E.best(e.data.S,e.data.o)});'],{type:'text/javascript'})));chW.onmessage=e=>{const f=chAsk[e.data.id];delete chAsk[e.data.id];delete chAsk2[e.data.id];if(f)f[0](e.data.r);};chW.onerror=()=>{chWF=true;chW=null;const P=Object.entries(chAsk);for(const [k,[,S,o]] of P){delete chAsk[k];chThink(S,o,chAsk2[k]);}};}catch(e){chWF=true;}}
+ if(chW){const id=newId();chAsk[id]=[cb,S,o];chAsk2[id]=cb;chW.postMessage({id,S:{b:S.b,t:S.t,c:S.c,ep:S.ep},o});return;}
  if(!chEng)chEng=CHE();setTimeout(()=>cb(chEng.best(S,{...o,ms:Math.min(o.ms,900)})),30);}
 const chBusy={};
 BOT.chess=G=>{const S=G.st,pl=plOf(G),bot=S.t==='w'?pl[0]:pl[1];if(!isBot(bot)||chBusy[G.id])return;const cb=CHB.find(x=>x[0]===G.diff)||CHB[5],o=cb[5];
