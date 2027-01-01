@@ -240,6 +240,8 @@ h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-style:italic;font
 <div class="ov hide" id="loading" style="background:rgba(5,12,8,.6)"><h2 style="font-size:34px" id="loadT">Loading hole…</h2></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+if(typeof THREE==='undefined'){const f=()=>golfFail('Golf couldn’t load its 3D engine. Check your internet connection and try again.',true);document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f();throw new Error('three.js missing');}
+
 /* =====================================================================
    COURSE: holes, terrain height and surface types (metres; y is up)
    ===================================================================== */
@@ -684,14 +686,17 @@ function makeRain(){const N=2600,p=new Float32Array(N*6);for(let i=0;i<N;i++){co
 function updateRain(dt){if(!RAIN||!RAIN.visible)return;RAIN.position.set(camera.position.x,camera.position.y-14,camera.position.z);const a=RAIN.geometry.attributes.position,p=a.array;
  for(let i=0;i<p.length;i+=6){p[i+1]-=dt*24;p[i+4]-=dt*24;if(p[i+1]<0){p[i+1]+=40;p[i+4]+=40;}}a.needsUpdate=true;}
 function initGL(){
- renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.5:2));
+ const MOB=matchMedia('(pointer:coarse)').matches;window.GQ={mob:MOB,pr:Math.min(window.devicePixelRatio||1,MOB?1.5:2),ft:16,t:0,step:0};
+ renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:!MOB||(window.devicePixelRatio||1)<2,powerPreference:MOB?'default':'high-performance'});
+ renderer.setPixelRatio(GQ.pr);
+ // phones: if the game can't keep up, it quietly lowers the detail; if the graphics chip resets, offer a reload
+ $('#gl').addEventListener('webglcontextlost',e=>{e.preventDefault();golfFail('Your phone ran out of graphics memory. Tap to reload Golf — it will start in a lighter mode.',true);},false);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.98;
  scene=new THREE.Scene();scene.fog=new THREE.Fog(0xc4dbe9,260,1250);
  camera=new THREE.PerspectiveCamera(52,1,0.05,5000);
  hemi=new THREE.HemisphereLight(0xd8ebff,0x55703a,0.72);scene.add(hemi);
- sun=new THREE.DirectionalLight(0xfff1da,1.45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ sun=new THREE.DirectionalLight(0xfff1da,1.45);sun.castShadow=true;sun.shadow.mapSize.set(GQ.mob?1024:2048,GQ.mob?1024:2048);if(GQ.mob&&localStorage.getItem('golfLite')==='1'){sun.castShadow=false;GQ.pr=1;renderer.setPixelRatio(1);}
  const sc=sun.shadow.camera;sc.left=-80;sc.right=80;sc.top=80;sc.bottom=-80;sc.near=5;sc.far=700;sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.03;
  scene.add(sun,sun.target);
  // sky dome
@@ -1136,7 +1141,11 @@ function endIntro(){G.state='aim';$('#intro').classList.add('hide');setCam('addr
 
 /* ---------- each frame ---------- */
 let last=performance.now(),acc=0;
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(0.05,(now-last)/1000);last=now;
+function frame(now){requestAnimationFrame(frame);const rawDt=now-last;let dt=Math.min(0.05,rawDt/1000);last=now;
+ if(MODE!=='menu'&&rawDt<1500){GQ.ft=GQ.ft*0.93+rawDt*0.07;if(GQ.ft>34&&now-GQ.t>2500){GQ.t=now;
+  if(GQ.pr>1){GQ.pr=Math.max(1,GQ.pr-0.25);renderer.setPixelRatio(GQ.pr);onResizeGL();}
+  else if(sun.castShadow){sun.castShadow=false;try{localStorage.setItem('golfLite','1');}catch(e){}}
+  else if(GQ.pr>0.7){GQ.pr=Math.max(0.7,GQ.pr-0.15);renderer.setPixelRatio(GQ.pr);onResizeGL();}}}
  if(MODE==='menu'){menuSpin(dt);return;}
  if(!G||!H||PAUSED){renderer.render(scene,camera);return;}
  update(dt);drawMeter();drawWind();drawMap();renderer.render(scene,camera);}
@@ -1415,7 +1424,13 @@ $('#dCancel').onclick=()=>{$('#designer').classList.add('hide');$('#menu').class
 $('#dSave').onclick=()=>{GOLFER=Object.assign({},DG);saveLS('apexgolf.golfer',GOLFER);CARRY_CACHE.clear();if(SC&&SC.golfer){SC.group.remove(SC.golfer.root);SC.golfer=makeGolfer(GOLFER);SC.group.add(SC.golfer.root);SC.golfer.root.visible=false;}
  $('#designer').classList.add('hide');$('#menu').classList.remove('hide');};
 /* ---------- start ---------- */
-function boot(){initGL();calibrateClubs();toMenu();requestAnimationFrame(frame);
+function golfFail(msg,reload){let d=document.getElementById('gfail');if(!d){d=document.createElement('div');d.id='gfail';d.style.cssText='position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#0b1a12ee;color:#fff;font:600 17px system-ui;text-align:center;line-height:1.5';document.body.appendChild(d);}
+ d.innerHTML='<div><div style="font-size:48px">⛳</div><p>'+msg+'</p>'+(reload?'<button style="margin-top:12px;padding:12px 22px;border:0;border-radius:12px;background:#22c55e;color:#04210f;font:800 16px system-ui">Reload Golf</button>':'')+'</div>';
+ if(reload){try{localStorage.setItem('golfLite','1');}catch(e){}d.onclick=()=>location.reload();}}
+function onResizeGL(){try{window.dispatchEvent(new Event('resize'));}catch(e){}}
+function boot(){if(typeof THREE==='undefined'){golfFail('Golf couldn’t load its 3D engine. Check your internet connection and try again.',true);return;}
+ try{initGL();}catch(e){golfFail('This phone or browser can’t run 3D graphics (WebGL). Try updating the browser, or turn off Low Power Mode, then reload.',true);return;}
+ calibrateClubs();toMenu();requestAnimationFrame(frame);
  window.__golf={advance:(sec,step=1/30)=>{for(let t=0;t<sec;t+=step){if(G&&!PAUSED&&MODE!=='menu')update(step);}},get SC(){return SC;},camera:()=>camera,renderer:()=>renderer,scene:()=>scene,get H(){return H;},get G(){return G;},MT,SET,STATS,CLUBS,startRound,startRange,swingPress,strike,launchShot,setClub,simShot,stepBall,CAM,toMenu,showCard,get ROUND(){return ROUND;},openDesigner,predictAim,afterDone,matchState,get TOUR(){return TOUR;},tourRoundEnd,openTour,startDaily,dailyDef,startCTP,startLongDrive,startPuttChallenge,startPractice,openSetup,openMini,openCreator:()=>openCreator(),get PROG(){return PROG;},openProgress:()=>openProgress(),award:id=>award(id),handicap:()=>handicap(),get CUSTOM(){return CUSTOM;},get COURSE(){return COURSE;},COURSES};}
 
 /* ---------- caddie: club, aim and power allowing for wind, slope and lie ---------- */

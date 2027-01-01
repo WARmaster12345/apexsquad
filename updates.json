@@ -1,5 +1,17 @@
 [
  {
+  "id": "2027-01-01-golfphone",
+  "date": "2027-01-01",
+  "title": "⛳ Golf runs better on phones",
+  "body": "Golf now uses lighter graphics on phones and automatically lowers its detail if your phone is struggling. If your phone can't run 3D or runs out of graphics memory, you'll see a clear message with a Reload button instead of a blank screen."
+ },
+ {
+  "id": "2027-01-01-achbars",
+  "date": "2027-01-01",
+  "title": "📊 Achievement progress bars",
+  "body": "Every achievement in the Shop now shows a progress bar and how far you are, like 15 / 50 wins, so you can see exactly how close you are to the next reward."
+ },
+ {
   "id": "2026-12-30-speed",
   "date": "2026-12-30",
   "title": "⚡ Much faster on phones and iPads",

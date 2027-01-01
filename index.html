@@ -1194,6 +1194,13 @@ html{-webkit-tap-highlight-color:transparent}
 @keyframes bsLava{0%,100%{filter:brightness(1.18) saturate(1.2)}}
 @keyframes bsFire{0%,100%{transform:scale(1.12) rotate(14deg);filter:brightness(1.2)}}
 }
+/* achievement progress bars */
+.ach{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ach .abar{display:block;width:100%;height:7px;border-radius:99px;background:#ffffff14;overflow:hidden;margin-top:7px}
+.ach .abar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri,#7c5cff),var(--mint,#2ee6a8));transition:width .6s ease}
+.ach.ready .abar i{background:var(--mint,#2ee6a8);box-shadow:0 0 8px #2ee6a888}
+.ach.done .abar i{background:var(--gold,#fbbf24)}
+.ach .apn{font-size:11px;font-weight:700;opacity:.7}
 /* revise */
 .rvHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 16px}
 .rvHead h1{font-size:42px}
@@ -2786,6 +2793,10 @@ const ACH=[{id:'w1',n:'First win',e:'🥇',r:100,ok:()=>cnt(ME,'w')>=1},{id:'w10
  {id:'k5',n:'5 Kart wins',e:'🏎️',r:200,ok:()=>(((myP().cntT||{}).kart||{}).w||0)>=5},{id:'c5',n:'5 Chess wins',e:'♟️',r:200,ok:()=>(((myP().cntT||{}).chess||{}).w||0)>=5},
  {id:'f1',n:'First friend',e:'🤝',r:50,ok:()=>friendIds().length>=1},{id:'f5',n:'5 friends',e:'👥',r:200,ok:()=>friendIds().length>=5},{id:'f10',n:'10 friends',e:'🎉',r:500,ok:()=>friendIds().length>=10},
  {id:'s7',n:'7-day login streak',e:'🔥',r:500,ok:()=>(+myP().dstreak||0)>=7},{id:'gift1',n:'Send a gift',e:'🎁',r:100,ok:()=>!!(myP().sentGift)}];
+// how far you are towards each achievement: [now, needed]
+function achProg(a){const P=myP(),T=P.cntT||{},id=a.id,need=+(id.match(/\d+/)||[1])[0];
+ const now=id[0]==='w'&&id!=='gift1'?cnt(ME,'w'):id[0]==='g'&&id!=='gift1'?cnt(ME,'g'):id==='k5'?((T.kart||{}).w||0):id==='c5'?((T.chess||{}).w||0):id[0]==='f'?friendIds().length:id==='s7'?(+P.dstreak||0):id==='gift1'?(P.sentGift?1:0):0;
+ return [now,need];}
 function misState(){const d=today();let m=LS.get('mis',null);if(!m||m.d!==d){let h=0;for(const ch of d+ME)h=(h*31+ch.charCodeAt(0))>>>0;const pool=MIS.filter(x=>!x.site||typeof __SITE!=='undefined'||typeof rvTops==='function').map(x=>x.k);const pick=[];while(pick.length<3&&pool.length){h=(h*1103515245+12345)>>>0;pick.push(pool.splice(h%pool.length,1)[0]);}m={d,pick,c:{},got:{}};LS.set('mis',m);}return m;}
 function misBump(k){const m=misState();if(!m.pick.includes(k))return;const def=MIS.find(x=>x.k===k);const was=(m.c[k]||0)>=def.t;m.c[k]=(m.c[k]||0)+1;LS.set('mis',m);if(!was&&m.c[k]>=def.t)toast('🎯 Mission done: '+def.n,'Claim +'+def.r+' coins in the Shop');if(VIEW==='shop')renderEarn();}
 async function misClaim(k){const m=misState(),def=MIS.find(x=>x.k===k);if(!def||m.got[k]||(m.c[k]||0)<def.t)return;const r=await srv('mission',{k});if(srvErr(r))return;m.got[k]=1;LS.set('mis',m);if(r===null)earn(def.r);toast('+'+def.r+' coins','Mission complete 🎯');confetti(40);renderEarn();}
@@ -2798,7 +2809,8 @@ async function doSpin(){if(myP().spin===today()||myP().spin===shopDay()){toast('
 let soloMin=0;setInterval(()=>{if(typeof GV==='string'&&GV.startsWith('solo-')&&!$('#gv').classList.contains('hide')&&!document.hidden){soloMin++;if(soloMin%3===0){const d=today();if(ST.d!==d)ST={d,m:0,g:0};misBump('s');}}},60000);
 function renderEarn(){const el=$('#earnBox');if(!el||!PROF[ME])return;const m=misState(),p=myP(),spun=p.spin===today()||p.spin===shopDay(),ach=p.ach||{};
  const mis=m.pick.map(k=>{const d=MIS.find(x=>x.k===k),c=Math.min(d.t,m.c[k]||0),done=c>=d.t;return `<div class="mis"><span class="mi">${d.e}</span><div class="mt"><b>${esc(d.n)}</b><div class="mbar"><i style="width:${c/d.t*100}%"></i></div></div>${m.got[k]?'<span class="chip">Claimed ✓</span>':done?`<button class="btn sm mint" type="button" data-mis="${k}">Claim <span class="coin">${d.r}</span></button>`:`<span class="chip">${c}/${d.t} · <span class="coin">${d.r}</span></span>`}</div>`;}).join('');
- const achs=ACH.map(a=>{const got=ach[a.id],ready=!got&&a.ok();return `<button type="button" class="ach ${got?'done':ready?'ready':''}" ${ready?`data-ach="${a.id}"`:'disabled'}><span class="ai">${a.e}</span>${esc(a.n)}<br><span class="coin">${a.r}</span>${got?' ✓':ready?' · Claim!':''}</button>`;}).join('');
+ const achs=ACH.map(a=>{const got=ach[a.id],ready=!got&&a.ok(),[cur,tot]=achProg(a),v=got||ready?tot:Math.min(cur,tot),pc=Math.round(v/tot*100);
+  return `<button type="button" class="ach ${got?'done':ready?'ready':''}" ${ready?`data-ach="${a.id}"`:'disabled'}><span class="ai">${a.e}</span>${esc(a.n)}<br><span class="coin">${a.r}</span>${got?' ✓':ready?' · Claim!':''}<span class="abar" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${v}"><i style="width:${pc}%"></i></span><span class="apn">${got?'Done':v+' / '+tot}</span></button>`;}).join('');
  el.innerHTML=`<div class="earnTop"><div class="card spin"><div class="spinW" id="spinW"></div><div><b>Daily spin</b><p class="note" style="margin:2px 0 8px">Win 20 to 1,000 coins once a day${isPlus(ME)?' (Plus doubles it)':''}.</p><button class="btn ${spun?'':'pri'}" id="spinBtn" type="button" ${spun?'disabled':''}>${spun?'Spun today ✓':'🎰 Spin!'}</button></div></div>
   <div class="card"><b>Today's missions</b>${mis}</div></div>
   <div class="card"><b>Ways to earn</b><div class="note" style="margin-top:6px;line-height:1.9"><span class="coin">25</span> every game you finish · <span class="coin">60</span> extra for a win · <span class="coin">50+</span> daily visit, plus <span class="coin">10</span> per day of your streak · the daily spin · daily missions · achievements. Plus members get 1.5× game coins.</div></div>
